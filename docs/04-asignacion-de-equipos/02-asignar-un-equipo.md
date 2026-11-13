@@ -17,7 +17,8 @@ Asigna un equipo cuando alguien necesita una laptop o computadora que está libr
 4. Elige el **Equipo** (solo aparecen equipos en estado **Sin asignar**).
 5. Completa la **Fecha de Alta**. Deja **Fecha de Baja** vacía mientras la asignación esté activa.
 6. Si aplica, escribe un **Motivo**.
-7. Pulsa **Crear**.
+7. Opcional: en la pestaña **Form. Entrega**, completa la **Fecha** (y accesorios) para dejar la entrega junto con la asignación.
+8. Pulsa **Crear**, o **Crear y generar formulario PDF** si ya completaste la entrega y quieres el PDF al momento.
 
    ![Formulario de nueva asignación](img/asignar-un-equipo-02.webp)
 
@@ -26,3 +27,6 @@ Asigna un equipo cuando alguien necesita una laptop o computadora que está libr
 
 > [!REGLA]
 > Si el equipo ya tiene una asignación activa (sin fecha de fin), el sistema muestra: "El equipo tiene una asignación activa sin fecha de fin. Ciérrela antes de crear una nueva."
+
+> [!NOTA]
+> Firmar, enviar o volver a generar el PDF de entrega se documenta en el capítulo de documentos PDF.

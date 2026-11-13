@@ -1,6 +1,8 @@
 ---
 titulo: Mantenimiento
-permiso: ViewAny:MantenimientoEquipo
+permiso:
+  - ViewAny:MantenimientoEquipo
+  - Create:MantenimientoEquipo
 resumen: Registrar el soporte técnico de un equipo con capturas antes y después.
 ---
 
