@@ -16,7 +16,7 @@ Asigna un equipo cuando alguien necesita una laptop o computadora que está libr
 3. Elige el **Usuario**.
 4. Elige el **Equipo** (solo aparecen equipos en estado **Sin asignar**).
 5. Completa la **Fecha de Alta**. Deja **Fecha de Baja** vacía mientras la asignación esté activa.
-6. Si aplica, escribe un **Motivo**.
+6. Si aplica, escribe un **Motivo**. Opcional: escribe **Observaciones**.
 7. Opcional: en la pestaña **Form. Entrega**, completa la **Fecha** (y accesorios) para dejar la entrega junto con la asignación.
 8. Pulsa **Crear**, o **Crear y generar formulario PDF** si ya completaste la entrega y quieres el PDF al momento.
 
