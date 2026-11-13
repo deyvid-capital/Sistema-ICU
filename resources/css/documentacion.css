@@ -1,0 +1,10 @@
+/*
+ | Estilos propios de la guía de usuario. Los compila el Tailwind del sistema
+ | anfitrión: su tema los importa y declara @source hacia este paquete.
+ | Clases con prefijo `guia-`; colores siempre desde la paleta del tema.
+ */
+
+/* Capturas dentro del texto, ampliables al hacer clic */
+.guia-contenido img {
+    @apply my-4 w-full max-w-3xl cursor-zoom-in rounded-lg border border-gray-200 shadow-sm dark:border-white/10;
+}
