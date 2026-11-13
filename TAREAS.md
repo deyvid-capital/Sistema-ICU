@@ -102,7 +102,7 @@ T1, T2 y T4 hechas. Sigue T3 (contenido por módulo).
 | — | Equipos | Equipos | [x] |
 | C1 | Inventario | Modelos, microprocesadores, memorias RAM, tarjetas de video | [x] |
 | C2 | Asignación de equipos | Asignaciones, cargadores, entregas, recepciones, notas de salida y recepción, mantenimiento | [x] |
-| C3 | Celulares | Celulares, cargadores, asignación, entrega y recepción | [ ] |
+| C3 | Celulares | Celulares, cargadores, asignación, entrega y recepción | [x] |
 | C4 | Usuarios | Usuarios, áreas, cargos, movimientos de alta y baja | [ ] |
 | C5 | Accesos | Sistemas, SharePoint, internet, escritorio remoto, VPN, unidades compartidas, Azure AD | [ ] |
 | C6 | Software y licencias | Software, licencias, excepciones | [ ] |
