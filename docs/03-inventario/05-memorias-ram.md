@@ -12,7 +12,7 @@ Cada equipo apunta a un tipo de RAM del catálogo (por ejemplo, **16 GB DDR4**).
 
    ![Listado de memorias RAM](img/memorias-ram-01.webp)
 
-2. Para agregar un tipo, pulsa **Nueva memoria RAM**, escribe el **Tipo de RAM** y pulsa **Crear**.
+2. Si tu perfil lo permite, pulsa **Nueva memoria RAM**, escribe el **Tipo de RAM** y pulsa **Crear**.
 
 > [!REGLA]
 > El tipo de RAM debe ser único y no superar 50 caracteres.

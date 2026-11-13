@@ -12,7 +12,7 @@ Las tarjetas de video (GPU) se eligen al registrar un equipo.
 
    ![Listado de tarjetas de video](img/tarjetas-de-video-01.webp)
 
-2. Para agregar una, pulsa **Nueva tarjeta de video**, escribe el **Nombre de la GPU** (por ejemplo, **Intel Iris Xe**) y pulsa **Crear**.
+2. Si tu perfil lo permite, pulsa **Nueva tarjeta de video**, escribe el **Nombre de la GPU** (por ejemplo, **Intel Iris Xe**) y pulsa **Crear**.
 
 > [!REGLA]
 > El nombre de la GPU debe ser único.

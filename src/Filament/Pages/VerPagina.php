@@ -69,12 +69,17 @@ class VerPagina extends Page
         $capitulo = $this->capituloActivo();
         $pagina = $this->paginaActiva();
 
-        return array_filter([
-            Inicio::getUrl() => 'Guía de usuario',
-            $capitulo->grupo,
-            $capitulo->titulo,
-            $pagina->titulo,
-        ]);
+        $migas = [Inicio::getUrl() => 'Guía de usuario'];
+
+        // No repetir el grupo si coincide con el título del capítulo (V1).
+        if (filled($capitulo->grupo) && $capitulo->grupo !== $capitulo->titulo) {
+            $migas[] = $capitulo->grupo;
+        }
+
+        $migas[] = $capitulo->titulo;
+        $migas[] = $pagina->titulo;
+
+        return $migas;
     }
 
     public function capituloActivo(): Capitulo

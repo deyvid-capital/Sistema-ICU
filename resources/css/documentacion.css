@@ -10,7 +10,7 @@
 }
 
 .guia-contenido img {
-    @apply my-4 w-full max-w-3xl cursor-zoom-in rounded-lg border border-gray-200 shadow-sm dark:border-white/10;
+    @apply my-4 w-full max-w-3xl cursor-zoom-in rounded-lg border border-gray-200 shadow-sm dark:border-white/10 dark:brightness-90;
 }
 
 .guia-layout {

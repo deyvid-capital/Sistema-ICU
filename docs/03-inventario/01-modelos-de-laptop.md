@@ -17,7 +17,7 @@ Los modelos de laptop son el catálogo que eliges al registrar un equipo. Si el 
 4. Pulsa **Acciones** en una fila y elige **Ver** para ver el detalle.
 
 > [!NOTA]
-> También puedes **Importar** varios modelos de una vez con un archivo, desde el botón **Importar** arriba de la tabla.
+> Si tu perfil lo permite, también puedes **Importar** varios modelos de una vez con un archivo, desde el botón **Importar** arriba de la tabla.
 
 > [!REGLA]
 > El **nombre del modelo** debe ser único.

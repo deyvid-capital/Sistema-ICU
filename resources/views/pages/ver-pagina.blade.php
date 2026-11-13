@@ -1,6 +1,5 @@
 @php
     $pagina = $this->paginaActiva();
-    $capitulo = $this->capituloActivo();
     $subtitulos = $this->subtitulos();
     $navegacion = $this->anteriorYSiguiente();
 @endphp
@@ -13,14 +12,6 @@
         class="guia-layout"
     >
         <article class="guia-articulo">
-            <p class="guia-kicker">
-                @if ($capitulo->grupo)
-                    <span>{{ $capitulo->grupo }}</span>
-                    <span aria-hidden="true">›</span>
-                @endif
-                <span>{{ $capitulo->titulo }}</span>
-            </p>
-
             <div class="guia-contenido fi-prose">
                 {!! $pagina->html() !!}
             </div>

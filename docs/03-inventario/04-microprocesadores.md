@@ -12,10 +12,10 @@ Los microprocesadores se eligen al registrar o editar un equipo. Se gestionan ig
 
    ![Listado de microprocesadores](img/microprocesadores-01.webp)
 
-2. Para agregar uno, pulsa **Nuevo microprocesador**, escribe el **Nombre del procesador** (por ejemplo, **Intel Core i7-1365U**) y pulsa **Crear**.
+2. Si tu perfil lo permite, pulsa **Nuevo microprocesador**, escribe el **Nombre del procesador** (por ejemplo, **Intel Core i7-1365U**) y pulsa **Crear**.
 
 > [!NOTA]
-> Para registrar un microprocesador nuevo necesitas permiso de creación. Si no ves el botón **Nuevo microprocesador**, pídelo a un administrador.
+> Si no ves el botón **Nuevo microprocesador**, pídelo a un administrador.
 
 > [!REGLA]
 > El nombre del procesador debe ser único.

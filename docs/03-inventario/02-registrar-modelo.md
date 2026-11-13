@@ -18,12 +18,5 @@ Registra un modelo cuando llega un equipo de un modelo que aún no está en el c
 
    ![Formulario para registrar un modelo de laptop](img/registrar-modelo-02.webp)
 
-## Editar o eliminar
-
-En **Acciones** de la fila puedes **Editar** el nombre o **Eliminar** el modelo.
-
 > [!REGLA]
 > El nombre debe tener entre 2 y 100 caracteres y no puede repetirse.
-
-> [!AVISO]
-> Si el modelo ya está asociado a equipos, eliminarlo puede fallar: primero hay que cambiar esos equipos a otro modelo.

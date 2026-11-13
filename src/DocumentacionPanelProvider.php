@@ -98,8 +98,11 @@ class DocumentacionPanelProvider extends PanelProvider
         $this->capitulosVisibles()
             ->groupBy(fn (Capitulo $capitulo): string => $capitulo->grupo ?? $capitulo->titulo)
             ->each(function (Collection $capitulos, string $grupo) use ($builder): void {
+                // Un solo capítulo en el grupo: páginas directas, sin ítem intermedio (V2).
+                $aplanar = $capitulos->count() === 1;
+
                 $items = $capitulos
-                    ->flatMap(fn (Capitulo $capitulo): array => $this->itemsDeCapitulo($capitulo))
+                    ->flatMap(fn (Capitulo $capitulo): array => $this->itemsDeCapitulo($capitulo, $aplanar))
                     ->values()
                     ->all();
 
@@ -118,7 +121,7 @@ class DocumentacionPanelProvider extends PanelProvider
     /**
      * @return list<NavigationItem>
      */
-    private function itemsDeCapitulo(Capitulo $capitulo): array
+    private function itemsDeCapitulo(Capitulo $capitulo, bool $aplanar = false): array
     {
         $usuario = Filament::auth()->user();
 
@@ -131,6 +134,13 @@ class DocumentacionPanelProvider extends PanelProvider
         if (count($paginas) === 1) {
             // Una sola página: el menú muestra el título del capítulo (R13).
             return [$this->itemDePagina($capitulo, $paginas[0], $capitulo->icono, $capitulo->titulo)];
+        }
+
+        if ($aplanar) {
+            return array_map(
+                fn (Pagina $pagina): NavigationItem => $this->itemDePagina($capitulo, $pagina),
+                $paginas,
+            );
         }
 
         return [
