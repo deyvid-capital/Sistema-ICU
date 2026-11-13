@@ -213,3 +213,25 @@
 .guia-buscador__item-meta {
     @apply text-xs text-gray-500 dark:text-gray-400;
 }
+
+/*
+ | Menú lateral propio (componente `menu`). Reutiliza las clases del menú de
+ | Filament; aquí solo va lo que añade: la fila del capítulo como botón que
+ | pliega sus páginas y su flecha.
+ */
+.guia-menu__capitulo-btn {
+    @apply w-full cursor-pointer text-start;
+}
+
+.guia-menu__flecha {
+    @apply ms-auto shrink-0 text-gray-400 transition-transform duration-200 dark:text-gray-500;
+}
+
+.guia-menu__capitulo--plegado .guia-menu__flecha {
+    @apply -rotate-90;
+}
+
+/* El menú de Filament queda vacío en este panel: se oculta su lista. */
+.guia-menu ~ .fi-sidebar-nav-groups {
+    @apply hidden;
+}

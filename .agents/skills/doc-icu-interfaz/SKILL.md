@@ -34,7 +34,7 @@ de la paleta del sistema** (y su logo y tipografía), para que se sienta parte d
 
 | Pieza | Regla |
 |---|---|
-| Menú lateral | Grupo → capítulo → páginas, armado con `NavigationBuilder`. Solo lo visible para el usuario. Al final, "Volver al sistema". |
+| Menú lateral | Componente propio `menu` (ver "Menú lateral" abajo): grupo → capítulo con icono → páginas, plegable en los dos niveles. No se usa el menú de Filament. |
 | Índice de la página | Subtítulos `##` y `###` del Markdown, con ancla. Se oculta en pantallas angostas y si la página tiene menos de dos subtítulos. Resalta la sección visible al desplazarse. |
 | Anterior / siguiente | Recorre las páginas **visibles para el usuario**, cruzando capítulos. Nunca enlaza algo que daría 404. |
 | Migas | Guía de usuario › grupo › capítulo › página. |
@@ -43,6 +43,39 @@ de la paleta del sistema** (y su logo y tipografía), para que se sienta parte d
 | Capturas | Con borde y esquinas redondeadas; clic para ampliar; Escape o clic fuera cierra. |
 | Portada | Tarjetas de los capítulos visibles, por grupo; estado vacío si no hay ninguno. |
 | Acciones | "Descargar PDF", para todos. |
+
+## Menú lateral
+
+El menú **no** es el de Filament: es el componente `documentacion-icu::menu`
+(`resources/views/components/menu.blade.php`), con los datos de `Contenido\Menu`. Se
+pinta desde `DocumentacionPanelProvider::menu()` en el gancho `SIDEBAR_NAV_START`, debajo
+del buscador. El constructor de navegación de Filament se deja vacío a propósito.
+
+Patrón único, igual para todos los capítulos:
+
+```text
+GRUPO                        se pliega
+  [icono] Capítulo       ⌄   se pliega
+      │ Página
+      │ Página activa
+```
+
+- **Nada que hacer al agregar un capítulo:** aparece solo, con su `grupo` e `icono` del
+  `index.md`. Sin `grupo` va a "General"; sin `icono`, usa el de libro. No hay casos
+  especiales para capítulos de una sola página ni para grupos de un solo capítulo.
+- **Estado:** el capítulo de la página abierta y su grupo se muestran desplegados; los
+  demás capítulos, plegados. Lo que la persona pliega o despliega se recuerda en su
+  navegador (`localStorage`, clave `guia:menu`).
+- **Aspecto:** usa las clases del menú de Filament (`fi-sidebar-group`,
+  `fi-sidebar-item`, `fi-sidebar-sub-group-items`…) y su componente
+  `x-filament-panels::sidebar.item` para las páginas, así hereda tema y paleta. Lo propio
+  (botón del capítulo y flecha) está en `documentacion.css`, clases `guia-menu__*`.
+- **Permisos:** `Menu::para($usuario)` solo devuelve lo visible. No añadas al componente
+  enlaces que no salgan de ahí.
+- **No volver a `NavigationBuilder`** con `NavigationItem`/`childItems`: Filament no
+  permite plegar un ítem con hijos y trata distinto cada caso.
+- Para cambiar el menú se edita el componente y, si cambian los datos, `Menu` y su test
+  (`tests/GuiaMenuTest.php`).
 
 ## Reglas de implementación
 
