@@ -3,35 +3,65 @@
 @endphp
 
 <x-filament-panels::page>
-    @forelse ($grupos as $grupo => $capitulos)
-        <x-filament::section :heading="$grupo">
-            <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                @foreach ($capitulos as $capitulo)
-                    <a
-                        href="{{ \SistemaIcu\Documentacion\Filament\Pages\VerCapitulo::getUrl(['capitulo' => $capitulo->slug]) }}"
-                        class="flex items-start gap-3 rounded-xl border border-gray-200 p-4 transition hover:border-primary-500 hover:bg-gray-50 dark:border-white/10 dark:hover:border-primary-400 dark:hover:bg-white/5"
-                    >
-                        @if ($capitulo->icono)
-                            <x-filament::icon :icon="$capitulo->icono" class="h-6 w-6 shrink-0 text-primary-600 dark:text-primary-400" />
-                        @endif
+    <div class="guia-portada">
+        <header class="guia-portada__intro">
+            <p class="guia-portada__texto">
+                Cómo usar el Sistema ICU, paso a paso. Solo ves los módulos a los que
+                tienes acceso. También puedes elegir una página en el menú de la izquierda
+                o buscar arriba.
+            </p>
+        </header>
 
-                        <div class="min-w-0">
-                            <p class="font-medium text-gray-950 dark:text-white">{{ $capitulo->titulo }}</p>
+        @forelse ($grupos as $grupo => $capitulos)
+            <section class="guia-indice-grupo" aria-labelledby="guia-grupo-{{ \Illuminate\Support\Str::slug($grupo) }}">
+                <h2 id="guia-grupo-{{ \Illuminate\Support\Str::slug($grupo) }}" class="guia-indice-grupo__titulo">
+                    {{ $grupo }}
+                </h2>
 
-                            @if ($capitulo->resumen)
-                                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ $capitulo->resumen }}</p>
+                <div class="guia-indice-capitulos">
+                    @foreach ($capitulos as $capitulo)
+                        @php($paginas = $this->paginasVisibles($capitulo))
+                        <article class="guia-indice-capitulo">
+                            <a href="{{ $this->urlDeCapitulo($capitulo) }}" class="guia-indice-capitulo__cabecera">
+                                @if ($capitulo->icono)
+                                    <x-filament::icon
+                                        :icon="$capitulo->icono"
+                                        class="guia-indice-capitulo__icono"
+                                    />
+                                @endif
+                                <span class="min-w-0">
+                                    <span class="guia-indice-capitulo__nombre">{{ $capitulo->titulo }}</span>
+                                    @if ($capitulo->resumen)
+                                        <span class="guia-indice-capitulo__resumen">{{ $capitulo->resumen }}</span>
+                                    @endif
+                                </span>
+                            </a>
+
+                            @if ($paginas !== [])
+                                <ul class="guia-indice-paginas">
+                                    @foreach ($paginas as $pagina)
+                                        <li>
+                                            <a href="{{ $this->urlDePagina($capitulo, $pagina) }}" class="guia-indice-pagina">
+                                                <span class="guia-indice-pagina__titulo">{{ $pagina->titulo }}</span>
+                                                @if ($pagina->resumen)
+                                                    <span class="guia-indice-pagina__resumen">{{ $pagina->resumen }}</span>
+                                                @endif
+                                            </a>
+                                        </li>
+                                    @endforeach
+                                </ul>
                             @endif
-                        </div>
-                    </a>
-                @endforeach
+                        </article>
+                    @endforeach
+                </div>
+            </section>
+        @empty
+            <div class="guia-portada__vacio">
+                <p class="font-medium text-gray-950 dark:text-white">Aún no hay capítulos para tu perfil</p>
+                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                    La guía muestra los módulos a los que tienes acceso. Si crees que falta alguno, consulta a un administrador.
+                </p>
             </div>
-        </x-filament::section>
-    @empty
-        <x-filament::section icon="heroicon-o-information-circle" icon-color="gray">
-            <x-slot name="heading">Aún no hay capítulos para tu perfil</x-slot>
-            <x-slot name="description">
-                La guía muestra los módulos a los que tienes acceso. Si crees que falta alguno, consulta a un administrador.
-            </x-slot>
-        </x-filament::section>
-    @endforelse
+        @endforelse
+    </div>
 </x-filament-panels::page>

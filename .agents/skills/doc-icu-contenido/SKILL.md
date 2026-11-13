@@ -24,11 +24,6 @@ No describas una pantalla de memoria ni desde el código solamente.
 
 ## Dónde va cada cosa
 
-> **Formato en transición.** Lo que sigue es el formato definitivo, que llega con la
-> tarea T1 de `TAREAS.md`. Mientras T1 no esté marcada como hecha, el contenido usa el
-> formato anterior (`docs/<capitulo>/capitulo.php` más un `.md` por sección, con
-> `### Reglas` para el recuadro). No escribas capítulos nuevos hasta que T1 termine.
-
 ```text
 docs/
 └── 02-equipos/                 un capítulo = un módulo
@@ -126,6 +121,12 @@ No repitas el título como `#` dentro del archivo: sale del encabezado.
 | `> [!REGLA]` | Una regla del sistema: qué se bloquea, qué se exige |
 
 Pocos y cortos. Si todo está destacado, nada lo está.
+
+Pueden ir con sangría dentro de una lista. Prefiere ponerlos **fuera** del paso
+numerado cuando el recuadro aplica a toda la sección, no solo a ese paso.
+
+Pueden ir con sangría dentro de una lista. Prefiere ponerlos **fuera** del paso
+numerado cuando el recuadro aplica a toda la sección, no solo a ese paso.
 
 ## Redacción
 

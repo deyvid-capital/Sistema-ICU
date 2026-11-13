@@ -14,20 +14,19 @@ personas o agentes trabajen a la vez sin pisarse.
 ## Orden
 
 ```text
-T1 Formato nuevo ──┬──► T3 Contenido por módulo (C1…C11, en paralelo)
-                   └──► T4 PDF y capturas al formato nuevo
-T2 Pantalla nueva  ────► (independiente; se integra con T1 al final)
-T5 Versiones       ────► al terminar T1–T4
+T1 Formato nuevo [x] ──┬──► T3 Contenido por módulo (C1…C11)
+                       └──► T4 PDF y capturas [x]
+T2 Pantalla nueva [x] (+ ajuste portada)
+T5 Versiones            ────► al terminar T3
 ```
 
-T1 y T2 pueden empezar ya y a la vez. T3 espera a T1, para no escribir contenido en un
-formato que va a cambiar.
+T1, T2 y T4 hechas. Sigue T3 (contenido por módulo).
 
 ---
 
 ## T1. Formato de contenido estilo Filament
 
-- [ ] **Skill:** `doc-icu-arquitectura`
+- [x] **Skill:** `doc-icu-arquitectura`
 - **Archivos:** `src/Contenido/`, `docs/` (solo la estructura de los 2 capítulos
   existentes), `tests/Fixtures/docs/`, `tests/GuiaUsuarioTest.php`,
   `.agents/skills/doc-icu-contenido/`
@@ -63,7 +62,7 @@ formato que va a cambiar.
 
 ## T2. Pantalla nueva
 
-- [ ] **Skill:** `doc-icu-interfaz`
+- [x] **Skill:** `doc-icu-interfaz`
 - **Archivos:** `resources/views/`, `resources/css/documentacion.css`,
   `src/Filament/`, `src/DocumentacionPanelProvider.php` (solo navegación y disposición)
 - **Qué hay hoy:** menú lateral de Filament con un ítem por capítulo; dentro del
@@ -101,7 +100,7 @@ formato que va a cambiar.
 |---|---|---|---|
 | — | Primeros pasos | Entrar, navegar, mi perfil | [x] |
 | — | Equipos | Equipos | [x] |
-| C1 | Inventario | Modelos, microprocesadores, memorias RAM, tarjetas de video | [ ] |
+| C1 | Inventario | Modelos, microprocesadores, memorias RAM, tarjetas de video | [x] |
 | C2 | Asignación de equipos | Asignaciones, cargadores, entregas, recepciones, notas de salida y recepción, mantenimiento | [ ] |
 | C3 | Celulares | Celulares, cargadores, asignación, entrega y recepción | [ ] |
 | C4 | Usuarios | Usuarios, áreas, cargos, movimientos de alta y baja | [ ] |
@@ -118,13 +117,17 @@ cuando ya haya práctica con las recetas.
 
 ## T4. PDF y capturas al formato nuevo
 
-- [ ] **Skill:** `doc-icu-arquitectura` (y `doc-icu-interfaz` para la plantilla)
+- [x] **Skill:** `doc-icu-arquitectura` (y `doc-icu-interfaz` para la plantilla)
 - **Espera a:** T1.
 - **Archivos:** `src/Pdf/`, `resources/views/pdf/`, `src/Console/`, `scripts/`,
   `tests/GuiaPdfTest.php`
 - **Qué:** que el PDF use páginas y bloques destacados; índice con capítulos y páginas;
   `guia:capturar` con las carpetas numeradas. Medir tamaño y tiempo con todos los
   capítulos; si pasa de 60 s o 30 MB, bajar la resolución de las capturas en el PDF.
+- **Hecho con T1:** PDF con `paginas` + bloques; `guia:capturar` usa `carpetaRelativa`
+  (`01-primeros-pasos`). Ver `.avance/T4.md`.
+- [ ] **Pendiente tras T3:** medir tamaño y tiempo del PDF con todos los capítulos
+  (límite: 60 s / 30 MB).
 
 ## T5. Versiones y producción
 

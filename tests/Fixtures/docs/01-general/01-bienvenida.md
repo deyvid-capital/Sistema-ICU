@@ -1,3 +1,7 @@
+---
+titulo: Bienvenida
+---
+
 Texto de bienvenida para **todos**.
 
 <script>alert('no debe salir')</script>

@@ -15,7 +15,7 @@ use Mockery\MockInterface;
 use SistemaIcu\Documentacion\Contenido\Guia;
 use SistemaIcu\Documentacion\Contracts\Anfitrion;
 use SistemaIcu\Documentacion\Filament\Pages\Inicio;
-use SistemaIcu\Documentacion\Filament\Pages\VerCapitulo;
+use SistemaIcu\Documentacion\Filament\Pages\VerPagina;
 use SistemaIcu\Documentacion\Pdf\GeneradorPdf;
 use SistemaIcu\Documentacion\Pdf\GenerarGuiaPdfJob;
 use SistemaIcu\Documentacion\Pdf\GuiaPdf;
@@ -45,6 +45,7 @@ class GuiaPdfTest extends TestCase
         Notification::fake();
 
         $this->app->instance(Guia::class, new Guia(__DIR__.'/Fixtures/docs'));
+        $this->app->forgetInstance(GuiaPdf::class);
         Filament::setCurrentPanel(Filament::getPanel('guia'));
 
         $this->mock(GeneradorPdf::class, function (MockInterface $mock): void {
@@ -134,14 +135,14 @@ class GuiaPdfTest extends TestCase
             $pdf->generar($usuario, 'equipos');
             $this->assertTrue($pdf->listo($usuario, 'equipos'));
 
-            File::append("{$copia}/equipos/ver.md", "\n\nTexto nuevo.\n");
+            File::append("{$copia}/02-equipos/01-ver.md", "\n\nTexto nuevo.\n");
             $this->assertFalse($pdf->listo($usuario, 'equipos'));
 
             $pdf->generar($usuario, 'equipos');
             $this->assertTrue($pdf->listo($usuario, 'equipos'));
             $this->assertStringContainsString('Texto nuevo.', $this->htmlGenerado[1]);
 
-            touch("{$copia}/equipos/img/ver-01.webp", time() + 60);
+            touch("{$copia}/02-equipos/img/ver-01.webp", time() + 60);
             clearstatcache();
             $this->assertFalse($pdf->listo($usuario, 'equipos'));
         } finally {
@@ -154,7 +155,7 @@ class GuiaPdfTest extends TestCase
         $usuario = $this->usuarioCon('ViewAny:Equipo');
         $this->actingAs($usuario);
 
-        Livewire::test(VerCapitulo::class, ['capitulo' => 'equipos'])
+        Livewire::test(VerPagina::class, ['capitulo' => 'equipos', 'pagina' => 'ver'])
             ->assertActionVisible('descargarPdfCapitulo')
             ->assertActionVisible('descargarPdfGuia')
             ->callAction('descargarPdfCapitulo')

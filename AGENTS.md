@@ -31,7 +31,11 @@ para saber qué hay que hacer y quién hace qué.
   valores fijos. La disposición y los componentes de la pantalla son libres.
 - **No agregar dependencias** (`composer.json`, `package.json`) sin aprobación del usuario.
 - **No borrar tests** sin aprobación. Todo fallo es una regresión: la suite está en verde.
-- **No hacer commit ni push** salvo que el usuario lo pida.
+- **Un commit por tarea completada, en este repositorio**, con los tests del paquete en
+  verde. Mensaje en español: primera línea corta, debajo la lista de lo principal y la
+  tarea de `TAREAS.md`. **Nunca push** (lo hace el usuario), nunca commits en el
+  repositorio del Sistema ICU y nunca reescribir historia (`--amend`, `rebase`, `reset`).
+- **`.avance/` es local** (avance y revisión): está ignorada y no se sube.
 - Código y comentarios en español. PHP con llaves siempre, tipos explícitos y PHPDoc.
 - Todo se corre desde la raíz del Sistema ICU con Sail y pnpm (nunca npm).
 

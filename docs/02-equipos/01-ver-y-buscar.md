@@ -1,4 +1,11 @@
+---
+titulo: Ver y buscar
+resumen: Listado, filtros y ficha de un equipo.
+---
+
 El listado de equipos muestra todas las laptops y computadoras registradas, con su estado actual.
+
+## Paso a paso
 
 1. En el menú lateral, entra a **Equipos** y elige **Equipos**.
 
@@ -15,7 +22,7 @@ El listado de equipos muestra todas las laptops y computadoras registradas, con 
 
 La ficha muestra los datos del equipo, su hardware, la garantía y, debajo, su historia: a quién estuvo asignado, sus cargadores, recibos y notas de salida y recepción.
 
-#### Qué significa cada estado
+## Qué significa cada estado
 
 | Estado | Significado |
 |---|---|
@@ -26,7 +33,8 @@ La ficha muestra los datos del equipo, su hardware, la garantía y, debajo, su h
 | Baja temporal | Fuera de servicio de forma temporal |
 | Baja definitiva, Desarmado, Robo, Pérdida, Depreciado por uso | Ya no forma parte del inventario activo |
 
-### Reglas
+> [!REGLA]
+> Solo los equipos en estado **Sin asignar** pueden asignarse a un usuario.
 
-- Solo los equipos en estado **Sin asignar** pueden asignarse a un usuario.
-- El filtro **Estado del registro** permite ver también los equipos eliminados.
+> [!NOTA]
+> El filtro **Estado del registro** permite ver también los equipos eliminados.

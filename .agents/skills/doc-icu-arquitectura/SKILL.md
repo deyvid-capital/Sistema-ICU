@@ -25,8 +25,8 @@ Redis, Sail. Permisos con Filament Shield (`ViewAny:Equipo`, `Create:Equipo`…)
 
 | Carpeta | Qué hay |
 |---|---|
-| `src/Contenido/` | `Guia` (lee `docs/`, aplica permisos), `Capitulo`, `Seccion`, `Permisos` |
-| `src/Filament/Pages/` | `Inicio` y `VerCapitulo`; `Concerns/DescargaGuiaEnPdf` |
+| `src/Contenido/` | `Guia` (lee `docs/` numerado con frontmatter), `Capitulo`, `Pagina`, `Permisos`, `RenderizadorMarkdown` |
+| `src/Filament/Pages/` | `Inicio` y `VerPagina`; `Concerns/DescargaGuiaEnPdf` |
 | `src/Http/Controllers/` | Imágenes autenticadas y descarga del PDF |
 | `src/Pdf/` | `GuiaPdf` (qué entra, clave, generar, limpiar), `GeneradorPdf` (Browsershot), `GenerarGuiaPdfJob` |
 | `src/Console/` | `guia:capturar`, `guia:preparar-demo` (interno), `guia:limpiar-pdf` |
@@ -86,7 +86,7 @@ Estas garantías ya tienen tests; al mudar, los tests se mudan con ellas y deben
 ## Regla 3: convenciones del proyecto
 
 - Código, comentarios, nombres de clases y métodos en **español**, como el original
-  (`capituloVisible`, `seccionesVisiblesPara`).
+  (`capituloVisible`, `paginasVisiblesPara`).
 - Llaves siempre; tipos de retorno y de parámetros explícitos; promoción de propiedades en
   el constructor; PHPDoc con formas de arreglo en vez de comentarios en línea.
 - Clases de valor `final readonly`.

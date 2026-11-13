@@ -1,6 +1,11 @@
+---
+titulo: Moverse por el sistema
+resumen: Menú lateral, búsqueda global y tablas.
+---
+
 El sistema se organiza en **módulos**. Solo verás los módulos a los que tu rol tiene acceso.
 
-#### El menú lateral
+## El menú lateral
 
 - A la izquierda está el menú con los módulos: Usuarios, Software y licencias, Accesos, Recursos compartidos, Celulares, Firma digital y el grupo **Equipos** (Inventario, Equipos y Asignación).
 - Al entrar a un módulo, sus pantallas aparecen como pestañas arriba de la tabla (por ejemplo, en **Equipos** están Equipos, Cargadores, Recibos de equipos, Notas de salida y Notas de recepción).
@@ -8,11 +13,11 @@ El sistema se organiza en **módulos**. Solo verás los módulos a los que tu ro
 
 ![Pantalla de inicio con el menú lateral](img/navegar-01.webp)
 
-#### Buscar en todo el sistema
+## Buscar en todo el sistema
 
 Pulsa **Ctrl + K** (en Mac, **⌘ + K**) para abrir la búsqueda global y escribe lo que buscas.
 
-#### Trabajar con las tablas
+## Trabajar con las tablas
 
 Casi todas las pantallas muestran una tabla. En todas funciona igual:
 
@@ -24,7 +29,8 @@ Casi todas las pantallas muestran una tabla. En todas funciona igual:
 
 ![Una tabla del sistema con el botón Acciones resaltado](img/navegar-02.webp)
 
-### Reglas
+> [!REGLA]
+> Si no ves un módulo o un botón, tu rol no tiene ese permiso. Pídelo a un administrador.
 
-- Si no ves un módulo o un botón, tu rol no tiene ese permiso. Pídelo a un administrador.
-- Esta guía también se adapta a tu rol: solo muestra los módulos que puedes usar.
+> [!NOTA]
+> Esta guía también se adapta a tu rol: solo muestra los módulos que puedes usar.

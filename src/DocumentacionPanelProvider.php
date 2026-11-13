@@ -12,7 +12,9 @@ use Filament\Navigation\NavigationGroup;
 use Filament\Navigation\NavigationItem;
 use Filament\Panel;
 use Filament\PanelProvider;
+use BackedEnum;
 use Filament\Support\Icons\Heroicon;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Auth\User;
@@ -20,13 +22,16 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use SistemaIcu\Documentacion\Contenido\Capitulo;
 use SistemaIcu\Documentacion\Contenido\Guia;
+use SistemaIcu\Documentacion\Contenido\Pagina;
 use SistemaIcu\Documentacion\Contracts\Anfitrion;
 use SistemaIcu\Documentacion\Filament\Pages\Inicio;
-use SistemaIcu\Documentacion\Filament\Pages\VerCapitulo;
+use SistemaIcu\Documentacion\Filament\Pages\VerPagina;
+use SistemaIcu\Documentacion\Http\Controllers\BuscarGuiaController;
 use SistemaIcu\Documentacion\Http\Controllers\DescargarGuiaPdfController;
 use SistemaIcu\Documentacion\Http\Controllers\ImagenGuiaController;
 
@@ -38,7 +43,7 @@ use function Filament\Support\original_request;
  * pone el sistema anfitrión (Anfitrion::personalizarPanel).
  *
  * No tiene login propio: quien no ha iniciado sesión va al login del sistema.
- * El menú se arma con los capítulos que el usuario puede ver.
+ * El menú se arma con las páginas que el usuario puede ver.
  */
 class DocumentacionPanelProvider extends PanelProvider
 {
@@ -49,12 +54,17 @@ class DocumentacionPanelProvider extends PanelProvider
             ->path('guia')
             ->topbar(false)
             ->sidebarWidth('18rem')
-            ->pages([Inicio::class, VerCapitulo::class])
+            ->pages([Inicio::class, VerPagina::class])
             ->authenticatedRoutes(function (): void {
                 Route::get('/img/{capitulo}/{archivo}', ImagenGuiaController::class)->name('imagen');
                 Route::get('/pdf/{capitulo?}', DescargarGuiaPdfController::class)->name('pdf');
+                Route::get('/buscar', BuscarGuiaController::class)->name('buscar');
             })
             ->navigation(fn (NavigationBuilder $builder): NavigationBuilder => $this->navegacion($builder))
+            ->renderHook(
+                PanelsRenderHook::SIDEBAR_NAV_START,
+                fn (): string => Blade::render('<x-documentacion-icu::buscador />'),
+            )
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
@@ -74,7 +84,7 @@ class DocumentacionPanelProvider extends PanelProvider
     }
 
     /**
-     * Inicio, los capítulos visibles agrupados por módulo y la vuelta al sistema.
+     * Inicio, páginas visibles agrupadas por módulo y la vuelta al sistema.
      */
     private function navegacion(NavigationBuilder $builder): NavigationBuilder
     {
@@ -86,13 +96,14 @@ class DocumentacionPanelProvider extends PanelProvider
         ]);
 
         $this->capitulosVisibles()
-            ->groupBy(fn (Capitulo $capitulo): string => $capitulo->grupo ?? '')
+            ->groupBy(fn (Capitulo $capitulo): string => $capitulo->grupo ?? $capitulo->titulo)
             ->each(function (Collection $capitulos, string $grupo) use ($builder): void {
-                $items = $capitulos->map(fn (Capitulo $capitulo): NavigationItem => $this->itemDeCapitulo($capitulo))->values()->all();
+                $items = $capitulos
+                    ->flatMap(fn (Capitulo $capitulo): array => $this->itemsDeCapitulo($capitulo))
+                    ->values()
+                    ->all();
 
-                $grupo === ''
-                    ? $builder->items($items)
-                    : $builder->group(NavigationGroup::make($grupo)->items($items));
+                $builder->group(NavigationGroup::make($grupo)->items($items)->collapsible());
             });
 
         return $builder->group(
@@ -104,13 +115,52 @@ class DocumentacionPanelProvider extends PanelProvider
         );
     }
 
-    private function itemDeCapitulo(Capitulo $capitulo): NavigationItem
+    /**
+     * @return list<NavigationItem>
+     */
+    private function itemsDeCapitulo(Capitulo $capitulo): array
     {
-        return NavigationItem::make($capitulo->titulo)
-            ->icon($capitulo->icono)
-            ->url(fn (): string => VerCapitulo::getUrl(['capitulo' => $capitulo->slug]))
-            ->isActiveWhen(fn (): bool => original_request()->routeIs(VerCapitulo::getRouteName())
-                && original_request()->route('capitulo') === $capitulo->slug);
+        $usuario = Filament::auth()->user();
+
+        if (! $usuario instanceof User) {
+            return [];
+        }
+
+        $paginas = $capitulo->paginasVisiblesPara($usuario);
+
+        if (count($paginas) === 1) {
+            // Una sola página: el menú muestra el título del capítulo (R13).
+            return [$this->itemDePagina($capitulo, $paginas[0], $capitulo->icono, $capitulo->titulo)];
+        }
+
+        return [
+            NavigationItem::make($capitulo->titulo)
+                ->icon($capitulo->icono ?? Heroicon::OutlinedBookOpen)
+                ->childItems(array_map(
+                    fn (Pagina $pagina): NavigationItem => $this->itemDePagina($capitulo, $pagina),
+                    $paginas,
+                ))
+                ->isActiveWhen(fn (): bool => original_request()->routeIs(VerPagina::getRouteName())
+                    && original_request()->route('capitulo') === $capitulo->slug),
+        ];
+    }
+
+    private function itemDePagina(
+        Capitulo $capitulo,
+        Pagina $pagina,
+        string|BackedEnum|null $icono = null,
+        ?string $etiqueta = null,
+    ): NavigationItem {
+        return NavigationItem::make($etiqueta ?? $pagina->titulo)
+            ->icon($icono ?? Heroicon::OutlinedDocumentText)
+            ->url(fn (): string => VerPagina::getUrl([
+                'capitulo' => $capitulo->slug,
+                'pagina' => $pagina->slug,
+            ]))
+            ->isActiveWhen(fn (): bool => original_request()->routeIs(VerPagina::getRouteName())
+                && original_request()->route('capitulo') === $capitulo->slug
+                && (original_request()->route('pagina') === $pagina->slug
+                    || (original_request()->route('pagina') === null && $capitulo->paginaVisible(Filament::auth()->user())?->slug === $pagina->slug)));
     }
 
     /**
@@ -124,4 +174,5 @@ class DocumentacionPanelProvider extends PanelProvider
             ? app(Guia::class)->visiblesPara($usuario)
             : collect();
     }
+
 }

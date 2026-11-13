@@ -1,6 +1,14 @@
+---
+titulo: Registrar un equipo
+permiso: Create:Equipo
+resumen: Cómo dar de alta un equipo nuevo en el inventario.
+---
+
 Registra un equipo cuando llega uno nuevo al inventario.
 
-1. Entra a **Equipos → Equipos**.
+## Paso a paso
+
+1. Entra a **Equipos › Equipos**.
 2. Pulsa **Nuevo equipo**, arriba a la derecha.
 
    ![Botón Nuevo equipo resaltado](img/registrar-01.webp)
@@ -17,11 +25,17 @@ Registra un equipo cuando llega uno nuevo al inventario.
 
    ![Formulario de registro de un equipo con el botón Crear resaltado](img/registrar-02.webp)
 
-Si el modelo, el procesador, la memoria o la tarjeta de video no aparecen en la lista, primero hay que registrarlos en el módulo **Inventario**.
+> [!NOTA]
+> Si el modelo, el procesador, la memoria o la tarjeta de video no aparecen en la lista, primero hay que registrarlos en el módulo **Inventario**.
 
-### Reglas
+> [!REGLA]
+> El **Service Tag no se puede repetir**: dos equipos no pueden tener el mismo.
 
-- El **Service Tag no se puede repetir**: dos equipos no pueden tener el mismo.
-- El **Código de activo** tampoco se puede repetir.
-- El estado **Asignado** no se elige a mano: el sistema lo pone solo cuando el equipo se asigna a un usuario.
-- La fecha de vencimiento de garantía alimenta el aviso **Garantías por vencer** del inicio.
+> [!REGLA]
+> El **Código de activo** tampoco se puede repetir.
+
+> [!REGLA]
+> El estado **Asignado** no se elige a mano: el sistema lo pone solo cuando el equipo se asigna a un usuario.
+
+> [!NOTA]
+> La fecha de vencimiento de garantía alimenta el aviso **Garantías por vencer** del inicio.

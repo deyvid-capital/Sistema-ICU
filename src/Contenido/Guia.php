@@ -4,22 +4,35 @@ namespace SistemaIcu\Documentacion\Contenido;
 
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
+use League\CommonMark\Extension\FrontMatter\Exception\InvalidFrontMatterException;
 
 /**
  * Lee la guía de usuario desde disco (carpeta docs/ del paquete) y aplica la regla de
- * permisos. Cada carpeta es un capítulo:
+ * permisos. El formato es el de la documentación de Filament:
  *
- *   docs/<slug>/capitulo.php   título, grupo, orden, permiso y secciones
- *   docs/<slug>/<seccion>.md   contenido de cada sección
+ *   docs/<nn>-<slug>/index.md       capítulo (frontmatter)
+ *   docs/<nn>-<slug>/<nn>-<pagina>.md
  *
- * El contenido vive en el repositorio del paquete: llega a producción con cada versión.
+ * El número del nombre da el orden y no forma parte del slug ni de la URL.
  */
 class Guia
 {
     private const SLUG = '/^[a-z0-9]+(?:-[a-z0-9]+)*$/';
 
+    private const CARPETA = '/^(\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)$/';
+
+    private const PAGINA = '/^(\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)\.md$/';
+
     private const IMAGEN = '/^[a-z0-9]+(?:-[a-z0-9]+)*\.webp$/';
+
+    /**
+     * Slugs que chocan con rutas del panel (/guia/pdf, /guia/img, …).
+     *
+     * @var list<string>
+     */
+    public const SLUGS_RESERVADOS = ['pdf', 'img', 'logout', 'login', 'buscar'];
 
     /**
      * @var Collection<string, Capitulo>|null
@@ -35,10 +48,24 @@ class Guia
      */
     public function capitulos(): Collection
     {
-        return $this->capitulos ??= collect(glob($this->ruta.'/*/capitulo.php') ?: [])
+        if ($this->capitulos !== null) {
+            return $this->capitulos;
+        }
+
+        $lista = collect(glob($this->ruta.'/*/index.md') ?: [])
             ->map(fn (string $archivo): Capitulo => $this->leerCapitulo($archivo))
             ->sortBy([['orden', 'asc'], ['titulo', 'asc']])
-            ->keyBy('slug');
+            ->values();
+
+        $duplicados = $lista->pluck('slug')->duplicates()->unique()->values();
+
+        if ($duplicados->isNotEmpty()) {
+            throw new InvalidArgumentException(
+                'Guía: slug de capítulo repetido: '.$duplicados->implode(', ').'.',
+            );
+        }
+
+        return $this->capitulos = $lista->keyBy('slug');
     }
 
     /**
@@ -60,6 +87,76 @@ class Guia
     }
 
     /**
+     * Página anterior y siguiente visibles para el usuario (cruzando capítulos).
+     *
+     * @return array{anterior: ?array{titulo: string, capitulo: string, pagina: string}, siguiente: ?array{titulo: string, capitulo: string, pagina: string}}
+     */
+    public function anteriorYSiguiente(User $usuario, Pagina $pagina): array
+    {
+        $planas = $this->paginasVisiblesEnOrden($usuario);
+        $indice = null;
+
+        foreach ($planas as $i => $actual) {
+            if ($actual->capitulo === $pagina->capitulo && $actual->slug === $pagina->slug) {
+                $indice = $i;
+                break;
+            }
+        }
+
+        if ($indice === null) {
+            return ['anterior' => null, 'siguiente' => null];
+        }
+
+        return [
+            'anterior' => isset($planas[$indice - 1]) ? $this->enlaceDe($planas[$indice - 1]) : null,
+            'siguiente' => isset($planas[$indice + 1]) ? $this->enlaceDe($planas[$indice + 1]) : null,
+        ];
+    }
+
+    /**
+     * Busca en títulos y texto plano de lo que el usuario puede ver.
+     * Sin acentos ni mayúsculas; sin sintaxis Markdown.
+     *
+     * @return list<array{titulo: string, resumen: ?string, capitulo: string, capitulo_titulo: string, pagina: string, grupo: ?string}>
+     */
+    public function buscar(User $usuario, string $texto): array
+    {
+        $consulta = $this->normalizarParaBusqueda($texto);
+
+        if (mb_strlen($consulta) < 2) {
+            return [];
+        }
+
+        $resultados = [];
+
+        foreach ($this->visiblesPara($usuario) as $capitulo) {
+            foreach ($capitulo->paginasVisiblesPara($usuario) as $pagina) {
+                $haystack = $this->normalizarParaBusqueda(implode(' ', array_filter([
+                    $pagina->titulo,
+                    $pagina->resumen,
+                    $capitulo->titulo,
+                    $pagina->textoPlano(),
+                ])));
+
+                if (! str_contains($haystack, $consulta)) {
+                    continue;
+                }
+
+                $resultados[] = [
+                    'titulo' => $pagina->titulo,
+                    'resumen' => $pagina->resumen,
+                    'capitulo' => $capitulo->slug,
+                    'capitulo_titulo' => $capitulo->titulo,
+                    'pagina' => $pagina->slug,
+                    'grupo' => $capitulo->grupo,
+                ];
+            }
+        }
+
+        return $resultados;
+    }
+
+    /**
      * Ruta en disco de una captura, o null si el nombre no es válido o no existe.
      */
     public function rutaDeImagen(string $capitulo, string $archivo): ?string
@@ -68,7 +165,13 @@ class Guia
             return null;
         }
 
-        $ruta = "{$this->ruta}/{$capitulo}/img/{$archivo}";
+        $carpeta = $this->capitulos()->get($capitulo)?->carpeta;
+
+        if ($carpeta === null) {
+            return null;
+        }
+
+        $ruta = "{$carpeta}/img/{$archivo}";
 
         return is_file($ruta) ? $ruta : null;
     }
@@ -121,42 +224,131 @@ class Guia
      */
     public function imagenesEnDisco(string $capitulo): array
     {
-        return array_map(basename(...), glob("{$this->ruta}/{$capitulo}/img/*.webp") ?: []);
+        $carpeta = $this->capitulos()->get($capitulo)?->carpeta;
+
+        if ($carpeta === null) {
+            return [];
+        }
+
+        return array_map(basename(...), glob("{$carpeta}/img/*.webp") ?: []);
+    }
+
+    /**
+     * @return list<Pagina>
+     */
+    private function paginasVisiblesEnOrden(User $usuario): array
+    {
+        $planas = [];
+
+        foreach ($this->visiblesPara($usuario) as $capitulo) {
+            foreach ($capitulo->paginasVisiblesPara($usuario) as $pagina) {
+                $planas[] = $pagina;
+            }
+        }
+
+        return $planas;
+    }
+
+    /**
+     * @return array{titulo: string, capitulo: string, pagina: string}
+     */
+    private function enlaceDe(Pagina $pagina): array
+    {
+        return [
+            'titulo' => $pagina->titulo,
+            'capitulo' => $pagina->capitulo,
+            'pagina' => $pagina->slug,
+        ];
     }
 
     private function leerCapitulo(string $archivo): Capitulo
     {
         $carpeta = dirname($archivo);
-        $slug = basename($carpeta);
-        $datos = require $archivo;
+        $carpetaRelativa = basename($carpeta);
 
-        if (! is_array($datos) || blank($datos['titulo'] ?? null)) {
-            throw new InvalidArgumentException("Guía: [{$archivo}] debe devolver un arreglo con al menos 'titulo'.");
+        if (preg_match(self::CARPETA, $carpetaRelativa, $partes) !== 1) {
+            throw new InvalidArgumentException("Guía: la carpeta [{$carpetaRelativa}] debe ser NN-slug (ej. 01-primeros-pasos).");
         }
 
+        $orden = (int) $partes[1];
+        $slug = $partes[2];
         $this->validarSlug($slug, $archivo);
 
-        $secciones = array_map(function (array $seccion) use ($carpeta, $archivo): Seccion {
-            $this->validarSlug((string) ($seccion['slug'] ?? ''), $archivo);
+        try {
+            $partesMd = RenderizadorMarkdown::separar((string) file_get_contents($archivo));
+        } catch (InvalidFrontMatterException $excepcion) {
+            throw new InvalidArgumentException("Guía: encabezado inválido en [{$archivo}]: {$excepcion->getMessage()}", 0, $excepcion);
+        }
 
-            return new Seccion(
-                capitulo: basename($carpeta),
-                slug: $seccion['slug'],
-                titulo: (string) ($seccion['titulo'] ?? $seccion['slug']),
-                permisos: Permisos::normalizar($seccion['permiso'] ?? []),
-                archivo: "{$carpeta}/{$seccion['slug']}.md",
+        $meta = $partesMd['meta'];
+
+        if (blank($meta['titulo'] ?? null)) {
+            throw new InvalidArgumentException("Guía: [{$archivo}] debe declarar 'titulo' en el encabezado.");
+        }
+
+        $paginasMeta = collect(glob($carpeta.'/*.md') ?: [])
+            ->filter(fn (string $ruta): bool => basename($ruta) !== 'index.md')
+            ->map(function (string $ruta) use ($carpetaRelativa): array {
+                $nombre = basename($ruta);
+
+                if (preg_match(self::PAGINA, $nombre, $partes) !== 1) {
+                    throw new InvalidArgumentException("Guía: la página [{$carpetaRelativa}/{$nombre}] debe ser NN-slug.md.");
+                }
+
+                return ['orden' => (int) $partes[1], 'slug' => $partes[2], 'ruta' => $ruta];
+            })
+            ->sortBy('orden')
+            ->values();
+
+        $paginasDuplicadas = $paginasMeta->pluck('slug')->duplicates()->unique()->values();
+
+        if ($paginasDuplicadas->isNotEmpty()) {
+            throw new InvalidArgumentException(
+                "Guía: slug de página repetido en [{$carpetaRelativa}]: ".$paginasDuplicadas->implode(', ').'.',
             );
-        }, array_values($datos['secciones'] ?? []));
+        }
+
+        $paginas = $paginasMeta
+            ->map(fn (array $pagina): Pagina => $this->leerPagina($slug, $pagina['slug'], $pagina['ruta']))
+            ->all();
 
         return new Capitulo(
             slug: $slug,
-            titulo: (string) $datos['titulo'],
-            grupo: $datos['grupo'] ?? null,
-            icono: $datos['icono'] ?? null,
-            orden: (int) ($datos['orden'] ?? 0),
-            resumen: $datos['resumen'] ?? null,
-            permisos: Permisos::normalizar($datos['permiso'] ?? []),
-            secciones: $secciones,
+            titulo: (string) $meta['titulo'],
+            grupo: isset($meta['grupo']) ? (string) $meta['grupo'] : null,
+            icono: isset($meta['icono']) ? (string) $meta['icono'] : null,
+            orden: $orden,
+            resumen: isset($meta['resumen']) ? (string) $meta['resumen'] : null,
+            permisos: Permisos::normalizar($meta['permiso'] ?? []),
+            paginas: $paginas,
+            carpeta: $carpeta,
+            carpetaRelativa: $carpetaRelativa,
+        );
+    }
+
+    private function leerPagina(string $capitulo, string $slug, string $archivo): Pagina
+    {
+        $this->validarSlug($slug, $archivo);
+
+        try {
+            $partes = RenderizadorMarkdown::separar((string) file_get_contents($archivo));
+        } catch (InvalidFrontMatterException $excepcion) {
+            throw new InvalidArgumentException("Guía: encabezado inválido en [{$archivo}]: {$excepcion->getMessage()}", 0, $excepcion);
+        }
+
+        $meta = $partes['meta'];
+
+        if (blank($meta['titulo'] ?? null)) {
+            throw new InvalidArgumentException("Guía: [{$archivo}] debe declarar 'titulo' en el encabezado.");
+        }
+
+        return new Pagina(
+            capitulo: $capitulo,
+            slug: $slug,
+            titulo: (string) $meta['titulo'],
+            resumen: isset($meta['resumen']) ? (string) $meta['resumen'] : null,
+            permisos: Permisos::normalizar($meta['permiso'] ?? []),
+            archivo: $archivo,
         );
     }
 
@@ -165,5 +357,16 @@ class Guia
         if (preg_match(self::SLUG, $slug) !== 1) {
             throw new InvalidArgumentException("Guía: slug inválido [{$slug}] en [{$archivo}]. Usa minúsculas, números y guiones.");
         }
+
+        if (in_array($slug, self::SLUGS_RESERVADOS, true)) {
+            throw new InvalidArgumentException(
+                "Guía: el slug [{$slug}] está reservado (rutas del panel) en [{$archivo}].",
+            );
+        }
+    }
+
+    private function normalizarParaBusqueda(string $texto): string
+    {
+        return Str::lower(Str::ascii(trim($texto)));
     }
 }

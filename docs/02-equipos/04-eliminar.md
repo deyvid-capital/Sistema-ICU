@@ -1,8 +1,14 @@
+---
+titulo: Eliminar y restaurar
+permiso: Delete:Equipo
+resumen: Quitar un equipo del listado y recuperarlo si hace falta.
+---
+
 Eliminar un equipo lo quita del listado, pero no lo borra: se puede restaurar.
 
-#### Eliminar
+## Eliminar
 
-1. Entra a **Equipos → Equipos** y busca el equipo.
+1. Entra a **Equipos › Equipos** y busca el equipo.
 2. Pulsa **Acciones** en su fila y elige **Eliminar**.
 
    ![Menú Acciones con la opción Eliminar resaltada](img/eliminar-01.webp)
@@ -11,16 +17,17 @@ Eliminar un equipo lo quita del listado, pero no lo borra: se puede restaurar.
 
 Para eliminar varios a la vez, marca las casillas de las filas y usa **Acciones masivas → Eliminar seleccionados**.
 
-#### Ver y restaurar equipos eliminados
+## Ver y restaurar equipos eliminados
 
 1. Abre los **filtros** y, en **Estado del registro**, elige ver los eliminados.
 2. Pulsa **Acciones** en la fila del equipo y elige **Restaurar**.
 
-#### Eliminar permanentemente
+## Eliminar permanentemente
 
 Un equipo eliminado muestra la opción **Eliminar permanentemente**. Esta acción no se puede deshacer.
 
-### Reglas
+> [!CONSEJO]
+> Si el objetivo es sacar un equipo de uso, **cambia su estado** (por ejemplo, a Baja definitiva) en lugar de eliminarlo: así conserva su historia.
 
-- Si el objetivo es sacar un equipo de uso, **cambia su estado** (por ejemplo, a Baja definitiva) en lugar de eliminarlo: así conserva su historia.
-- Un equipo **no se puede eliminar permanentemente** si todavía tiene registros relacionados (asignaciones, recibos, notas). El sistema avisa y no borra nada.
+> [!AVISO]
+> Un equipo **no se puede eliminar permanentemente** si todavía tiene registros relacionados (asignaciones, recibos, notas). El sistema avisa y no borra nada.

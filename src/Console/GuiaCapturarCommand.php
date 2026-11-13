@@ -76,6 +76,8 @@ class GuiaCapturarCommand extends Command
     }
 
     /**
+     * Carpetas relativas con receta (`01-primeros-pasos`), filtradas por slug o carpeta.
+     *
      * @return list<string>
      */
     private function capitulosConReceta(Guia $guia): array
@@ -83,9 +85,14 @@ class GuiaCapturarCommand extends Command
         $pedidos = $this->argument('capitulo');
 
         return $guia->capitulos()
-            ->keys()
-            ->filter(fn (string $slug): bool => $pedidos === [] || in_array($slug, $pedidos, true))
-            ->filter(fn (string $slug): bool => is_file(DocumentacionServiceProvider::raiz("docs/{$slug}/capturas.mjs")))
+            ->filter(function ($capitulo) use ($pedidos): bool {
+                if ($pedidos !== [] && ! in_array($capitulo->slug, $pedidos, true) && ! in_array($capitulo->carpetaRelativa, $pedidos, true)) {
+                    return false;
+                }
+
+                return is_file($capitulo->carpeta.'/capturas.mjs');
+            })
+            ->map(fn ($capitulo): string => $capitulo->carpetaRelativa)
             ->values()
             ->all();
     }

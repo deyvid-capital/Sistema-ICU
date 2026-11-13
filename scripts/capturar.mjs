@@ -2,7 +2,7 @@
  * Toma las capturas de la guía de usuario. Lo lanza `artisan guia:capturar`
  * contra la copia de demostración del sistema; no se corre a mano.
  *
- * Cada capítulo tiene su receta en `docs/<capitulo>/capturas.mjs`,
+ * Cada capítulo tiene su receta en `docs/<nn>-<capitulo>/capturas.mjs`,
  * que exporta una lista de capturas:
  *
  *   {

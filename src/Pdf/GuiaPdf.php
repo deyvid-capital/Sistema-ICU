@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use SistemaIcu\Documentacion\Contenido\Capitulo;
 use SistemaIcu\Documentacion\Contenido\Guia;
-use SistemaIcu\Documentacion\Contenido\Seccion;
+use SistemaIcu\Documentacion\Contenido\Pagina;
 use SistemaIcu\Documentacion\Contracts\Anfitrion;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -26,7 +26,7 @@ class GuiaPdf
     /**
      * Subir este número invalida todos los PDF ya generados (cambio de plantilla).
      */
-    private const VERSION_DE_PLANTILLA = 1;
+    private const VERSION_DE_PLANTILLA = 2;
 
     private const CARPETA = 'guia/pdf';
 
@@ -42,10 +42,10 @@ class GuiaPdf
     ) {}
 
     /**
-     * Lo que entra en el PDF: los capítulos visibles con sus secciones visibles.
+     * Lo que entra en el PDF: los capítulos visibles con sus páginas visibles.
      * Con `$capitulo`, solo ese; null si el usuario no puede verlo.
      *
-     * @return list<array{capitulo: Capitulo, secciones: list<Seccion>}>|null
+     * @return list<array{capitulo: Capitulo, paginas: list<Pagina>}>|null
      */
     public function contenido(User $usuario, ?string $capitulo = null): ?array
     {
@@ -146,7 +146,7 @@ class GuiaPdf
     }
 
     /**
-     * @param  list<array{capitulo: Capitulo, secciones: list<Seccion>}>  $partes
+     * @param  list<array{capitulo: Capitulo, paginas: list<Pagina>}>  $partes
      */
     private function rutaDe(array $partes, ?string $capitulo): string
     {
@@ -158,15 +158,16 @@ class GuiaPdf
                 $parte['capitulo']->titulo,
                 $parte['capitulo']->grupo,
                 $parte['capitulo']->resumen,
-                array_map(fn (Seccion $seccion): array => [
-                    $seccion->slug,
-                    $seccion->titulo,
-                    $markdown = $seccion->markdown(),
+                array_map(fn (Pagina $pagina): array => [
+                    $pagina->slug,
+                    $pagina->titulo,
+                    $pagina->resumen,
+                    $markdown = $pagina->markdown(),
                     array_map(
-                        fn (string $imagen): ?int => $this->guia->versionDeImagen($seccion->capitulo, $imagen),
-                        Seccion::imagenesEn($markdown),
+                        fn (string $imagen): ?int => $this->guia->versionDeImagen($pagina->capitulo, $imagen),
+                        Pagina::imagenesEn($markdown),
                     ),
-                ], $parte['secciones']),
+                ], $parte['paginas']),
             ], $partes),
         ];
 
@@ -174,11 +175,11 @@ class GuiaPdf
     }
 
     /**
-     * @return array{capitulo: Capitulo, secciones: list<Seccion>}
+     * @return array{capitulo: Capitulo, paginas: list<Pagina>}
      */
     private function parte(User $usuario, Capitulo $capitulo): array
     {
-        return ['capitulo' => $capitulo, 'secciones' => $capitulo->seccionesVisiblesPara($usuario)];
+        return ['capitulo' => $capitulo, 'paginas' => $capitulo->paginasVisiblesPara($usuario)];
     }
 
     /**

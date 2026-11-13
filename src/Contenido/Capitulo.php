@@ -6,14 +6,14 @@ use BackedEnum;
 use Illuminate\Foundation\Auth\User;
 
 /**
- * Un capítulo de la guía: un ítem del menú lateral con sus secciones (pestañas).
- * Se define en docs/<slug>/capitulo.php del paquete.
+ * Un capítulo de la guía: un módulo del menú con sus páginas.
+ * Vive en docs/<nn>-<slug>/ con un index.md.
  */
 final readonly class Capitulo
 {
     /**
      * @param  list<string>  $permisos  Basta con tener uno; vacío = cualquier usuario del panel.
-     * @param  list<Seccion>  $secciones
+     * @param  list<Pagina>  $paginas
      */
     public function __construct(
         public string $slug,
@@ -23,44 +23,46 @@ final readonly class Capitulo
         public int $orden,
         public ?string $resumen,
         public array $permisos,
-        public array $secciones,
+        public array $paginas,
+        public string $carpeta,
+        public string $carpetaRelativa,
     ) {}
 
     /**
-     * Visible si el usuario tiene el permiso del capítulo y puede ver al menos una sección.
+     * Visible si el usuario tiene el permiso del capítulo y puede ver al menos una página.
      */
     public function esVisiblePara(User $usuario): bool
     {
         return Permisos::tieneAlguno($usuario, $this->permisos)
-            && $this->seccionesVisiblesPara($usuario) !== [];
+            && $this->paginasVisiblesPara($usuario) !== [];
     }
 
     /**
-     * @return list<Seccion>
+     * @return list<Pagina>
      */
-    public function seccionesVisiblesPara(User $usuario): array
+    public function paginasVisiblesPara(User $usuario): array
     {
         if (! Permisos::tieneAlguno($usuario, $this->permisos)) {
             return [];
         }
 
         return array_values(array_filter(
-            $this->secciones,
-            fn (Seccion $seccion): bool => $seccion->esVisiblePara($usuario),
+            $this->paginas,
+            fn (Pagina $pagina): bool => $pagina->esVisiblePara($usuario),
         ));
     }
 
     /**
-     * La sección pedida si el usuario puede verla; sin slug, la primera visible.
+     * La página pedida si el usuario puede verla; sin slug, la primera visible.
      */
-    public function seccionVisible(User $usuario, ?string $slug = null): ?Seccion
+    public function paginaVisible(User $usuario, ?string $slug = null): ?Pagina
     {
-        $visibles = $this->seccionesVisiblesPara($usuario);
+        $visibles = $this->paginasVisiblesPara($usuario);
 
         if ($slug === null) {
             return $visibles[0] ?? null;
         }
 
-        return array_find($visibles, fn (Seccion $seccion): bool => $seccion->slug === $slug);
+        return array_find($visibles, fn (Pagina $pagina): bool => $pagina->slug === $slug);
     }
 }

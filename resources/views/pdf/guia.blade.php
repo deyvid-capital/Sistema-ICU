@@ -1,5 +1,5 @@
 @php
-    /** @var list<array{capitulo: \SistemaIcu\Documentacion\Contenido\Capitulo, secciones: list<\SistemaIcu\Documentacion\Contenido\Seccion>}> $partes */
+    /** @var list<array{capitulo: \SistemaIcu\Documentacion\Contenido\Capitulo, paginas: list<\SistemaIcu\Documentacion\Contenido\Pagina>}> $partes */
     /** @var bool $soloUnCapitulo */
     /** @var \Illuminate\Support\Carbon $generado */
     /** @var string|null $logo  Logo del sistema como data URI */
@@ -36,8 +36,8 @@
         .capitulo > h1 { font-size: 22pt; color: #003366; margin: 0 0 4px; border-bottom: 2px solid #003366; padding-bottom: 6px; }
         .capitulo .grupo { text-transform: uppercase; letter-spacing: 1px; font-size: 9pt; color: #6b7280; }
         .capitulo .resumen { color: #4b5563; margin: 8px 0 0; }
-        .seccion { margin-top: 26px; }
-        .seccion > h2 { font-size: 15pt; color: #111827; margin: 0 0 8px; page-break-after: avoid; }
+        .pagina { margin-top: 26px; }
+        .pagina > h2 { font-size: 15pt; color: #111827; margin: 0 0 8px; page-break-after: avoid; }
         .contenido h1, .contenido h2, .contenido h3, .contenido h4 { font-size: 12pt; color: #111827; margin: 16px 0 6px; page-break-after: avoid; }
         .contenido p { margin: 0 0 8px; }
         .contenido ul, .contenido ol { margin: 0 0 8px; padding-left: 22px; }
@@ -49,8 +49,17 @@
         .contenido th { background: #f3f4f6; }
         .contenido blockquote { margin: 0 0 8px; padding: 6px 12px; border-left: 3px solid #9ca3af; color: #4b5563; }
         .contenido a { color: #003366; }
-        .reglas { margin-top: 12px; padding: 10px 14px; border: 1px solid #f59e0b; border-left-width: 5px; border-radius: 6px; background: #fffbeb; page-break-inside: avoid; }
-        .reglas .titulo { font-weight: bold; color: #92400e; margin-bottom: 4px; }
+        .guia-bloque { margin: 12px 0; padding: 10px 14px; border-radius: 6px; border: 1px solid #d1d5db; border-left-width: 5px; page-break-inside: avoid; }
+        .guia-bloque__etiqueta { font-weight: bold; margin: 0 0 4px; font-size: 10pt; text-transform: uppercase; letter-spacing: 0.04em; }
+        .guia-bloque__cuerpo > *:last-child { margin-bottom: 0; }
+        .guia-bloque--nota { border-left-color: #2563eb; background: #eff6ff; }
+        .guia-bloque--nota .guia-bloque__etiqueta { color: #1d4ed8; }
+        .guia-bloque--consejo { border-left-color: #16a34a; background: #f0fdf4; }
+        .guia-bloque--consejo .guia-bloque__etiqueta { color: #15803d; }
+        .guia-bloque--aviso { border-left-color: #ea580c; background: #fff7ed; }
+        .guia-bloque--aviso .guia-bloque__etiqueta { color: #c2410c; }
+        .guia-bloque--regla { border-left-color: #d97706; background: #fffbeb; }
+        .guia-bloque--regla .guia-bloque__etiqueta { color: #92400e; }
     </style>
 </head>
 <body>
@@ -71,8 +80,8 @@
                     <li>
                         {{ $parte['capitulo']->titulo }}
                         <ul>
-                            @foreach ($parte['secciones'] as $seccion)
-                                <li>{{ $seccion->titulo }}</li>
+                            @foreach ($parte['paginas'] as $pagina)
+                                <li>{{ $pagina->titulo }}</li>
                             @endforeach
                         </ul>
                     </li>
@@ -91,18 +100,13 @@
                 <p class="resumen">{{ $parte['capitulo']->resumen }}</p>
             @endif
 
-            @foreach ($parte['secciones'] as $seccion)
-                @php($reglas = $seccion->reglasHtml(paraPdf: true))
-                <div class="seccion">
-                    <h2>{{ $seccion->titulo }}</h2>
-                    <div class="contenido">{!! $seccion->cuerpoHtml(paraPdf: true) !!}</div>
-
-                    @if ($reglas)
-                        <div class="reglas contenido">
-                            <div class="titulo">Reglas</div>
-                            {!! $reglas !!}
-                        </div>
+            @foreach ($parte['paginas'] as $pagina)
+                <div class="pagina">
+                    <h2>{{ $pagina->titulo }}</h2>
+                    @if ($pagina->resumen)
+                        <p class="resumen">{{ $pagina->resumen }}</p>
                     @endif
+                    <div class="contenido">{!! $pagina->html(paraPdf: true) !!}</div>
                 </div>
             @endforeach
         </div>
