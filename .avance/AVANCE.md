@@ -9,8 +9,8 @@ Estados: `libre` → `en curso` → `por revisar` → `hecha` (solo el revisor) 
 | T0 | Identidad git y commit base del paquete | parcial: commit base `5a5b006` hecho | Vladimir | — | — |
 | T1 | `theme.css` de la app compatible con el plugin | hecha | Auto | T0 | REV-T1-2026-11-15 (aprobada, 3 obs. bajas) |
 | T2 | Quitar el «Organizador del sidebar» | hecha | Auto | T0 | REV-T2-2026-11-15 (aprobada, 3 obs. bajas) |
-| T3 | Simplificar: solo Clásico y Suave, sin vidrio/neón/aurora/árabe | libre | — | T2 | — |
-| T4 | Temas Capital SAFI + lienzo unificado + test de contraste | bloqueada | — | T3 | — |
+| T3 | Simplificar: solo Clásico y Suave, sin vidrio/neón/aurora/árabe | por revisar | Auto | T2 | — |
+| T4 | Temas Capital SAFI + lienzo unificado + test de contraste | libre | — | T3 | — |
 | T5 | Editor por pestañas con componentes propios | bloqueada | — | T4 | — |
 | T6 | Revisión de estilos en claro y oscuro | bloqueada | revisor | T5 | — |
 | T7 | Cierre: docs, traducciones, versión | bloqueada | revisor | T6 | — |
@@ -36,6 +36,16 @@ Archivos tocados:
 Verificación: (salida de tests, rutas de capturas)
 Notas / dudas:
 ```
+
+### T3 — Simplificar estilos y opciones · Auto · 2026-11-15
+Estado: por revisar
+Archivos tocados: config, StudioSettings, StudioTheme, StudioPreferences, StudioAppearanceEditor, AparienciaPlugin, styles/live/mini-preview, apariencia.css; eliminados liquid-glass y readability; migración `2026_11_15_100000_simplify_studio_settings_for_safi`; langs; tests.
+Verificación:
+- PHPUnit: **29 tests OK** (160 assertions)
+- `apariencia.css` sin `glass|neon|minimal` (~809 líneas)
+- Migración aplicada; defaults restaurados (OBS-004): Capital SAFI / Lato / md
+- Capturas: `storage/app/ui-shots/t3-classic-{light,dark}_equipos.png`, `t3-soft-{light,dark}_equipos.png`
+Notas / dudas: presets genéricos fuera; queda solo `capital_safi` hasta T4.
 
 ### T2 — Quitar organizador del sidebar · Auto · 2026-11-15
 Estado: hecha (REV-T2 aprobada)

@@ -129,10 +129,6 @@ class AparienciaPlugin implements Plugin
                 PanelsRenderHook::HEAD_END,
                 fn () => view('apariencia::styles'),
             )
-            ->renderHook(
-                PanelsRenderHook::BODY_END,
-                fn () => view('apariencia::liquid-glass'),
-            )
             ->pages([
                 ...($this->hasSettingsPage() ? [ManageAppearance::class] : []),
                 ...($this->hasPersonalAppearance() ? [MyAppearance::class] : []),

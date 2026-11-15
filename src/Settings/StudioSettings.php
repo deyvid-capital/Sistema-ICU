@@ -49,8 +49,6 @@ class StudioSettings extends Settings
     public string $dark_border;
 
     // Typography
-    public string $font_arabic;
-
     public string $font_latin;
 
     public string $font_size;
@@ -74,65 +72,17 @@ class StudioSettings extends Settings
 
     public ?string $backdrop_image = null;
 
-    public int $glass_blur;
-
-    public int $glass_opacity;
-
-    public bool $glass_auto_readability = true;
-
-    public bool $dark_glass_auto_readability = true;
-
-    public int $glass_refraction;
-
-    public int $backdrop_intensity;
-
     // Per-theme values (the light theme uses the plain keys above)
     public string $dark_primary;
 
-    public int $dark_glass_opacity;
-
-    public int $dark_backdrop_intensity;
-
-    public int $dark_glow_intensity;
-
-    // Skins users may pick for themselves; empty turns "My appearance" off
-    public array $user_skins = [];
-
-    public int $glow_intensity;
-
-    public string $backdrop_color_1;
-
-    public string $backdrop_color_2;
-
-    public string $backdrop_color_3;
-
-    public string $dark_backdrop_color_1;
-
-    public string $dark_backdrop_color_2;
-
-    public string $dark_backdrop_color_3;
-
-    public int $backdrop_angle;
-
-    public int $dark_backdrop_angle;
-
-    public int $aurora_speed;
-
-    public int $dark_aurora_speed;
-
-    public bool $aurora_animated;
+    // Allow users to open "My appearance"
+    public bool $allow_personal = true;
 
     public string $dark_skin;
 
     public string $dark_backdrop;
 
     public ?string $dark_backdrop_image = null;
-
-    public int $dark_glass_blur;
-
-    public int $dark_glass_refraction;
-
-    public bool $dark_aurora_animated;
 
     public ?string $dark_preset = null;
 

@@ -13,9 +13,6 @@
     $messages = [
         'lowContrast' => __('Text on cards may be hard to read (contrast :ratio:1, aim for at least 4.5:1).'),
         'lowContrastDark' => __('Text on dark cards may be hard to read (contrast :ratio:1, aim for at least 4.5:1).'),
-        'neonLight' => __('Neon is designed for dark mode. Consider "Dark only" or a dark default mode.'),
-        'glassPlain' => __('Glass looks flat over a plain color. Try the Aurora, mesh, gradient, or image backdrop.'),
-        'glassContrast' => __('Glass can make text and placeholders hard to read. Enable Automatic readability or adjust your colors and opacity.'),
     ];
 @endphp
 
@@ -25,7 +22,6 @@
         messages: @js($messages),
         warnings: [],
         images: { light: @js($lightImage ? \CapitalSafi\Apariencia\Support\StudioTheme::cssUrl($lightImage) : 'none'), dark: @js($darkImage ? \CapitalSafi\Apariencia\Support\StudioTheme::cssUrl($darkImage) : 'none') },
-        motionReduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
         hexPattern: /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/,
         // Share of the picked color per shade; light shades mix with white, dark ones with black.
         mixes: { 50: [10, 'white'], 100: [20, 'white'], 200: [35, 'white'], 300: [55, 'white'], 400: [78, 'white'], 500: [100, 'white'], 600: [85, 'black'], 700: [70, 'black'], 800: [56, 'black'], 900: [44, 'black'], 950: [30, 'black'] },
@@ -79,8 +75,7 @@
                 root.setProperty(`--radius-${size}`, value)
             }
 
-            const isRtl = html.dir === 'rtl'
-            const fonts = [...new Set(isRtl ? [state.font_arabic, state.font_latin] : [state.font_latin, state.font_arabic])].filter(Boolean)
+            const fonts = [state.font_latin].filter(Boolean)
             // Pages without font fields, like My appearance, keep the current fonts.
             if (fonts.length) {
                 fonts.forEach((font) => this.loadFont(font))
@@ -96,22 +91,6 @@
             root.setProperty('--studio-backdrop-image', image)
             const backdrop = state[prefix + 'backdrop']
             if (backdrop) html.dataset.studioBackdrop = (backdrop === 'image' && image === 'none') ? 'none' : backdrop
-            html.dataset.studioMotion = state[prefix + 'aurora_animated'] === false || state[prefix + 'aurora_animated'] === 0 ? 'off' : 'on'
-
-            for (const index of [1, 2, 3]) {
-                this.setColor(root, `--studio-backdrop-color-${index}`, state[prefix + 'backdrop_color_' + index])
-            }
-
-            if (state[prefix + 'backdrop_angle'] != null) root.setProperty('--studio-backdrop-angle', `${Number(state[prefix + 'backdrop_angle'])}deg`)
-            if (state[prefix + 'aurora_speed'] != null) root.setProperty('--studio-aurora-duration', `${Number(state[prefix + 'aurora_speed'])}s`)
-
-            if (state[prefix + 'glass_blur'] != null) root.setProperty('--studio-blur', `${state[prefix + 'glass_blur']}px`)
-            if (state[prefix + 'glass_opacity'] != null) root.setProperty('--studio-glass-alpha', `${state[prefix + 'glass_opacity']}%`)
-            if (state[prefix + 'glow_intensity'] != null) root.setProperty('--studio-glow', `${state[prefix + 'glow_intensity']}%`)
-            if (state[prefix + 'backdrop_intensity'] != null) root.setProperty('--studio-backdrop-intensity', state[prefix + 'backdrop_intensity'] / 100)
-            if (state[prefix + 'glass_refraction'] != null) document.querySelector('[data-studio-lens]')?.setAttribute('scale', state[prefix + 'glass_refraction'])
-
-            window.filamentStudioReadability.apply(state, isDark)
 
             this.warnings = this.checkWarnings(state)
         },
@@ -120,38 +99,15 @@
             if (! state) return []
 
             const warnings = []
-            const glassAlpha = state.skin === 'glass' ? (state.glass_opacity ?? 45) / 100 : 1
-            const darkGlassAlpha = state.dark_skin === 'glass' ? (state.dark_glass_opacity ?? 40) / 100 : 1
-            const lightText = state.text_color ?? state.gray_palette?.[950] ?? '#030712'
-
-            const readabilityRatio = (dark) => {
-                const look = window.filamentStudioReadability.resolve(state, dark)
-                return Math.min(
-                    window.filamentStudioReadability.minimumContrast(look.surfaceText, look.bounds.surface),
-                    window.filamentStudioReadability.minimumContrast(look.surfaceMuted, look.bounds.surface),
-                    window.filamentStudioReadability.minimumContrast(look.inputText, look.bounds.input),
-                    window.filamentStudioReadability.minimumContrast(look.inputMuted, look.bounds.input),
-                    window.filamentStudioReadability.minimumContrast(look.bodyText, look.bounds.page),
-                    window.filamentStudioReadability.minimumContrast(look.bodyMuted, look.bounds.page),
-                )
-            }
-            const lightRatio = state.skin === 'glass' ? readabilityRatio(false) : this.contrast(lightText, this.blend(state.surface, state.background, glassAlpha))
+            const lightText = state.text_color ?? state.gray_palette?.[950] ?? '#0F2437'
+            const lightRatio = this.contrast(lightText, state.surface ?? '#FFFFFF')
             if (lightRatio && lightRatio < 4.5 && state.dark_mode !== 'dark') {
-                warnings.push(state.skin === 'glass' ? this.messages.glassContrast : this.messages.lowContrast.replace(':ratio', lightRatio.toFixed(1)))
+                warnings.push(this.messages.lowContrast.replace(':ratio', lightRatio.toFixed(1)))
             }
 
-            const darkRatio = state.dark_skin === 'glass' ? readabilityRatio(true) : this.contrast(state.dark_text_color ?? '#FFFFFF', this.blend(state.dark_surface, state.dark_background, darkGlassAlpha))
+            const darkRatio = this.contrast(state.dark_text_color ?? '#E8EEF3', state.dark_surface ?? '#122130')
             if (darkRatio && darkRatio < 4.5 && state.dark_mode !== 'light') {
-                warnings.push(state.dark_skin === 'glass' ? this.messages.glassContrast : this.messages.lowContrastDark.replace(':ratio', darkRatio.toFixed(1)))
-            }
-
-            if (state.skin === 'neon' && (state.dark_mode === 'light' || (state.dark_mode === 'toggle' && state.default_theme_mode === 'light'))) {
-                warnings.push(this.messages.neonLight)
-            }
-
-            const editPrefix = state.edit_mode === 'dark' ? 'dark_' : ''
-            if (state[editPrefix + 'skin'] === 'glass' && state[editPrefix + 'backdrop'] === 'none') {
-                warnings.push(this.messages.glassPlain)
+                warnings.push(this.messages.lowContrastDark.replace(':ratio', darkRatio.toFixed(1)))
             }
 
             return warnings
@@ -163,14 +119,6 @@
             if (h.length === 3) h = [...h].map((c) => c + c).join('')
 
             return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16))
-        },
-
-        // Color of a translucent surface over the page background.
-        blend(top, bottom, alpha) {
-            const a = this.rgb(top), b = this.rgb(bottom)
-            if (! a || ! b) return top
-
-            return '#' + a.map((c, i) => Math.round(c * alpha + b[i] * (1 - alpha)).toString(16).padStart(2, '0')).join('')
         },
 
         luminance(hex) {
@@ -217,10 +165,6 @@
                 ? __('Changes preview live on this page. Save to keep them for you.')
                 : __('Changes preview live on this page. Save to apply them for everyone.') }}
         </span>
-    </div>
-
-    <div class="fi-studio-notice" x-show="motionReduced && ($wire.{{ $statePath }}.edit_mode === 'dark' ? $wire.{{ $statePath }}.dark_backdrop : $wire.{{ $statePath }}.backdrop) === 'aurora'" x-cloak>
-        {{ __('Animation is paused because your device requests reduced motion.') }}
     </div>
 
     {{-- Keep changing diagnostics out of the form's flow: a contrast threshold can

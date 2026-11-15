@@ -50,7 +50,7 @@ class StudioPreferences
     }
 
     /**
-     * The current user's overrides, limited to the keys and skins the admin allows.
+     * The current user's overrides, limited to the keys the admin allows.
      *
      * @return array<string, mixed>
      */
@@ -122,14 +122,18 @@ class StudioPreferences
      */
     public static function allowedSkins(): array
     {
-        $skins = rescue(fn () => app(StudioSettings::class)->user_skins, null, false) ?? StudioTheme::default('user_skins') ?? [];
-
-        return array_values(array_intersect($skins, array_keys(config('apariencia.skins', []))));
+        return array_keys(config('apariencia.skins', []));
     }
 
     public static function isUserCustomizationEnabled(): bool
     {
-        return static::allowedSkins() !== [];
+        $value = rescue(fn () => app(StudioSettings::class)->allow_personal, null, false);
+
+        if ($value === null) {
+            $value = StudioTheme::default('allow_personal');
+        }
+
+        return (bool) filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
     }
 
     public static function cleanOverrides(array $values): array

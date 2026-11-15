@@ -79,17 +79,49 @@ class CapitalSafiTest extends TestCase
         $this->assertNull($panel->getFontUrl());
     }
 
-    public function test_arabic_font_is_not_requested_from_google_for_spanish(): void
+    public function test_editor_does_not_load_extra_google_font_links_for_lato(): void
     {
         $this->actingAs($this->manager(), 'studio');
         app()->setLocale('es');
 
-        // La vista previa de fuentes tiene una plantilla JS con la URL de Google,
-        // pero no debe agregarse ningún <link> a una fuente árabe.
         $this->get(ManageAppearance::getUrl())
             ->assertOk()
             ->assertDontSee('rel="stylesheet" data-studio-font', false)
             ->assertDontSee('family=Cairo', false);
+    }
+
+    public function test_removed_skins_and_backdrops_fall_back_to_defaults(): void
+    {
+        $this->setStudio([
+            'skin' => 'glass',
+            'dark_skin' => 'neon',
+            'backdrop' => 'aurora',
+            'dark_backdrop' => 'mesh',
+            'sidebar_style' => 'floating',
+        ]);
+
+        $this->assertSame('classic', StudioTheme::skin());
+        $this->assertSame('classic', StudioTheme::skin(dark: true));
+        $this->assertSame('none', StudioTheme::backdrop());
+        $this->assertSame('none', StudioTheme::backdrop(dark: true));
+        $this->assertSame('classic', StudioTheme::sidebarStyle());
+    }
+
+    public function test_allow_personal_toggle_controls_my_appearance(): void
+    {
+        $this->createUsersTable();
+        $user = User::create([
+            'name' => 'User',
+            'email' => 'user@example.test',
+            'password' => bcrypt('password'),
+        ]);
+        $this->actingAs($user, 'studio');
+
+        $this->assertTrue(MyAppearance::canAccess());
+
+        $this->setStudio(['allow_personal' => false]);
+
+        $this->assertFalse(MyAppearance::canAccess());
     }
 
     public function test_personal_appearance_works_with_uuid_users(): void

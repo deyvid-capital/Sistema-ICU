@@ -3,6 +3,7 @@
 Lo más nuevo arriba. Una línea por cambio: fecha · quién · qué · tarea.
 
 ## 2026-11-15
+- Auto · T3: solo Clásico/Suave; sin vidrio/neón/minimal/aurora/árabe; `user_skins` → `allow_personal`; lienzo sidebar=fondo; OBS-004 resuelta.
 - Auto · T1: obs. bajas del REV-T1 (footer 2FA + respaldos `--studio-*`) aplicadas en el commit.
 - Claude Code · Revisión de T1 y T2: aprobadas (REV-T1, REV-T2). T3 desbloqueada. OBS-004 abierta.
 - Auto · T2: se elimina el organizador del sidebar (código, CSS, traducciones, tests y docs). Migración `deleteIfExists('studio.navigation_layout')`.

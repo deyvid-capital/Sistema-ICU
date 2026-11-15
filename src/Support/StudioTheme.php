@@ -71,32 +71,14 @@ class StudioTheme
         ];
     }
 
-    public static function arabicFont(): string
-    {
-        return static::option('font_arabic', 'fonts.arabic');
-    }
-
     public static function latinFont(): string
     {
         return static::option('font_latin', 'fonts.latin');
     }
 
-    public static function isRtlLocale(?string $locale = null): bool
-    {
-        return in_array($locale ?? app()->getLocale(), ['ar', 'fa', 'ur', 'he'], true);
-    }
-
     public static function fontFor(?string $locale = null): string
     {
-        return static::isRtlLocale($locale) ? static::arabicFont() : static::latinFont();
-    }
-
-    /**
-     * The font that is not the panel's primary font for this locale.
-     */
-    public static function secondaryFontFor(?string $locale = null): string
-    {
-        return static::isRtlLocale($locale) ? static::latinFont() : static::arabicFont();
+        return static::latinFont();
     }
 
     /**
@@ -108,19 +90,9 @@ class StudioTheme
         return in_array($family ?? static::fontFor(), config('apariencia.local_fonts', []), true);
     }
 
-    /**
-     * La fuente secundaria (árabe) solo se carga en idiomas RTL; en español no
-     * aporta nada y obligaba a pedir una fuente a Google en cada página.
-     */
-    public static function needsSecondaryFont(?string $locale = null): bool
-    {
-        return static::isRtlLocale($locale) && static::secondaryFontFor($locale) !== static::fontFor($locale);
-    }
-
     public static function fontStack(?string $locale = null): string
     {
-        return collect([static::fontFor($locale), ...(static::needsSecondaryFont($locale) ? [static::secondaryFontFor($locale)] : [])])
-            ->unique()
+        return collect([static::fontFor($locale)])
             ->map(fn (string $font) => "'{$font}'")
             ->push('ui-sans-serif', 'system-ui', 'sans-serif')
             ->implode(', ');
@@ -232,12 +204,6 @@ class StudioTheme
         return rescue(fn () => Storage::disk(config('apariencia.backdrop_disk'))->url($path), null, false);
     }
 
-    public static function isAuroraAnimated(bool $dark = false): bool
-    {
-        return filter_var(static::value($dark ? 'dark_aurora_animated' : 'aurora_animated'), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE)
-            ?? (bool) static::default('aurora_animated');
-    }
-
     /**
      * A quoted CSS url() that cannot break out of the string or the <style> tag.
      */
@@ -246,17 +212,6 @@ class StudioTheme
         $safe = str_replace(['\\', '"', "\n", "\r", '<', '>'], ['%5C', '%22', '', '', '%3C', '%3E'], $url);
 
         return "url(\"{$safe}\")";
-    }
-
-    /**
-     * A stored integer clamped to its configured range.
-     */
-    public static function range(string $key): int
-    {
-        [$min, $max] = config("apariencia.ranges.{$key}");
-        $value = static::value($key);
-
-        return is_numeric($value) ? max($min, min($max, (int) $value)) : static::default($key);
     }
 
     /**
@@ -272,7 +227,7 @@ class StudioTheme
             'skin' => 'skins', 'dark_skin' => 'skins', 'dark_backdrop' => 'backdrops', 'dark_preset' => 'themes', 'sidebar_style' => 'sidebar_styles', 'backdrop' => 'backdrops',
             'font_size' => 'font_sizes', 'density' => 'densities', 'radius' => 'radii',
             'dark_mode' => 'dark_modes', 'default_theme_mode' => 'default_theme_modes',
-            'font_arabic' => 'fonts.arabic', 'font_latin' => 'fonts.latin', 'preset' => 'themes',
+            'font_latin' => 'fonts.latin', 'preset' => 'themes',
         ];
 
         $clean = [];
@@ -280,17 +235,16 @@ class StudioTheme
         foreach ($values as $key => $value) {
             $default = config("apariencia.defaults.{$key}");
 
+            // Claves eliminadas (perfiles / preferencias antiguas): se ignoran.
+            if ($default === null && ! array_key_exists($key, config('apariencia.defaults', []))) {
+                continue;
+            }
+
             if (isset($options[$key])) {
                 if ($value === null && in_array($key, ['preset', 'dark_preset'], true)) {
                     $clean[$key] = null;
                 } elseif (in_array($value, array_keys(config("apariencia.{$options[$key]}", [])), true)) {
                     $clean[$key] = $value;
-                }
-            } elseif (config()->has("apariencia.ranges.{$key}")) {
-                [$min, $max] = config("apariencia.ranges.{$key}");
-
-                if (is_numeric($value)) {
-                    $clean[$key] = max($min, min($max, (int) $value));
                 }
             } elseif (in_array($key, ['gray_palette', 'dark_gray_palette'], true)) {
                 if (is_array($value)) {
@@ -298,17 +252,7 @@ class StudioTheme
                         ->mapWithKeys(fn (int $shade) => [$shade => static::isHex($value[$shade] ?? null) ? $value[$shade] : $default[$shade]])
                         ->all();
                 }
-            } elseif ($key === 'user_skins') {
-                if (is_array($value)) {
-                    $clean[$key] = array_values(array_intersect($value, array_keys(config('apariencia.skins', []))));
-                }
-            } elseif (in_array($key, ['aurora_animated', 'dark_aurora_animated', 'glass_auto_readability', 'dark_glass_auto_readability'], true)) {
-                $boolean = filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
-
-                if ($boolean !== null) {
-                    $clean[$key] = $boolean;
-                }
-            } elseif ($key === 'topbar') {
+            } elseif (in_array($key, ['topbar', 'allow_personal'], true)) {
                 $boolean = filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
 
                 if ($boolean !== null) {

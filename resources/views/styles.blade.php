@@ -4,40 +4,26 @@
     $light = StudioTheme::surfaces();
     $dark = StudioTheme::surfaces(dark: true);
     $radii = StudioTheme::radii();
-    $secondaryFont = StudioTheme::secondaryFontFor();
     $sidebarColors = [
         'light' => ['icon' => StudioTheme::sidebarColor('sidebar_icon_color'), 'active' => StudioTheme::sidebarColor('sidebar_active_color')],
         'dark' => ['icon' => StudioTheme::sidebarColor('sidebar_icon_color', dark: true), 'active' => StudioTheme::sidebarColor('sidebar_active_color', dark: true)],
     ];
     $backdropImage = StudioTheme::backdropImageUrl();
     $darkBackdropImage = StudioTheme::backdropImageUrl(dark: true);
-    $readabilityState = [];
-    foreach (['', 'dark_'] as $prefix) {
-        foreach (['skin', 'glass_auto_readability', 'text_color', 'muted_text_color', 'background', 'surface', 'input', 'glass_opacity', 'backdrop_intensity'] as $key) {
-            $readabilityState[$prefix.$key] = StudioTheme::value($prefix.$key);
-        }
-        $readabilityState[$prefix.'backdrop'] = StudioTheme::backdrop(dark: $prefix !== '');
-    }
 @endphp
-
-@include('apariencia::readability')
 
 {{-- Set before first paint so the skin never flashes. --}}
 <script>
     (() => {
         const html = document.documentElement;
-        const readabilityState = @js($readabilityState);
         const looks = {
-            light: { skin: @js(StudioTheme::skin()), backdrop: @js(StudioTheme::backdrop()), motion: @js(StudioTheme::isAuroraAnimated() ? 'on' : 'off'), refraction: {{ StudioTheme::range('glass_refraction') }} },
-            dark: { skin: @js(StudioTheme::skin(dark: true)), backdrop: @js(StudioTheme::backdrop(dark: true)), motion: @js(StudioTheme::isAuroraAnimated(dark: true) ? 'on' : 'off'), refraction: {{ StudioTheme::range('dark_glass_refraction') }} },
+            light: { skin: @js(StudioTheme::skin()), backdrop: @js(StudioTheme::backdrop()) },
+            dark: { skin: @js(StudioTheme::skin(dark: true)), backdrop: @js(StudioTheme::backdrop(dark: true)) },
         };
         const applyMode = () => {
             const look = looks[html.classList.contains('dark') ? 'dark' : 'light'];
             html.dataset.studioSkin = look.skin;
             html.dataset.studioBackdrop = look.backdrop;
-            html.dataset.studioMotion = look.motion;
-            document.querySelector('[data-studio-lens]')?.setAttribute('scale', look.refraction);
-            window.filamentStudioReadability.apply(readabilityState, html.classList.contains('dark'));
         };
         html.dataset.studioSidebar = @js(StudioTheme::sidebarStyle());
         applyMode();
@@ -45,10 +31,6 @@
         document.addEventListener('DOMContentLoaded', applyMode, { once: true });
     })();
 </script>
-
-@if (StudioTheme::needsSecondaryFont())
-    <link href="{{ StudioTheme::googleFontsUrl($secondaryFont) }}" rel="stylesheet" data-studio-font="{{ $secondaryFont }}" />
-@endif
 
 <style id="apariencia-styles">
     :root {
@@ -65,15 +47,6 @@
         --radius-md: {{ $radii['md'] }};
         --radius-lg: {{ $radii['lg'] }};
         --radius-xl: {{ $radii['xl'] }};
-        --studio-blur: {{ StudioTheme::range('glass_blur') }}px;
-        --studio-glass-alpha: {{ StudioTheme::range('glass_opacity') }}%;
-        --studio-glow: {{ StudioTheme::range('glow_intensity') }}%;
-        --studio-backdrop-intensity: {{ StudioTheme::range('backdrop_intensity') / 100 }};
-        --studio-backdrop-angle: {{ StudioTheme::range('backdrop_angle') }}deg;
-        --studio-aurora-duration: {{ StudioTheme::range('aurora_speed') }}s;
-        @foreach ([1, 2, 3] as $index)
-            --studio-backdrop-color-{{ $index }}: {{ StudioTheme::color('backdrop_color_'.$index) }};
-        @endforeach
         @if ($backdropImage)
             --studio-backdrop-image: {!! StudioTheme::cssUrl($backdropImage) !!};
         @endif
@@ -86,15 +59,6 @@
         --studio-surface: {{ $dark['surface'] }};
         --studio-input: {{ $dark['input'] }};
         --studio-border: {{ $dark['border'] }};
-        --studio-blur: {{ StudioTheme::range('dark_glass_blur') }}px;
-        --studio-glass-alpha: {{ StudioTheme::range('dark_glass_opacity') }}%;
-        --studio-glow: {{ StudioTheme::range('dark_glow_intensity') }}%;
-        --studio-backdrop-intensity: {{ StudioTheme::range('dark_backdrop_intensity') / 100 }};
-        --studio-backdrop-angle: {{ StudioTheme::range('dark_backdrop_angle') }}deg;
-        --studio-aurora-duration: {{ StudioTheme::range('dark_aurora_speed') }}s;
-        @foreach ([1, 2, 3] as $index)
-            --studio-backdrop-color-{{ $index }}: {{ StudioTheme::color('dark_backdrop_color_'.$index) }};
-        @endforeach
         --studio-backdrop-image: {!! $darkBackdropImage ? StudioTheme::cssUrl($darkBackdropImage) : 'none' !!};
         @foreach (StudioTheme::grayPalette(dark: true) as $shade => $value)
             --gray-{{ $shade }}: {{ $value }};

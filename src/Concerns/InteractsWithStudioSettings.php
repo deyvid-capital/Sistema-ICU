@@ -80,7 +80,7 @@ trait InteractsWithStudioSettings
     {
         return array_values(array_diff(
             StudioSettings::fields(),
-            ['user_skins', 'dark_mode', 'default_theme_mode'],
+            ['allow_personal', 'dark_mode', 'default_theme_mode'],
         ));
     }
 

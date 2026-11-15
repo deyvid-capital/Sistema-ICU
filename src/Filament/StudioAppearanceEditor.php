@@ -5,11 +5,9 @@ namespace CapitalSafi\Apariencia\Filament;
 use CapitalSafi\Apariencia\Support\StudioPreferences;
 use CapitalSafi\Apariencia\Support\StudioTheme;
 use Filament\Actions\Action;
-use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Slider;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\ToggleButtons;
@@ -33,7 +31,7 @@ use Filament\Support\Enums\Alignment;
  */
 class StudioAppearanceEditor
 {
-    public const SOLID_SKINS = ['classic', 'soft', 'minimal'];
+    public const SOLID_SKINS = ['classic', 'soft'];
 
     /**
      * @return array<Component>
@@ -69,10 +67,6 @@ class StudioAppearanceEditor
                                     ->helperText(__('Skin, colors and background are saved separately for each mode.'))
                                     ->options(['light' => __('Light theme'), 'dark' => __('Dark theme')])
                                     ->icons(['light' => 'heroicon-o-sun', 'dark' => 'heroicon-o-moon'])
-                                    ->afterStateUpdated(function (Set $set): void {
-                                        $set('backdrop_palette', null);
-                                        $set('neutral_palette_preset', null);
-                                    })
                                     ->grouped()->inline()->live()->dehydrated(false),
                                 ToggleButtons::make('show_advanced')
                                     ->label(__('Editing tools'))
@@ -110,21 +104,12 @@ class StudioAppearanceEditor
                     ->options(fn () => static::skinOptions($forUser, $key))
                     ->icons([
                         'classic' => 'heroicon-o-squares-2x2',
-                        'glass' => 'heroicon-o-sparkles',
-                        'neon' => 'heroicon-o-bolt',
                         'soft' => 'heroicon-o-cloud',
-                        'minimal' => 'heroicon-o-minus',
                     ])
                     ->in(fn () => array_keys(static::skinOptions($forUser, $key)))
                     ->extraAttributes(['class' => 'fi-studio-skin-options'])
                     ->inline()
                     ->live()
-                    ->afterStateUpdated(function (?string $state, Get $get, Set $set) use ($key): void {
-                        // Glass over a plain color just looks like a flat card.
-                        if ($state === 'glass' && $get($key === 'dark_skin' ? 'dark_backdrop' : 'backdrop') === 'none') {
-                            $set($key === 'dark_skin' ? 'dark_backdrop' : 'backdrop', 'aurora');
-                        }
-                    })
                     ->dehydratedWhenHidden()
                     ->required()),
 
@@ -142,17 +127,7 @@ class StudioAppearanceEditor
                             ->helperText(__('Headings, content and all sidebar item labels.'))),
                         ...static::themePair('muted_text_color', fn (string $key) => static::colorPicker($key, __('Secondary text color'))
                             ->helperText(__('Descriptions, hints and sidebar group headings.'))),
-                        ...static::themePair('surface', fn (string $key) => static::colorPicker($key, __('Cards and sidebar'))
-                            ->label(fn (Get $get) => static::editingValue($get, 'skin') === 'glass' ? __('Glass tint') : __('Cards and sidebar'))),
-                        ...static::themePair('glass_auto_readability', fn (string $key) => Toggle::make($key)
-                            ->label(__('Automatic readability'))
-                            ->helperText(__('Adjusts text colors and glass strength when needed. Turn off to use your exact colors and opacity. Your chosen values stay saved.'))
-                            ->live()->dehydratedWhenHidden(), fn (Get $get) => static::editingValue($get, 'skin') === 'glass'),
-                        ...static::themePair('glass_opacity', fn (string $key) => static::slider($key, __('Glass opacity')), fn (Get $get) => static::editingValue($get, 'skin') === 'glass'),
-                        ...static::themePair('glass_blur', fn (string $key) => static::slider($key, __('Blur')), fn (Get $get) => static::editingValue($get, 'skin') === 'glass'),
-                        ...static::themePair('glass_refraction', fn (string $key) => static::slider($key, __('Refraction'))
-                            ->helperText(__('Refraction is visible in Chrome and Edge. Set to 0 to turn it off.')), fn (Get $get) => static::editingValue($get, 'skin') === 'glass'),
-                        ...static::themePair('glow_intensity', fn (string $key) => static::slider($key, __('Glow intensity')), fn (Get $get) => static::editingValue($get, 'skin') === 'neon'),
+                        ...static::themePair('surface', fn (string $key) => static::colorPicker($key, __('Cards'))),
                     ]),
 
             ]);
@@ -194,8 +169,6 @@ class StudioAppearanceEditor
                         }
                     }
 
-                    $set('backdrop_palette', null);
-                    $set('neutral_palette_preset', null);
                     $set('edit_mode', $to);
                 }),
 
@@ -322,13 +295,6 @@ class StudioAppearanceEditor
                         ->visible(fn (Get $get): bool => (bool) $get('show_advanced'))
                         ->dehydratedWhenHidden()
                         ->schema([
-                            // Solo aplica a idiomas RTL (árabe); se conserva para no perder el ajuste.
-                            Select::make('font_arabic')
-                                ->label(__('Arabic Font'))
-                                ->options(config('apariencia.fonts.arabic', []))
-                                ->in(array_keys(config('apariencia.fonts.arabic', [])))
-                                ->visible(fn (): bool => StudioTheme::isRtlLocale())
-                                ->searchable()->dehydratedWhenHidden()->required(),
                             Select::make('density')
                                 ->label(__('Density'))
                                 ->options(static::translatedOptions('densities'))
@@ -357,21 +323,10 @@ class StudioAppearanceEditor
             static::statusColorsSection(),
             static::inputsSection(),
 
-            Section::make(__('Neutral Palette'))
-                ->description(__('Select a coherent neutral gray palette scale (50–950) for text, shadows, and subtle backgrounds.'))
+            Section::make(__('Gray scale'))
+                ->description(__('Neutral gray palette (50–950) for text, shadows and subtle backgrounds.'))
                 ->collapsible()->collapsed()->compact()->dehydratedWhenHidden()
                 ->schema([
-                    Select::make('neutral_palette_preset')
-                        ->label(__('Neutral Palette Preset'))
-                        ->placeholder(__('Choose a neutral scale...'))
-                        ->options(static::translatedOptions('neutral_palettes'))
-                        ->live()
-                        ->afterStateUpdated(function (?string $state, Get $get, Set $set): void {
-                            if ($shades = config("apariencia.neutral_palettes.{$state}.shades")) {
-                                static::setGrayPalette($set, $shades, ($get('edit_mode') ?? 'light') === 'dark' ? 'dark_' : '');
-                            }
-                        })
-                        ->dehydrated(false),
                     Grid::make(4)->dehydratedWhenHidden()->schema(collect(StudioTheme::GRAY_SHADES)->flatMap(
                         fn (int $shade) => static::themePair("gray_palette.{$shade}", fn (string $key) => static::colorPicker($key, (string) $shade)),
                     )->all()),
@@ -393,12 +348,9 @@ class StudioAppearanceEditor
                         ->options(static::translatedOptions('default_theme_modes'))
                         ->in(array_keys(config('apariencia.default_theme_modes', [])))
                         ->dehydratedWhenHidden()->required(),
-                    CheckboxList::make('user_skins')
-                        ->label(__('Skins users can pick for themselves'))
-                        ->helperText(__('Leave all unchecked to turn off "My appearance" for users.'))
-                        ->options(static::translatedOptions('skins'))
-                        ->in(array_keys(config('apariencia.skins', [])))
-                        ->columns(5)
+                    Toggle::make('allow_personal')
+                        ->label(__('Allow My appearance'))
+                        ->helperText(__('Lets each user open "My appearance" and override colors and style for themselves.'))
                         ->dehydratedWhenHidden()
                         ->columnSpanFull(),
                 ]),
@@ -458,7 +410,7 @@ class StudioAppearanceEditor
     protected static function backdropSection(bool $forUser): Section
     {
         return Section::make(__('Page background'))
-            ->description($forUser ? __('Choose a solid color or a ready-made blend.') : __('Choose a solid color, a ready-made blend or your own image.'))
+            ->description($forUser ? __('Choose a solid color.') : __('Choose a solid color or your own image.'))
             ->icon('heroicon-o-photo')
             ->columns(2)
             ->schema([
@@ -470,40 +422,6 @@ class StudioAppearanceEditor
                     ->inline()->live()->dehydratedWhenHidden()->required()
                     ->columnSpanFull()),
                 ...static::themePair('background', fn (string $key) => static::colorPicker($key, __('Base background color'))),
-                ToggleButtons::make('backdrop_palette')
-                    ->label(__('Backdrop palette'))
-                    ->options(static::translatedOptions('backdrop_palettes'))
-                    ->inline()->live()->dehydrated(false)
-                    ->extraAttributes(['class' => 'fi-studio-backdrop-presets'])
-                    ->visible(fn (Get $get) => in_array(static::editingValue($get, 'backdrop'), ['gradient', 'mesh', 'aurora'], true))
-                    ->afterStateUpdated(function (?string $state, Get $get, Set $set): void {
-                        $colors = config("apariencia.backdrop_palettes.{$state}.colors");
-
-                        if (! is_array($colors)) {
-                            return;
-                        }
-
-                        $prefix = ($get('edit_mode') ?? 'light') === 'dark' ? 'dark_' : '';
-
-                        foreach ($colors as $index => $color) {
-                            $set($prefix.'backdrop_color_'.($index + 1), $color);
-                        }
-                    })
-                    ->columnSpanFull(),
-                ...static::themePair('backdrop_color_1', fn (string $key) => static::colorPicker($key, __('First color'))
-                    ->afterStateUpdated(fn (Set $set) => $set('backdrop_palette', null)), fn (Get $get) => $get('show_advanced') && in_array(static::editingValue($get, 'backdrop'), ['gradient', 'mesh', 'aurora'], true)),
-                ...static::themePair('backdrop_color_2', fn (string $key) => static::colorPicker($key, __('Second color'))
-                    ->afterStateUpdated(fn (Set $set) => $set('backdrop_palette', null)), fn (Get $get) => $get('show_advanced') && in_array(static::editingValue($get, 'backdrop'), ['gradient', 'mesh', 'aurora'], true)),
-                ...static::themePair('backdrop_color_3', fn (string $key) => static::colorPicker($key, __('Third color'))
-                    ->afterStateUpdated(fn (Set $set) => $set('backdrop_palette', null)), fn (Get $get) => $get('show_advanced') && in_array(static::editingValue($get, 'backdrop'), ['mesh', 'aurora'], true)),
-                ...static::themePair('backdrop_angle', fn (string $key) => static::slider($key, __('Gradient direction')), fn (Get $get) => $get('show_advanced') && static::editingValue($get, 'backdrop') === 'gradient'),
-                ...static::themePair('aurora_animated', fn (string $key) => Toggle::make($key)
-                    ->label(__('Animate Aurora'))
-                    ->live()->dehydratedWhenHidden()
-                    ->helperText(__('Reduced motion on your device takes priority over animation.')), fn (Get $get) => static::editingValue($get, 'backdrop') === 'aurora'),
-                ...static::themePair('aurora_speed', fn (string $key) => static::slider($key, __('Animation duration (seconds)'))
-                    ->helperText(__('Lower values move faster.')), fn (Get $get) => $get('show_advanced') && static::editingValue($get, 'backdrop') === 'aurora' && static::editingValue($get, 'aurora_animated')),
-                ...static::themePair('backdrop_intensity', fn (string $key) => static::slider($key, __('Backdrop intensity')), fn (Get $get) => $get('show_advanced') && static::editingValue($get, 'backdrop') !== 'none'),
                 ...($forUser ? [] : [
                     ...static::themePair('backdrop_image', fn (string $key) => FileUpload::make($key)
                         ->label(__('Backdrop Image'))
@@ -569,21 +487,6 @@ class StudioAppearanceEditor
             ->regex(StudioTheme::HEX_PATTERN)
             ->nullable()
             ->dehydratedWhenHidden();
-    }
-
-    protected static function slider(string $key, string $label): Slider
-    {
-        [$min, $max] = config("apariencia.ranges.{$key}");
-
-        return Slider::make($key)
-            ->label($label)
-            ->range($min, $max)
-            ->step(1)
-            ->decimalPlaces(0)
-            ->tooltips()
-            ->rules(['integer', "between:{$min},{$max}"])
-            ->dehydratedWhenHidden()
-            ->required();
     }
 
     /**

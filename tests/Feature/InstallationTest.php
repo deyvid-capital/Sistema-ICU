@@ -22,10 +22,10 @@ class InstallationTest extends TestCase
         $this->assertSame('Lato', $settings->font_latin);
         $this->assertFalse($settings->topbar);
         $this->assertNull($settings->favicon);
-        $this->assertSame([
-            'capital_safi', 'corporate_navy', 'royal_indigo', 'forest_emerald', 'sunset_crimson',
-            'modern_purple', 'amber', 'slate',
-        ], array_keys(config('apariencia.themes')));
+        $this->assertSame(['capital_safi'], array_keys(config('apariencia.themes')));
+        $this->assertSame(['classic', 'soft'], array_keys(config('apariencia.skins')));
+        $this->assertSame(['none', 'image'], array_keys(config('apariencia.backdrops')));
+        $this->assertTrue($settings->allow_personal);
     }
 
     public function test_installer_leaves_unrelated_application_migrations_pending(): void
