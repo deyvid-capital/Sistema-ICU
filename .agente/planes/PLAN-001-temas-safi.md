@@ -326,9 +326,30 @@ abiertas de severidad alta.
 
 ---
 
+## T6.1 — Ajustes de CSS tras la revisión (REV-T6)
+
+**Repo:** plugin · **Archivo:** `resources/dist/apariencia.css`
+
+1. Badges de ancho natural y ícono en línea con el texto (tablas e infolists):
+   ```css
+   .fi-ta-text-item:has(> .fi-icon), .fi-in-text-item:has(> .fi-icon) { display: flex; align-items: center; gap: .375rem; }
+   .fi-ta-text.fi-ta-text-has-badges > .fi-badge, .fi-in-text.fi-in-text-has-badges > .fi-badge { width: fit-content; max-width: 100%; }
+   ```
+2. Textos de relleno con el color secundario del tema:
+   `.fi-in-placeholder, .fi-ta-placeholder { color: var(--studio-muted-text-color); }`
+3. Editor: dejar un solo botón de guardar (quitar las acciones del formulario de
+   la página) y marcar los botones de la vista previa como decorativos.
+
+**Hecho cuando:** capturas del listado y de la vista de Equipos en claro y oscuro
+con «Sin asignar» de ancho natural y el ícono junto al Service Tag; suite en verde.
+
+---
+
 ## T7 — Cierre
 
-- `es.json` sin claves huérfanas ni textos en inglés en el editor.
+- `es.json` sin claves huérfanas (hoy 40) ni textos en inglés en el editor.
+- README: quitar estilos, fondos y presets eliminados; documentar temas y pestañas.
+- Resolver o cerrar OBS-005 (logo en oscuro).
 - README, `docs/MANTENIMIENTO.md`, `CHANGELOG.md` y `ESPECIFICACION.md` al día.
 - Suite del paquete en verde; tests de panel de la app sin regresiones
   (referencia: 211/214; los 3 de `TemaColoresRenderTest` son de D4).

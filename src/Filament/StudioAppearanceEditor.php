@@ -348,6 +348,11 @@ class StudioAppearanceEditor
                             ->helperText(__('With the top bar, the user menu (and the light/dark mode switch) moves up there; without it, it stays at the bottom of the sidebar. Applied after saving.'))
                             ->dehydratedWhenHidden()
                             ->columnSpanFull(),
+                        Toggle::make('logo_plate')
+                            ->label(__('Light plate behind logo in dark mode'))
+                            ->helperText(__('Helps dark logos stay readable on the dark sidebar and login screen. Applied after saving.'))
+                            ->dehydratedWhenHidden()
+                            ->columnSpanFull(),
                         FileUpload::make('favicon')
                             ->label(__('Favicon'))
                             ->helperText(__('PNG, ICO or SVG, up to :size KB. Square images (32×32 or larger) work best. When replaced or removed, the previous file is deleted.', ['size' => $favicon['max_kb']]))

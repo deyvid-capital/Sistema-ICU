@@ -148,6 +148,12 @@ class StudioTheme
             ?? (bool) static::default('topbar');
     }
 
+    public static function logoPlate(): bool
+    {
+        return filter_var(static::value('logo_plate'), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE)
+            ?? (bool) static::default('logo_plate');
+    }
+
     public static function faviconUrl(): ?string
     {
         $path = static::value('favicon');
@@ -252,7 +258,7 @@ class StudioTheme
                         ->mapWithKeys(fn (int $shade) => [$shade => static::isHex($value[$shade] ?? null) ? $value[$shade] : $default[$shade]])
                         ->all();
                 }
-            } elseif (in_array($key, ['topbar', 'allow_personal'], true)) {
+            } elseif (in_array($key, ['topbar', 'allow_personal', 'logo_plate'], true)) {
                 $boolean = filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
 
                 if ($boolean !== null) {

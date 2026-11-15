@@ -438,6 +438,7 @@ return [
         // Capital SAFI: barra superior, favicon y colores del sidebar. Los
         // colores del sidebar en null siguen a los del tema (gris y primario).
         'topbar' => false,
+        'logo_plate' => true,
         'favicon' => null,
         'sidebar_icon_color' => null,
         'dark_sidebar_icon_color' => null,

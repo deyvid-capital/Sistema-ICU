@@ -7,6 +7,8 @@ use CapitalSafi\Apariencia\AparienciaPlugin;
 use CapitalSafi\Apariencia\Concerns\InteractsWithStudioSettings;
 use CapitalSafi\Apariencia\Filament\StudioAppearanceEditor;
 use CapitalSafi\Apariencia\Settings\StudioSettings;
+use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Facades\Filament;
 use Filament\Pages\SettingsPage;
 use Filament\Schemas\Components\Group;
@@ -60,6 +62,16 @@ class ManageAppearance extends SettingsPage
     protected function fillForm(): void
     {
         $this->form->fill($this->fillStudioData([]));
+    }
+
+    /**
+     * La barra superior del editor ya guarda; ocultamos el «Guardar» de Filament.
+     *
+     * @return array<Action | ActionGroup>
+     */
+    public function getFormActions(): array
+    {
+        return [];
     }
 
     public function save(): void

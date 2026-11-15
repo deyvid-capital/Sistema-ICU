@@ -100,7 +100,7 @@
                         <div class="fi-studio-mini-card fi-studio-mini-form" x-bind:style="panelStyle()">
                             <span class="fi-studio-mini-label" x-bind:style="{ color: muted }">{{ __('Name') }}</span>
                             <span class="fi-studio-mini-field" x-bind:style="{ backgroundColor: input, boxShadow: `0 0 0 1px ${border}` }"></span>
-                            <button type="button" class="fi-studio-mini-button" x-bind:style="buttonStyle()">{{ __('Save') }}</button>
+                            <span class="fi-studio-mini-button" aria-hidden="true" x-bind:style="buttonStyle()">{{ __('Save') }}</span>
                         </div>
                     </div>
                 </div>

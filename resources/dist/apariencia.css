@@ -599,11 +599,13 @@ html[data-studio-skin] .fi-studio-editor-controls .fi-input-wrp:not(.fi-disabled
 }
 
 .fi-studio-mini-button {
+    display: inline-block;
     justify-self: start;
     padding: 0.3rem 0.75rem;
     border-radius: 0.375rem;
     color: #fff;
     font-weight: 600;
+    line-height: 1.2;
 }
 
 /* The editor has a quiet, stable frame; the preview carries the chosen look. */
@@ -1058,4 +1060,31 @@ html[data-studio-skin] .fi-studio-preview-actions .fi-btn.fi-color:hover {
     .fi-studio-preview-pane__pair {
         grid-template-columns: 1fr;
     }
+}
+
+/* —— T6.1: badges, placeholders, placa de logo (REV-T6 / OBS-005) —— */
+
+.fi-ta-text-item:has(> .fi-icon),
+.fi-in-text-item:has(> .fi-icon) {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.fi-ta-text.fi-ta-text-has-badges > .fi-badge,
+.fi-in-text.fi-in-text-has-badges > .fi-badge {
+    width: fit-content;
+    max-width: 100%;
+}
+
+.fi-in-placeholder,
+.fi-ta-placeholder {
+    color: var(--studio-muted-text-color);
+}
+
+html.dark[data-studio-skin][data-studio-logo-plate='1'] .fi-logo {
+    background-color: #fff;
+    padding: 0.35rem 0.55rem;
+    border-radius: 0.5rem;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08);
 }

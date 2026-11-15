@@ -168,7 +168,7 @@ trait ManagesStudioAppearance
      */
     protected function studioProfileKeys(): array
     {
-        return array_values(array_diff($this->studioEditableKeys(), ['favicon', 'topbar']));
+        return array_values(array_diff($this->studioEditableKeys(), ['favicon', 'topbar', 'logo_plate']));
     }
 
     protected function setStudioState(array $values): void

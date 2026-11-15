@@ -1,9 +1,9 @@
 # capitalsafi/filament-apariencia
 
 Plugin de Filament 5 para personalizar la apariencia del panel **en tiempo de
-ejecución**, sin compilar un tema: colores, fuentes, barra superior, favicon,
-colores del sidebar, modo claro/oscuro, estilos (skins), fondos, perfiles
-guardados y apariencia personal por usuario.
+ejecución**, sin compilar un tema: temas Capital SAFI, colores, fuentes, barra
+superior, favicon, colores del sidebar, modo claro/oscuro, estilos Clásico/Suave,
+fondos (sólido o imagen), perfiles guardados y apariencia personal por usuario.
 
 Es un **fork interno de Capital SAFI** de
 [`filamizer/filamizer`](https://github.com/MohamedAbdallah-MA/filamizer)
@@ -32,14 +32,15 @@ original sin perder los cambios propios.
 |---|---|---|
 | Idioma | Inglés y árabe | **Español** completo (`resources/lang/es.json`) |
 | Fuente por defecto | Inter, siempre desde Google Fonts | **Lato local**, embebida en el paquete, sin internet. Las fuentes de Google siguen disponibles como opción |
-| Fuente árabe | Se pedía a Google en cada página | Solo se carga en idiomas RTL |
+| Fuente árabe | Se pedía a Google en cada página | **Eliminada**; una sola fuente |
 | IDs de usuario | Solo enteros (UUID/ULID rompía el panel en PostgreSQL) | **Enteros, UUID y ULID** (`user_id` como texto) |
 | Barra superior | La decidía el panel | **Activable** desde el editor; el menú de usuario se mueve con ella |
 | Favicon | No | **Subida de favicon** con respaldo al del panel |
-| Sidebar | Colores del skin | **Color de íconos** y **resaltado del ítem activo**, por modo |
+| Sidebar | Colores del skin | Mismo color que el fondo (lienzo único); **íconos** e **ítem activo** configurables |
 | Imágenes | Quedaban en disco al reemplazarlas | **Se borran** al reemplazar, quitar o restablecer (si nadie más las usa) + comando de limpieza |
-| Paleta por defecto | Royal Indigo | **Capital SAFI** (Azul SAFI `#003973`, gris Slate) |
-| Acceso al editor | Ítem en el menú lateral | Ítem **«Apariencia del panel»** en el menú de usuario |
+| Temas | Presets genéricos (Royal Indigo, etc.) | **6 temas Capital SAFI** (claro+oscuro a la vez) |
+| Estilos | Cinco skins (vidrio, neón…) | **Clásico** y **Suave** |
+| Acceso al editor | Ítem en el menú lateral | Ítem **«Apariencia del panel»** en el menú de usuario; editor por **pestañas** |
 
 ## Requisitos
 
@@ -133,16 +134,17 @@ suba uno.
 Todo se edita en **Menú de usuario → Apariencia del panel** y se previsualiza en
 vivo antes de guardar.
 
-### Estilo y color
+### Temas y colores
 
-- Paletas iniciales: **Capital SAFI** (por defecto), Azul corporativo, Índigo
-  real, Verde bosque, Carmesí atardecer, Morado moderno, Ámbar y Pizarra.
-- Color principal, colores de estado (éxito, advertencia, peligro, información),
-  texto, texto secundario, tarjetas, campos, bordes y escala de grises (50–950).
-- Cinco estilos: Clásico, Vidrio líquido, Neón, Suave y Minimalista.
-- Fondos: color sólido, degradado, malla, aurora animada o imagen.
-- **Claro y oscuro se guardan por separado**; «Copiar al tema oscuro/claro»
-  duplica el estilo de un modo al otro.
+- Seis temas Capital SAFI (un clic aplica **claro y oscuro**): Corporativo SAFI
+  (defecto), Azul Confianza, Azul Cielo, Turquesa Lealtad, Verde Naturaleza y
+  Neutro SAFI. Editar un color a mano deja el tema en «Personalizado».
+- Color principal, estados, texto, tarjetas, campos, bordes, acentos del sidebar
+  y escala de grises (50–950), por modo.
+- Dos estilos: **Clásico** y **Suave**.
+- Fondos: **color sólido** o **imagen**.
+- Editor por pestañas: Tema · Colores · Texto y diseño · Marca · Perfiles.
+  «Copiar al tema oscuro/claro» duplica el estilo de un modo al otro.
 
 ### Lectura y diseño
 
@@ -151,12 +153,14 @@ vivo antes de guardar.
   necesita internet y la CSP debe permitir `fonts.googleapis.com` y
   `fonts.gstatic.com`.
 - Tamaño de texto, densidad, redondeo de esquinas y estilo del sidebar
-  (clásico, flotante o plegable a íconos).
+  (clásico o plegable a íconos).
 
 ### Marca y barras
 
 - **Mostrar barra superior**: con ella, el menú de usuario —y el selector de
   modo claro/oscuro— pasa arriba; sin ella, queda al pie del sidebar.
+- **Placa clara detrás del logo en modo oscuro**: ayuda a logos oscuros en el
+  sidebar y en el login (activa por defecto).
 - **Favicon**: PNG, ICO o SVG (máx. 512 KB por defecto).
 - **Íconos del sidebar** y **resaltado del ítem activo** (fondo, ícono y texto),
   por modo. Vacío = automático (gris del tema / color principal).

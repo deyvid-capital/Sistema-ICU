@@ -26,6 +26,7 @@
             html.dataset.studioBackdrop = look.backdrop;
         };
         html.dataset.studioSidebar = @js(StudioTheme::sidebarStyle());
+        html.dataset.studioLogoPlate = @js(StudioTheme::logoPlate() ? '1' : '0');
         applyMode();
         new MutationObserver(applyMode).observe(html, { attributes: true, attributeFilter: ['class'] });
         document.addEventListener('DOMContentLoaded', applyMode, { once: true });

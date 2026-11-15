@@ -94,7 +94,7 @@
                             <div class="fi-studio-mini-card fi-studio-mini-form" x-bind:style="panelStyle(@js($mode))">
                                 <span class="fi-studio-mini-label" x-bind:style="{ color: muted(@js($mode)) }">{{ __('Name') }}</span>
                                 <span class="fi-studio-mini-field" x-bind:style="{ backgroundColor: input(@js($mode)), boxShadow: `0 0 0 1px ${border(@js($mode))}` }"></span>
-                                <button type="button" class="fi-studio-mini-button" x-bind:style="buttonStyle(@js($mode))">{{ __('Save') }}</button>
+                                <span class="fi-studio-mini-button" aria-hidden="true" x-bind:style="buttonStyle(@js($mode))">{{ __('Save') }}</span>
                             </div>
                         </div>
                     </div>

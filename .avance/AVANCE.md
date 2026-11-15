@@ -10,10 +10,11 @@ Estados: `libre` → `en curso` → `por revisar` → `hecha` (solo el revisor) 
 | T1 | `theme.css` de la app compatible con el plugin | hecha | Auto | T0 | REV-T1-2026-11-15 (aprobada, 3 obs. bajas) |
 | T2 | Quitar el «Organizador del sidebar» | hecha | Auto | T0 | REV-T2-2026-11-15 (aprobada, 3 obs. bajas) |
 | T3 | Simplificar: solo Clásico y Suave, sin vidrio/neón/aurora/árabe | hecha | Auto | T2 | REV-T3-2026-11-15 (aprobada, 2 obs. bajas) |
-| T4 | Temas Capital SAFI + lienzo unificado + test de contraste | por revisar | Auto | T3 | REV-T4 corregida · reentrega |
-| T5 | Editor por pestañas con componentes propios | por revisar | Auto | T4 | REV-T5 corregida · reentrega |
-| T6 | Revisión de estilos en claro y oscuro | bloqueada | revisor | T5 | — |
-| T7 | Cierre: docs, traducciones, versión | bloqueada | revisor | T6 | — |
+| T4 | Temas Capital SAFI + lienzo unificado + test de contraste | hecha | Auto | T3 | REV-T4 reentrega aprobada (2 obs. bajas) |
+| T5 | Editor por pestañas con componentes propios | hecha | Auto | T4 | REV-T5 reentrega aprobada (3 obs. bajas) |
+| T6 | Revisión de estilos en claro y oscuro | hecha | Claude Code | T5 | REV-T6-2026-11-15 (2 medias, 2 bajas) |
+| T6.1 | CSS: badges, placeholders, un solo Guardar, logo_plate | por revisar | Auto | T6 | — |
+| T7 | Cierre: docs, traducciones, versión | por revisar | Auto | T6.1, OBS-005 | — |
 
 ## Decisiones
 
@@ -37,8 +38,22 @@ Verificación: (salida de tests, rutas de capturas)
 Notas / dudas:
 ```
 
-### Reentrega T4+T5 (obs. REV) · Auto · 2026-11-15
+### T7 — Cierre · Auto · 2026-11-15
 Estado: por revisar
+Archivos tocados: `es.json` (41 claves huérfanas), `ar.json`, README, CHANGELOG; OBS-005 cerrada con `logo_plate`.
+Verificación: PHPUnit en verde con T6.1. Tag de versión pendiente de Vladimir (`v1.0.0`).
+Notas / dudas: no se publicó tag ni se tocó «Tema y colores» de la app (D4).
+
+### T6.1 — Ajustes CSS tras REV-T6 · Auto · 2026-11-15
+Estado: por revisar
+Archivos tocados: `apariencia.css` (badges, placeholders, logo plate), `ManageAppearance`/`MyAppearance` (`getFormActions=[]`), preview decorativo, `logo_plate` (settings, migración, pestaña Marca, styles).
+Verificación:
+- PHPUnit: **47 OK**
+- Capturas: `storage/app/ui-shots/t6.1/{light,dark}_equipos.png`, `t6.1/dark-login.png` (placa blanca detrás del logo)
+Notas / dudas: OBS-005 resuelta con opción 2 del plugin (`logo_plate` default true).
+
+### Reentrega T4+T5 (obs. REV) · Auto · 2026-11-15
+Estado: hecha (reentrega aprobada)
 Correcciones REV-T4:
 1. alta — `.fi-btn:not(label)` para no pintar ToggleButtons
 2. media — `theme_base.*.sidebar_icon_color = null` (aplicar tema limpia íconos)
