@@ -143,6 +143,23 @@ trait ManagesStudioAppearance
         Notification::make()->title(__('Default look restored. Save to keep it.'))->success()->send();
     }
 
+    public function applyStudioTheme(string $theme): void
+    {
+        abort_unless($this->canManageStudioAppearance(), 403);
+
+        if (! array_key_exists($theme, config('apariencia.themes', []))) {
+            return;
+        }
+
+        $values = StudioTheme::sanitizeValues(StudioTheme::themeValues($theme));
+
+        if ($this->studioProfileOwnerId() !== null) {
+            $values = StudioPreferences::cleanOverrides($values);
+        }
+
+        $this->setStudioState($values);
+    }
+
     /**
      * Claves que guarda un perfil: el "look", sin los ajustes de marca (favicon
      * y barra superior), que son únicos del sistema.
@@ -166,26 +183,49 @@ trait ManagesStudioAppearance
      */
     protected function studioEditorState(): array
     {
-        return ['edit_mode' => 'light', 'show_advanced' => false];
+        return ['edit_mode' => 'light', 'studio_tab' => 'tema'];
+    }
+
+    /**
+     * Pestaña del editor donde vive cada clave (para abrirla ante un error).
+     */
+    protected function studioTabForKey(string $key): string
+    {
+        $base = str_starts_with($key, 'dark_') ? substr($key, 5) : $key;
+
+        return match (true) {
+            in_array($base, ['dark_mode', 'default_theme_mode', 'theme'], true) => 'tema',
+            in_array($base, ['font_size', 'font_latin', 'density', 'radius', 'sidebar_style', 'skin'], true) => 'texto',
+            in_array($base, ['topbar', 'favicon'], true) => 'marca',
+            in_array($base, ['allow_personal'], true) => 'perfiles',
+            default => 'colores',
+        };
     }
 
     protected function onValidationError(ValidationException $exception): void
     {
-        // A saved value can be invalid even when its precise control is hidden
-        // in Quick setup. Reveal the tools and mode containing the first error.
         foreach (array_keys($exception->errors()) as $path) {
             if (! str_starts_with($path, 'data.studio.')) {
                 continue;
             }
 
-            $this->data['studio']['show_advanced'] = true;
             $key = explode('.', substr($path, strlen('data.studio.')))[0];
+            $tab = $this->studioTabForKey($key);
+            $this->data['studio']['studio_tab'] = $tab;
+
             foreach (['light', 'dark'] as $mode) {
                 if (in_array($key, config("apariencia.theme_keys.{$mode}", []), true)) {
                     $this->data['studio']['edit_mode'] = $mode;
                     break;
                 }
             }
+
+            // Abrir la pestaña vía query string (persistTabInQueryString).
+            $this->js(
+                '(() => { const u = new URL(window.location.href); u.searchParams.set("studio-tab", '
+                .json_encode($tab)
+                .'); window.history.replaceState({}, "", u); window.dispatchEvent(new PopStateEvent("popstate")); })()'
+            );
 
             break;
         }

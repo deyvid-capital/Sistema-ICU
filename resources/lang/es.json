@@ -161,5 +161,20 @@
     "Más luminoso, con Azul Cielo en ambos modos.": "Más luminoso, con Azul Cielo en ambos modos.",
     "Acentos turquesa de la marca.": "Acentos turquesa de la marca.",
     "Verde institucional y Verde Próspero en oscuro.": "Verde institucional y Verde Próspero en oscuro.",
-    "Grises a partir de Gris SAFI, con Azul SAFI como acento.": "Grises a partir de Gris SAFI, con Azul SAFI como acento."
+    "Grises a partir de Gris SAFI, con Azul SAFI como acento.": "Grises a partir de Gris SAFI, con Azul SAFI como acento.",
+    "Background, cards, fields and borders": "Fondo, tarjetas, campos y bordes",
+    "Brand": "Marca",
+    "Colors": "Colores",
+    "Colors are saved separately for each mode.": "Los colores se guardan por separado para cada modo.",
+    "Contrast :ratio:1 is below :min:1": "El contraste :ratio:1 está por debajo de :min:1",
+    "How the panel chooses light or dark.": "Cómo elige el panel el modo claro u oscuro.",
+    "Icons and the active item. The sidebar background matches the page.": "Íconos e ítem activo. El fondo del sidebar es el de la página.",
+    "Main and status": "Principal y estados",
+    "Name": "Nombre",
+    "Selected": "Seleccionado",
+    "Sidebar accents": "Acentos del sidebar",
+    "Text": "Texto",
+    "Text and layout": "Texto y diseño",
+    "Theme mode": "Modo del tema",
+    "Top bar, favicon and backdrop image for the whole system.": "Barra superior, favicon e imagen de fondo para todo el sistema."
 }

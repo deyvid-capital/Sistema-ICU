@@ -44,7 +44,13 @@ class EditorsTest extends TestCase
         $this->actingAs($this->user(true), 'studio');
         Livewire::test(ManageAppearance::class)
             ->assertSee('Profiles')
+            ->assertSee('Theme')
+            ->assertSee('Colors')
+            ->assertSee('Text and layout')
+            ->assertSee('Brand')
             ->assertDontSee('Sidebar Builder')
+            ->assertDontSee('Quick setup')
+            ->assertDontSee('Full customization')
             ->set('data.studio.primary', '#123456')
             ->set('data.studio.dark_primary', '#ABCDEF')
             ->call('save')->assertHasNoFormErrors();
@@ -53,6 +59,40 @@ class EditorsTest extends TestCase
         $this->assertSame('#123456', $settings->primary);
         $this->assertSame('#ABCDEF', $settings->dark_primary);
         $this->assertDatabaseCount('studio_user_preferences', 0);
+    }
+
+    public function test_saving_from_one_tab_keeps_values_from_the_others(): void
+    {
+        $this->actingAs($this->user(true), 'studio');
+
+        Livewire::test(ManageAppearance::class)
+            ->call('applyStudioTheme', 'turquesa')
+            ->set('data.studio.font_size', 'xl')
+            ->set('data.studio.density', 'compact')
+            ->set('data.studio.topbar', true)
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $settings = app(StudioSettings::class)->refresh();
+        $this->assertSame('turquesa', $settings->theme);
+        $this->assertSame('xl', $settings->font_size);
+        $this->assertSame('compact', $settings->density);
+        $this->assertTrue((bool) $settings->topbar);
+        $this->assertSame('#008A83', $settings->primary);
+    }
+
+    public function test_validation_error_in_dark_colors_opens_that_tab_and_mode(): void
+    {
+        $this->actingAs($this->user(true), 'studio');
+
+        $page = Livewire::test(ManageAppearance::class)
+            ->set('data.studio.edit_mode', 'light')
+            ->set('data.studio.dark_primary', 'not-a-color')
+            ->call('save')
+            ->assertHasFormErrors(['studio.dark_primary']);
+
+        $this->assertSame('dark', $page->get('data.studio.edit_mode'));
+        $this->assertSame('colores', $page->get('data.studio.studio_tab'));
     }
 
     public function test_registered_pages_render_the_full_panel_layout_and_assets(): void

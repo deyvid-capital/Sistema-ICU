@@ -11,7 +11,7 @@ Estados: `libre` → `en curso` → `por revisar` → `hecha` (solo el revisor) 
 | T2 | Quitar el «Organizador del sidebar» | hecha | Auto | T0 | REV-T2-2026-11-15 (aprobada, 3 obs. bajas) |
 | T3 | Simplificar: solo Clásico y Suave, sin vidrio/neón/aurora/árabe | por revisar | Auto | T2 | — |
 | T4 | Temas Capital SAFI + lienzo unificado + test de contraste | por revisar | Auto | T3 | — |
-| T5 | Editor por pestañas con componentes propios | en curso | Auto | T4 | — |
+| T5 | Editor por pestañas con componentes propios | por revisar | Auto | T4 | — |
 | T6 | Revisión de estilos en claro y oscuro | bloqueada | revisor | T5 | — |
 | T7 | Cierre: docs, traducciones, versión | bloqueada | revisor | T6 | — |
 
@@ -38,10 +38,13 @@ Notas / dudas:
 ```
 
 ### T5 — Editor por pestañas · Auto · 2026-11-15
-Estado: en curso
-Archivos tocados: (en progreso)
-Verificación: pendiente
-Notas / dudas: —
+Estado: por revisar
+Archivos tocados: `StudioAppearanceEditor` (Tabs tema/colores/texto/marca/perfiles), `ManagesStudioAppearance` (applyStudioTheme + abrir pestaña en error), vistas `components/{save-bar,theme-card,theme-cards,color-row,preview}`, CSS, langs, `EditorsTest`.
+Verificación:
+- PHPUnit: **44 tests OK** (353 assertions); tests de guardar entre pestañas y error en Colores→oscuro
+- Sin «Configuración rápida / Personalización completa»
+- Capturas: `t5-{tema,colores,texto,marca,perfiles}-{light,dark}.png` + `t5-tema-mobile-400.png`
+Notas / dudas: «Mi apariencia» solo Tema / Colores / Texto; Marca y Perfiles quedan en el editor global.
 
 ### T4 — Temas Capital SAFI · Auto · 2026-11-15
 Estado: por revisar

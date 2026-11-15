@@ -449,7 +449,8 @@ html[data-studio-skin] .fi-studio-editor-controls .fi-input-wrp:not(.fi-disabled
 }
 
 /* Pin the grid column, not the view inside its short component wrapper. */
-.fi-studio-editor-grid > .fi-sc > .fi-grid-col:has(.fi-studio-mini) {
+.fi-studio-editor-grid > .fi-sc > .fi-grid-col:has(.fi-studio-mini),
+.fi-studio-editor-grid > .fi-sc > .fi-grid-col:has(.fi-studio-preview-pane) {
     position: sticky;
     top: 5rem;
     align-self: start;
@@ -460,7 +461,8 @@ html[data-studio-skin] .fi-studio-editor-controls .fi-input-wrp:not(.fi-disabled
     box-shadow: 0 0 0 1px var(--gray-200);
 }
 
-.dark .fi-studio-editor-grid > .fi-sc > .fi-grid-col:has(.fi-studio-mini) {
+.dark .fi-studio-editor-grid > .fi-sc > .fi-grid-col:has(.fi-studio-mini),
+.dark .fi-studio-editor-grid > .fi-sc > .fi-grid-col:has(.fi-studio-preview-pane) {
     background: var(--gray-900);
     box-shadow: 0 0 0 1px var(--gray-700);
 }
@@ -475,12 +477,14 @@ html[data-studio-skin] .fi-studio-editor-controls .fi-input-wrp:not(.fi-disabled
         width: 100%;
     }
 
-    .fi-studio-editor-grid > .fi-sc > .fi-grid-col:has(.fi-studio-mini) {
+    .fi-studio-editor-grid > .fi-sc > .fi-grid-col:has(.fi-studio-mini),
+    .fi-studio-editor-grid > .fi-sc > .fi-grid-col:has(.fi-studio-preview-pane) {
         order: -1;
         top: 4.5rem;
     }
 
-    .fi-studio-mini {
+    .fi-studio-mini,
+    .fi-studio-preview-pane {
         max-width: 28rem;
         margin-inline: auto;
     }
@@ -819,5 +823,233 @@ html[data-studio-skin] .fi-studio-preview-actions .fi-btn.fi-color:hover {
     .fi-studio-backdrop-options label[for],
     .fi-studio-backdrop-presets label[for] {
         min-width: 4.25rem;
+    }
+}
+
+/* —— T5: barra de guardar, pestañas, tarjetas de tema, vista previa —— */
+
+.fi-studio-save-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    margin-bottom: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.875rem;
+    background: color-mix(in oklab, var(--studio-surface, #fff) 92%, transparent);
+    box-shadow: 0 0 0 1px var(--studio-border, var(--gray-200));
+}
+
+.dark .fi-studio-save-bar {
+    background: color-mix(in oklab, var(--studio-surface, #122130) 92%, transparent);
+    box-shadow: 0 0 0 1px var(--studio-border, var(--gray-700));
+}
+
+.fi-studio-save-bar__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.fi-studio-save-bar__hint {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--studio-muted-text-color, var(--gray-500));
+}
+
+@media (max-width: 48rem) {
+    .fi-studio-save-bar {
+        position: sticky;
+        bottom: 0.75rem;
+        z-index: 30;
+        order: 99;
+    }
+}
+
+.fi-studio-editor-tabs .fi-tabs-header {
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.fi-studio-theme-cards__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.fi-studio-theme-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    width: 100%;
+    padding: 0.75rem;
+    text-align: start;
+    border-radius: 0.875rem;
+    border: 1px solid var(--studio-border, var(--gray-200));
+    background: var(--studio-surface, #fff);
+    color: inherit;
+    cursor: pointer;
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.dark .fi-studio-theme-card {
+    border-color: var(--studio-border, var(--gray-700));
+    background: var(--studio-surface, #122130);
+}
+
+.fi-studio-theme-card:hover {
+    box-shadow: 0 8px 20px -14px rgb(0 0 0 / 0.35);
+}
+
+.fi-studio-theme-card--selected,
+.fi-studio-theme-card[aria-pressed='true'] {
+    border-color: color-mix(in oklab, var(--primary-600, #003973) 70%, var(--studio-border, #D3DDE6));
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary-600, #003973) 55%, transparent);
+}
+
+.fi-studio-theme-card__previews {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.35rem;
+}
+
+.fi-studio-theme-card__mini {
+    position: relative;
+    height: 3.25rem;
+    border-radius: 0.4rem;
+    overflow: hidden;
+}
+
+.fi-studio-theme-card__mini-sidebar {
+    position: absolute;
+    inset-block: 0.35rem;
+    inset-inline-start: 0.3rem;
+    width: 0.55rem;
+    border-inline-start: 2px solid;
+    border-radius: 0.15rem;
+}
+
+.fi-studio-theme-card__mini-card {
+    position: absolute;
+    inset: 0.45rem 0.35rem 0.45rem 1.1rem;
+    border-radius: 0.25rem;
+}
+
+.fi-studio-theme-card__mini-dot {
+    position: absolute;
+    inset-block-end: 0.45rem;
+    inset-inline-end: 0.45rem;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 999px;
+}
+
+.fi-studio-theme-card__title {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.fi-studio-theme-card__description {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 0.75rem;
+    line-height: 1.35;
+    color: var(--studio-muted-text-color, var(--gray-500));
+}
+
+.fi-studio-theme-card__swatches {
+    display: flex;
+    gap: 0.25rem;
+    margin-top: 0.4rem;
+}
+
+.fi-studio-theme-card__swatch {
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 999px;
+}
+
+.fi-studio-theme-card__badge {
+    position: absolute;
+    inset-block-start: 0.45rem;
+    inset-inline-end: 0.45rem;
+    padding: 0.1rem 0.4rem;
+    border-radius: 999px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--primary-600, #003973);
+}
+
+.fi-studio-color-row {
+    display: grid;
+    gap: 0.25rem;
+}
+
+.fi-studio-color-row__warning {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--danger-600, #e11d48);
+}
+
+.fi-studio-preview-pane {
+    display: grid;
+    gap: 0.65rem;
+}
+
+.fi-studio-preview-pane__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.fi-studio-preview-pane__title {
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.fi-studio-preview-pane__pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+}
+
+.fi-studio-preview-pane__mode-label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--studio-muted-text-color, var(--gray-500));
+}
+
+.fi-studio-preview-pane .fi-studio-mini-canvas {
+    min-height: 9.5rem;
+    border-radius: 0.65rem;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px var(--studio-border, var(--gray-200));
+}
+
+.fi-studio-preview-pane .fi-studio-mini-body {
+    min-height: 6.5rem;
+}
+
+.fi-studio-preview-pane .fi-studio-mini-nav {
+    font-size: 0.55rem;
+}
+
+.fi-studio-preview-pane .fi-studio-mini-label,
+.fi-studio-preview-pane .fi-studio-mini-btn {
+    font-size: 0.55rem;
+}
+
+@media (max-width: 63.999rem) {
+    .fi-studio-preview-pane__pair {
+        grid-template-columns: 1fr;
     }
 }
