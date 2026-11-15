@@ -4,26 +4,26 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Dashboard Theme Presets
+    | Temas Capital SAFI
     |--------------------------------------------------------------------------
     |
-    | Predefined visual design systems for the Filament panel. Dark surfaces
-    | are derived from each theme's gray scale (950, 900, 900, 800).
+    | Cada tema declara solo lo que cambia sobre theme_base (lienzo + estados).
+    | Al aplicar un tema se rellenan claro y oscuro a la vez.
     |
     */
 
-    'themes' => [
-        'capital_safi' => [
-            'label' => 'Capital SAFI',
-            'primary' => '#003973',
+    'theme_base' => [
+        'light' => [
             'success' => '#13A538',
             'warning' => '#D97706',
             'danger' => '#E11D48',
             'info' => '#0081C1',
-            'background' => '#F8FAFC',
+            'background' => '#F4F7FA',
             'surface' => '#FFFFFF',
             'input' => '#FFFFFF',
-            'border' => '#E2E8F0',
+            'border' => '#D3DDE6',
+            'text_color' => '#0F2437',
+            'muted_text_color' => '#5B6B7A',
             'gray' => [
                 50 => '#F8FAFC',
                 100 => '#F1F5F9',
@@ -36,6 +36,139 @@ return [
                 800 => '#1E293B',
                 900 => '#0F172A',
                 950 => '#020617',
+            ],
+        ],
+        'dark' => [
+            'success' => '#13A538',
+            'warning' => '#D97706',
+            'danger' => '#E11D48',
+            'info' => '#0081C1',
+            'background' => '#0B1620',
+            'surface' => '#122130',
+            'input' => '#0F1C29',
+            'border' => '#22384A',
+            'text_color' => '#E8EEF3',
+            'muted_text_color' => '#93A4B3',
+            'gray' => [
+                50 => '#F8FAFC',
+                100 => '#F1F5F9',
+                200 => '#E2E8F0',
+                300 => '#CBD5E1',
+                400 => '#94A3B8',
+                500 => '#64748B',
+                600 => '#475569',
+                700 => '#334155',
+                800 => '#1E293B',
+                900 => '#0F172A',
+                950 => '#020617',
+            ],
+        ],
+    ],
+
+    'themes' => [
+        'safi' => [
+            'label' => 'Corporativo SAFI',
+            'description' => 'Azul institucional con acentos en Azul Cielo.',
+            'light' => [
+                'primary' => '#003973',
+                'sidebar_active_color' => '#003973',
+            ],
+            'dark' => [
+                'primary' => '#0081C1',
+                'sidebar_active_color' => '#48B9B2',
+            ],
+        ],
+        'confianza' => [
+            'label' => 'Azul Confianza',
+            'description' => 'Sobrio, con Azul Confianza en claro y Azul Cielo en oscuro.',
+            'light' => [
+                'primary' => '#006B96',
+                'sidebar_active_color' => '#006B96',
+            ],
+            'dark' => [
+                'primary' => '#0081C1',
+                'sidebar_active_color' => '#42A6AC',
+            ],
+        ],
+        'cielo' => [
+            'label' => 'Azul Cielo',
+            'description' => 'Más luminoso, con Azul Cielo en ambos modos.',
+            'light' => [
+                'primary' => '#0081C1',
+                'sidebar_active_color' => '#006B96',
+            ],
+            'dark' => [
+                'primary' => '#0081C1',
+                'sidebar_active_color' => '#0081C1',
+            ],
+        ],
+        'turquesa' => [
+            'label' => 'Turquesa Lealtad',
+            'description' => 'Acentos turquesa de la marca.',
+            'light' => [
+                'primary' => '#008A83',
+                'sidebar_active_color' => '#008A83',
+            ],
+            'dark' => [
+                'primary' => '#48B9B2',
+                'sidebar_active_color' => '#48B9B2',
+            ],
+        ],
+        'naturaleza' => [
+            'label' => 'Verde Naturaleza',
+            'description' => 'Verde institucional y Verde Próspero en oscuro.',
+            'light' => [
+                'primary' => '#13A538',
+                // Un tono más oscuro cumple AA 3:1 sobre el lienzo claro.
+                'sidebar_active_color' => '#0E7A2A',
+            ],
+            'dark' => [
+                'primary' => '#9AC31C',
+                'sidebar_active_color' => '#9AC31C',
+            ],
+        ],
+        'neutro' => [
+            'label' => 'Neutro SAFI',
+            'description' => 'Grises a partir de Gris SAFI, con Azul SAFI como acento.',
+            'light' => [
+                'primary' => '#003973',
+                'background' => '#F6F6F7',
+                'border' => '#D8D8DA',
+                'sidebar_active_color' => '#003973',
+                'gray' => [
+                    50 => '#FAFAFA',
+                    100 => '#F4F4F5',
+                    200 => '#E4E4E7',
+                    300 => '#D4D4D8',
+                    400 => '#A1A1AA',
+                    500 => '#949494',
+                    600 => '#71717A',
+                    700 => '#52525B',
+                    800 => '#3F3F46',
+                    900 => '#27272A',
+                    950 => '#18181B',
+                ],
+            ],
+            'dark' => [
+                'primary' => '#0081C1',
+                'background' => '#121416',
+                'surface' => '#1A1D21',
+                'input' => '#16191D',
+                'border' => '#2A2F36',
+                'sidebar_active_color' => '#0081C1',
+                'gray' => [
+                    50 => '#FAFAFA',
+                    100 => '#F4F4F5',
+                    200 => '#E4E4E7',
+                    300 => '#D4D4D8',
+                    400 => '#A1A1AA',
+                    500 => '#949494',
+                    600 => '#71717A',
+                    700 => '#52525B',
+                    800 => '#3F3F46',
+                    900 => '#27272A',
+                    950 => '#18181B',
+                ],
             ],
         ],
     ],
@@ -218,8 +351,8 @@ return [
 
     // The colors that are set separately for each theme mode.
     'theme_keys' => [
-        'light' => ['sidebar_icon_color', 'sidebar_active_color', 'text_color', 'muted_text_color', 'skin', 'backdrop', 'backdrop_image', 'preset', 'success', 'warning', 'danger', 'info', 'gray_palette', 'primary', 'background', 'surface', 'input', 'border'],
-        'dark' => ['dark_sidebar_icon_color', 'dark_sidebar_active_color', 'dark_text_color', 'dark_muted_text_color', 'dark_skin', 'dark_backdrop', 'dark_backdrop_image', 'dark_preset', 'dark_success', 'dark_warning', 'dark_danger', 'dark_info', 'dark_gray_palette', 'dark_primary', 'dark_background', 'dark_surface', 'dark_input', 'dark_border'],
+        'light' => ['sidebar_icon_color', 'sidebar_active_color', 'text_color', 'muted_text_color', 'skin', 'backdrop', 'backdrop_image', 'success', 'warning', 'danger', 'info', 'gray_palette', 'primary', 'background', 'surface', 'input', 'border'],
+        'dark' => ['dark_sidebar_icon_color', 'dark_sidebar_active_color', 'dark_text_color', 'dark_muted_text_color', 'dark_skin', 'dark_backdrop', 'dark_backdrop_image', 'dark_success', 'dark_warning', 'dark_danger', 'dark_info', 'dark_gray_palette', 'dark_primary', 'dark_background', 'dark_surface', 'dark_input', 'dark_border'],
     ],
 
     'profiles' => [
@@ -238,11 +371,11 @@ return [
     */
 
     'defaults' => [
-        'text_color' => '#020617',
-        'muted_text_color' => '#64748B',
-        'dark_text_color' => '#FFFFFF',
-        'dark_muted_text_color' => '#94A3B8',
-        'preset' => 'capital_safi',
+        'text_color' => '#0F2437',
+        'muted_text_color' => '#5B6B7A',
+        'dark_text_color' => '#E8EEF3',
+        'dark_muted_text_color' => '#93A4B3',
+        'theme' => 'safi',
         'primary' => '#003973',
         'success' => '#13A538',
         'warning' => '#D97706',
@@ -261,14 +394,14 @@ return [
             900 => '#0F172A',
             950 => '#020617',
         ],
-        'background' => '#F8FAFC',
+        'background' => '#F4F7FA',
         'surface' => '#FFFFFF',
         'input' => '#FFFFFF',
-        'border' => '#E2E8F0',
-        'dark_background' => '#020617',
-        'dark_surface' => '#0F172A',
-        'dark_input' => '#0F172A',
-        'dark_border' => '#1E293B',
+        'border' => '#D3DDE6',
+        'dark_background' => '#0B1620',
+        'dark_surface' => '#122130',
+        'dark_input' => '#0F1C29',
+        'dark_border' => '#22384A',
         'font_latin' => 'Lato',
         'font_size' => 'md',
         'density' => 'comfortable',
@@ -279,12 +412,11 @@ return [
         'sidebar_style' => 'classic',
         'backdrop' => 'none',
         'backdrop_image' => null,
-        'dark_primary' => '#003973',
+        'dark_primary' => '#0081C1',
         'allow_personal' => true,
         'dark_skin' => 'classic',
         'dark_backdrop' => 'none',
         'dark_backdrop_image' => null,
-        'dark_preset' => 'capital_safi',
         'dark_success' => '#13A538',
         'dark_warning' => '#D97706',
         'dark_danger' => '#E11D48',
@@ -309,8 +441,8 @@ return [
         'favicon' => null,
         'sidebar_icon_color' => null,
         'dark_sidebar_icon_color' => null,
-        'sidebar_active_color' => null,
-        'dark_sidebar_active_color' => null,
+        'sidebar_active_color' => '#003973',
+        'dark_sidebar_active_color' => '#48B9B2',
     ],
 
 ];

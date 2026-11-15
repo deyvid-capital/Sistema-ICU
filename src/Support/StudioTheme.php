@@ -224,10 +224,10 @@ class StudioTheme
     public static function sanitizeValues(array $values): array
     {
         $options = [
-            'skin' => 'skins', 'dark_skin' => 'skins', 'dark_backdrop' => 'backdrops', 'dark_preset' => 'themes', 'sidebar_style' => 'sidebar_styles', 'backdrop' => 'backdrops',
+            'skin' => 'skins', 'dark_skin' => 'skins', 'dark_backdrop' => 'backdrops', 'sidebar_style' => 'sidebar_styles', 'backdrop' => 'backdrops',
             'font_size' => 'font_sizes', 'density' => 'densities', 'radius' => 'radii',
             'dark_mode' => 'dark_modes', 'default_theme_mode' => 'default_theme_modes',
-            'font_latin' => 'fonts.latin', 'preset' => 'themes',
+            'font_latin' => 'fonts.latin', 'theme' => 'themes',
         ];
 
         $clean = [];
@@ -241,7 +241,7 @@ class StudioTheme
             }
 
             if (isset($options[$key])) {
-                if ($value === null && in_array($key, ['preset', 'dark_preset'], true)) {
+                if ($value === null && $key === 'theme') {
                     $clean[$key] = null;
                 } elseif (in_array($value, array_keys(config("apariencia.{$options[$key]}", [])), true)) {
                     $clean[$key] = $value;
@@ -277,6 +277,42 @@ class StudioTheme
         }
 
         return $clean;
+    }
+
+    /**
+     * Valores planos (claro + oscuro) de un tema SAFI, fusionados con theme_base.
+     *
+     * @return array<string, mixed>
+     */
+    public static function themeValues(string $themeKey): array
+    {
+        $theme = config("apariencia.themes.{$themeKey}");
+
+        if (! is_array($theme)) {
+            $themeKey = 'safi';
+            $theme = config('apariencia.themes.safi', []);
+        }
+
+        $values = ['theme' => $themeKey];
+
+        foreach (['light' => '', 'dark' => 'dark_'] as $mode => $prefix) {
+            $merged = [
+                ...config("apariencia.theme_base.{$mode}", []),
+                ...($theme[$mode] ?? []),
+            ];
+
+            foreach ($merged as $key => $value) {
+                if ($key === 'gray') {
+                    $values[$prefix === 'dark_' ? 'dark_gray_palette' : 'gray_palette'] = $value;
+
+                    continue;
+                }
+
+                $values[$prefix.$key] = $value;
+            }
+        }
+
+        return $values;
     }
 
     /**

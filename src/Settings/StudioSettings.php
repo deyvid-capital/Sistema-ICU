@@ -6,7 +6,7 @@ use Spatie\LaravelSettings\Settings;
 
 class StudioSettings extends Settings
 {
-    public ?string $preset = null;
+    public ?string $theme = null;
 
     // Semantic colors
     public string $primary;
@@ -83,8 +83,6 @@ class StudioSettings extends Settings
     public string $dark_backdrop;
 
     public ?string $dark_backdrop_image = null;
-
-    public ?string $dark_preset = null;
 
     public string $dark_success;
 

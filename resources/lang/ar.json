@@ -165,9 +165,6 @@
     "Full customization": "تخصيص كامل",
     "Style and color": "المظهر واللون",
     "Choose the feel of your dashboard, then add your main color.": "اختر طابع لوحة التحكم، ثم حدد اللون الرئيسي.",
-    "Starting palette": "لوحة ألوان جاهزة",
-    "Optional. Replaces colors in this mode only.": "اختياري. يستبدل ألوان هذا الوضع فقط.",
-    "Choose a palette": "اختر لوحة ألوان",
     "Reading and layout": "القراءة والتنسيق",
     "Shared by light and dark modes.": "تُطبّق على الوضعين الفاتح والداكن معاً.",
     "Small": "صغير",
@@ -185,5 +182,8 @@
     "Gray scale": "تدرج الرمادي",
     "Neutral gray palette (50–950) for text, shadows and subtle backgrounds.": "لوحة رمادية (50–950) للنص والظلال والخلفيات الخفيفة.",
     "Choose a solid color.": "اختر لوناً صلباً.",
-    "Choose a solid color or your own image.": "اختر لوناً صلباً أو صورتك الخاصة."
+    "Choose a solid color or your own image.": "اختر لوناً صلباً أو صورتك الخاصة.",
+    "Theme": "السمة",
+    "Applies light and dark colors together. Custom = colors edited by hand.": "يطبق ألوان الوضع الفاتح والداكن معاً. مخصص = ألوان عُدلت يدوياً.",
+    "Custom": "مخصص"
 }

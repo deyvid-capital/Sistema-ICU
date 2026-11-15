@@ -10,8 +10,8 @@ Estados: `libre` → `en curso` → `por revisar` → `hecha` (solo el revisor) 
 | T1 | `theme.css` de la app compatible con el plugin | hecha | Auto | T0 | REV-T1-2026-11-15 (aprobada, 3 obs. bajas) |
 | T2 | Quitar el «Organizador del sidebar» | hecha | Auto | T0 | REV-T2-2026-11-15 (aprobada, 3 obs. bajas) |
 | T3 | Simplificar: solo Clásico y Suave, sin vidrio/neón/aurora/árabe | por revisar | Auto | T2 | — |
-| T4 | Temas Capital SAFI + lienzo unificado + test de contraste | libre | — | T3 | — |
-| T5 | Editor por pestañas con componentes propios | bloqueada | — | T4 | — |
+| T4 | Temas Capital SAFI + lienzo unificado + test de contraste | por revisar | Auto | T3 | — |
+| T5 | Editor por pestañas con componentes propios | en curso | Auto | T4 | — |
 | T6 | Revisión de estilos en claro y oscuro | bloqueada | revisor | T5 | — |
 | T7 | Cierre: docs, traducciones, versión | bloqueada | revisor | T6 | — |
 
@@ -36,6 +36,21 @@ Archivos tocados:
 Verificación: (salida de tests, rutas de capturas)
 Notas / dudas:
 ```
+
+### T5 — Editor por pestañas · Auto · 2026-11-15
+Estado: en curso
+Archivos tocados: (en progreso)
+Verificación: pendiente
+Notas / dudas: —
+
+### T4 — Temas Capital SAFI · Auto · 2026-11-15
+Estado: por revisar
+Archivos tocados: `config/apariencia.php` (theme_base + 6 temas), `StudioTheme`, `StudioSettings`, `StudioAppearanceEditor`, migración `2026_11_15_200000_replace_presets_with_safi_themes`, `ThemeContrastTest`, `InstallationTest`, `apariencia.css` (botón tono 700/800), langs.
+Verificación:
+- PHPUnit: **42 tests OK** (332 assertions); ThemeContrast 13/13
+- Migración aplicada; defaults restaurados a `safi`
+- Capturas Equipos 6×2: `storage/app/ui-shots/t4-{safi,confianza,cielo,turquesa,naturaleza,neutro}-{light,dark}_equipos.png`
+Notas / dudas: en claro, `naturaleza.sidebar_active_color` = `#0E7A2A` (no `#13A538`) para cumplir AA 3:1 sobre `#F4F7FA`.
 
 ### T3 — Simplificar estilos y opciones · Auto · 2026-11-15
 Estado: por revisar

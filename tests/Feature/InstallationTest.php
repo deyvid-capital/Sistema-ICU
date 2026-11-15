@@ -13,16 +13,15 @@ class InstallationTest extends TestCase
     {
         $this->install();
         $settings = app(StudioSettings::class)->refresh();
-        $this->assertSame('capital_safi', $settings->preset);
-        $this->assertSame('capital_safi', $settings->dark_preset);
+        $this->assertSame('safi', $settings->theme);
         $this->assertSame('#003973', $settings->primary);
-        $this->assertSame('#003973', $settings->dark_primary);
-        $this->assertSame('#F8FAFC', $settings->background);
-        $this->assertSame('#0F172A', $settings->dark_surface);
+        $this->assertSame('#0081C1', $settings->dark_primary);
+        $this->assertSame('#F4F7FA', $settings->background);
+        $this->assertSame('#122130', $settings->dark_surface);
         $this->assertSame('Lato', $settings->font_latin);
         $this->assertFalse($settings->topbar);
         $this->assertNull($settings->favicon);
-        $this->assertSame(['capital_safi'], array_keys(config('apariencia.themes')));
+        $this->assertSame(['safi', 'confianza', 'cielo', 'turquesa', 'naturaleza', 'neutro'], array_keys(config('apariencia.themes')));
         $this->assertSame(['classic', 'soft'], array_keys(config('apariencia.skins')));
         $this->assertSame(['none', 'image'], array_keys(config('apariencia.backdrops')));
         $this->assertTrue($settings->allow_personal);

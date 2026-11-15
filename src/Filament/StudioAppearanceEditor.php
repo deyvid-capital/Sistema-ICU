@@ -113,10 +113,10 @@ class StudioAppearanceEditor
                     ->dehydratedWhenHidden()
                     ->required()),
 
-                Grid::make(2)->schema([
-                    ...static::themePair('primary', fn (string $key) => static::colorPicker($key, __('Main color'))),
-                    ...($forUser ? [] : static::presetFields()),
-                ]),
+                ...($forUser ? [] : [static::themeSelect()]),
+
+                ...static::themePair('primary', fn (string $key) => static::colorPicker($key, __('Main color'))
+                    ->afterStateUpdated(fn (Set $set) => $set('theme', null))),
 
                 Grid::make(2)
                     ->visible(fn (Get $get): bool => (bool) $get('show_advanced'))
@@ -124,10 +124,13 @@ class StudioAppearanceEditor
                     ->extraAttributes(['class' => 'fi-studio-fine-tuning'])
                     ->schema([
                         ...static::themePair('text_color', fn (string $key) => static::colorPicker($key, __('Text color'))
-                            ->helperText(__('Headings, content and all sidebar item labels.'))),
+                            ->helperText(__('Headings, content and all sidebar item labels.'))
+                            ->afterStateUpdated(fn (Set $set) => $set('theme', null))),
                         ...static::themePair('muted_text_color', fn (string $key) => static::colorPicker($key, __('Secondary text color'))
-                            ->helperText(__('Descriptions, hints and sidebar group headings.'))),
-                        ...static::themePair('surface', fn (string $key) => static::colorPicker($key, __('Cards'))),
+                            ->helperText(__('Descriptions, hints and sidebar group headings.'))
+                            ->afterStateUpdated(fn (Set $set) => $set('theme', null))),
+                        ...static::themePair('surface', fn (string $key) => static::colorPicker($key, __('Cards'))
+                            ->afterStateUpdated(fn (Set $set) => $set('theme', null))),
                     ]),
 
             ]);
@@ -200,39 +203,31 @@ class StudioAppearanceEditor
             ->action(fn (array $data, $livewire) => $livewire->saveStudioProfile($data['name']));
     }
 
-    /**
-     * @return array<Component>
-     */
-    protected static function presetFields(): array
+    protected static function themeSelect(): Select
     {
-        return [
-            ...static::themePair('preset', fn (string $key) => Select::make($key)
-                ->label(__('Starting palette'))
-                ->helperText(__('Optional. Replaces colors in this mode only.'))
-                ->placeholder(__('Choose a palette'))
-                ->options(static::translatedOptions('themes'))
-                ->in(array_keys(config('apariencia.themes', [])))
-                ->live()
-                ->afterStateUpdated(function (?string $state, Set $set) use ($key): void {
-                    $theme = config("apariencia.themes.{$state}");
+        return Select::make('theme')
+            ->label(__('Theme'))
+            ->helperText(__('Applies light and dark colors together. Custom = colors edited by hand.'))
+            ->placeholder(__('Custom'))
+            ->options(static::translatedOptions('themes'))
+            ->nullable()
+            ->live()
+            ->afterStateUpdated(function (?string $state, Set $set): void {
+                if (! $state) {
+                    return;
+                }
 
-                    if (! $theme) {
-                        return;
+                foreach (StudioTheme::themeValues($state) as $key => $value) {
+                    if ($key === 'gray_palette' || $key === 'dark_gray_palette') {
+                        static::setGrayPalette($set, $value, $key === 'dark_gray_palette' ? 'dark_' : '');
+
+                        continue;
                     }
 
-                    $prefix = $key === 'dark_preset' ? 'dark_' : '';
-                    foreach (StudioTheme::SEMANTIC_COLORS as $color) {
-                        $set($prefix.$color, $theme[$color]);
-                    }
-                    foreach (['background' => 950, 'surface' => 900, 'input' => 900, 'border' => 800] as $surface => $shade) {
-                        $set($prefix.$surface, $prefix ? $theme['gray'][$shade] : $theme[$surface]);
-                    }
-                    static::setGrayPalette($set, $theme['gray'], $prefix);
-                    $set($prefix.'text_color', $prefix ? '#FFFFFF' : $theme['gray'][950]);
-                    $set($prefix.'muted_text_color', $theme['gray'][$prefix ? 400 : 500]);
-                })
-                ->dehydratedWhenHidden()),
-        ];
+                    $set($key, $value);
+                }
+            })
+            ->dehydratedWhenHidden();
     }
 
     /**

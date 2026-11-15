@@ -118,6 +118,20 @@ html[data-studio-skin='soft'] .fi-sidebar-item.fi-active > .fi-sidebar-item-btn 
 
 
 /* ------------------------------------------------------------------ */
+/* Botón primario: tono 700 / hover 800 (OBS-001, contraste AA)        */
+/* ------------------------------------------------------------------ */
+
+html[data-studio-skin] .fi-btn.fi-color:not(.fi-outlined):not(.fi-disabled):not(.fi-color-warning):not(.fi-color-gray) {
+    background-color: var(--color-700);
+    color: #fff;
+}
+
+html[data-studio-skin] .fi-btn.fi-color:not(.fi-outlined):not(.fi-disabled):not(.fi-color-warning):not(.fi-color-gray):hover {
+    background-color: var(--color-800);
+    color: #fff;
+}
+
+/* ------------------------------------------------------------------ */
 /* Lienzo unificado: sidebar = fondo (D1)                              */
 /* ------------------------------------------------------------------ */
 
