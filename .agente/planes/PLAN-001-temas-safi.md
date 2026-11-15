@@ -1,6 +1,6 @@
 # PLAN-001 — Temas Capital SAFI, editor por pestañas y revisión de estilos
 
-- **Estado:** activo · creado 2026-11-15 · **v2** (decisiones de Vladimir incorporadas)
+- **Estado:** cerrado 2026-11-15 (ver `.avance/AVANCE.md`) · · creado 2026-11-15 · **v2** (decisiones de Vladimir incorporadas)
 - **Pedido por:** Vladimir · **Revisor:** Claude Code
 - **Tablero:** `../../.avance/AVANCE.md`
 

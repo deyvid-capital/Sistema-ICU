@@ -3,6 +3,7 @@
 Lo más nuevo arriba. Una línea por cambio: fecha · quién · qué · tarea.
 
 ## 2026-11-15
+- Claude Code · T6.1 y T7 aprobadas (REV-T6.1, REV-T7). **PLAN-001 cerrado.** Pendientes: tag, tests de logo_plate, OBS-005/002/003/006.
 - Claude Code · Reentrega de T4 y T5 aprobada. T6 hecha (REV-T6): sin observaciones altas; nueva T6.1 (CSS de badges y textos de relleno) y OBS-005 (logo en oscuro).
 - Claude Code · Revisión de T3 (aprobada), T4 y T5 (con cambios): REV-T3, REV-T4, REV-T5. Fallo alto: las opciones de ToggleButtons se ven todas seleccionadas.
 - Auto · T3: solo Clásico/Suave; sin vidrio/neón/minimal/aurora/árabe; `user_skins` → `allow_personal`; lienzo sidebar=fondo; OBS-004 resuelta.

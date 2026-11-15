@@ -1,4 +1,6 @@
-# Avance — PLAN-001 (temas Capital SAFI)
+# Avance — PLAN-001 (temas Capital SAFI) · **cerrado 2026-11-15**
+
+Pendientes fuera de este plan: tag `v1.0.0` y GitHub (Vladimir), confirmar placa del logo (OBS-005), OBS-002 y OBS-003 (D4 / `main`). OBS-006 y tests REV-T6.1 hechos.
 
 Plan: `../.agente/planes/PLAN-001-temas-safi.md` · Reglas: `../.agente/README.md`
 
@@ -13,8 +15,8 @@ Estados: `libre` → `en curso` → `por revisar` → `hecha` (solo el revisor) 
 | T4 | Temas Capital SAFI + lienzo unificado + test de contraste | hecha | Auto | T3 | REV-T4 reentrega aprobada (2 obs. bajas) |
 | T5 | Editor por pestañas con componentes propios | hecha | Auto | T4 | REV-T5 reentrega aprobada (3 obs. bajas) |
 | T6 | Revisión de estilos en claro y oscuro | hecha | Claude Code | T5 | REV-T6-2026-11-15 (2 medias, 2 bajas) |
-| T6.1 | CSS: badges, placeholders, un solo Guardar, logo_plate | por revisar | Auto | T6 | — |
-| T7 | Cierre: docs, traducciones, versión | por revisar | Auto | T6.1, OBS-005 | — |
+| T6.1 | CSS: badges, placeholders, un solo Guardar, logo_plate | hecha | Auto | T6 | REV-T6.1 (tests de obs. media añadidos) |
+| T7 | Cierre: docs, traducciones, versión | hecha (tag pendiente) | Auto | T6.1 | REV-T7-2026-11-15 |
 
 ## Decisiones
 
@@ -38,19 +40,23 @@ Verificación: (salida de tests, rutas de capturas)
 Notas / dudas:
 ```
 
+### Post-cierre · tests REV-T6.1 + OBS-006 · Auto · 2026-11-15
+Estado: hecha (sin reabrir plan)
+Archivos tocados: `EditorsTest` (logo_plate + getFormActions); app `UserFactory` (teléfono local).
+Verificación: PHPUnit paquete **49 OK** (387); `BajaDesdeUsuarioDesactivaAccesosTest` 4/4.
+Notas: OBS-002/003 siguen de Vladimir (D4).
+
 ### T7 — Cierre · Auto · 2026-11-15
-Estado: por revisar
-Archivos tocados: `es.json` (41 claves huérfanas), `ar.json`, README, CHANGELOG; OBS-005 cerrada con `logo_plate`.
-Verificación: PHPUnit en verde con T6.1. Tag de versión pendiente de Vladimir (`v1.0.0`).
-Notas / dudas: no se publicó tag ni se tocó «Tema y colores» de la app (D4).
+Estado: hecha (REV-T7; tag pendiente Vladimir)
+Archivos tocados: `es.json`, `ar.json`, README, CHANGELOG; OBS-005 con `logo_plate`.
+Verificación: PHPUnit en verde. Tag `v1.0.0` pendiente.
+Notas / dudas: no se tocó «Tema y colores» de la app (D4).
 
 ### T6.1 — Ajustes CSS tras REV-T6 · Auto · 2026-11-15
-Estado: por revisar
-Archivos tocados: `apariencia.css` (badges, placeholders, logo plate), `ManageAppearance`/`MyAppearance` (`getFormActions=[]`), preview decorativo, `logo_plate` (settings, migración, pestaña Marca, styles).
-Verificación:
-- PHPUnit: **47 OK**
-- Capturas: `storage/app/ui-shots/t6.1/{light,dark}_equipos.png`, `t6.1/dark-login.png` (placa blanca detrás del logo)
-Notas / dudas: OBS-005 resuelta con opción 2 del plugin (`logo_plate` default true).
+Estado: hecha (REV-T6.1; tests de la obs. media añadidos después)
+Archivos tocados: `apariencia.css`, páginas del editor, preview, `logo_plate`.
+Verificación: capturas `t6.1/*`; tests logo_plate + Guardar único.
+Notas / dudas: OBS-005 opción 2 en plugin.
 
 ### Reentrega T4+T5 (obs. REV) · Auto · 2026-11-15
 Estado: hecha (reentrega aprobada)

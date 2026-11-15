@@ -148,6 +148,37 @@ class EditorsTest extends TestCase
         $this->assertNull($settings->dark_sidebar_icon_color);
     }
 
+    public function test_styles_emit_logo_plate_data_attribute_when_enabled(): void
+    {
+        $this->install();
+        app(StudioSettings::class)->fill(['logo_plate' => true])->save();
+        StudioPreferences::make()->forget();
+
+        $this->assertTrue(StudioTheme::logoPlate());
+        $html = view('apariencia::styles')->render();
+        $this->assertStringContainsString("studioLogoPlate = '1'", $html);
+
+        app(StudioSettings::class)->fill(['logo_plate' => false])->save();
+        StudioPreferences::make()->forget();
+
+        $this->assertFalse(StudioTheme::logoPlate());
+        $html = view('apariencia::styles')->render();
+        $this->assertStringContainsString("studioLogoPlate = '0'", $html);
+    }
+
+    public function test_appearance_editors_hide_filament_form_save_action(): void
+    {
+        $this->actingAs($this->user(true), 'studio');
+
+        $global = Livewire::test(ManageAppearance::class);
+        $this->assertSame([], $global->instance()->getFormActions());
+        $global->assertSee(__('Save changes'));
+
+        $personal = Livewire::test(MyAppearance::class);
+        $this->assertSame([], $personal->instance()->getFormActions());
+        $personal->assertSee(__('Save changes'));
+    }
+
     public function test_registered_pages_render_the_full_panel_layout_and_assets(): void
     {
         $this->actingAs($this->user(true), 'studio');
