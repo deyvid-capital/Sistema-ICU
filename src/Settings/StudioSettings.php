@@ -86,9 +86,6 @@ class StudioSettings extends Settings
 
     public int $backdrop_intensity;
 
-    // Sidebar builder: ['groups' => [...], 'items' => [...]], empty = Filament's default sidebar
-    public array $navigation_layout = [];
-
     // Per-theme values (the light theme uses the plain keys above)
     public string $dark_primary;
 

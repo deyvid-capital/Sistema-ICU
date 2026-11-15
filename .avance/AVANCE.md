@@ -6,23 +6,24 @@ Estados: `libre` → `en curso` → `por revisar` → `hecha` (solo el revisor) 
 
 | Tarea | Qué | Estado | Responsable | Depende de | Revisión |
 |---|---|---|---|---|---|
-| T0 | Identidad git, commit base, decisiones D1–D4 | libre | Vladimir | — | — |
-| T1 | `theme.css` de la app compatible con el plugin | libre | — | T0 | — |
-| T2 | Quitar el «Organizador del sidebar» | libre | — | T0 | — |
-| T3 | Temas completos (claro + oscuro) y selector de tema | bloqueada | — | T2, D1, D3 | — |
-| T4 | Definir los 6 temas SAFI + test de contraste | bloqueada | — | T3 | — |
-| T5 | Revisión de estilos en claro y oscuro | bloqueada | — | T4, D2 | — |
-| T6 | Retirar el tema antiguo de la app | bloqueada | — | T5, D4 (confirmación) | — |
+| T0 | Identidad git y commit base del paquete | parcial: commit base `5a5b006` hecho | Vladimir | — | — |
+| T1 | `theme.css` de la app compatible con el plugin | hecha | Auto | T0 | REV-T1-2026-11-15 (aprobada, 3 obs. bajas) |
+| T2 | Quitar el «Organizador del sidebar» | hecha | Auto | T0 | REV-T2-2026-11-15 (aprobada, 3 obs. bajas) |
+| T3 | Simplificar: solo Clásico y Suave, sin vidrio/neón/aurora/árabe | libre | — | T2 | — |
+| T4 | Temas Capital SAFI + lienzo unificado + test de contraste | bloqueada | — | T3 | — |
+| T5 | Editor por pestañas con componentes propios | bloqueada | — | T4 | — |
+| T6 | Revisión de estilos en claro y oscuro | bloqueada | revisor | T5 | — |
 | T7 | Cierre: docs, traducciones, versión | bloqueada | revisor | T6 | — |
 
 ## Decisiones
 
 | # | Tema | Respuesta | Fecha |
 |---|---|---|---|
-| D1 | Color propio del sidebar por tema | pendiente (defecto: sí) | |
-| D2 | Estilos disponibles | pendiente (defecto: Clásico, Suave, Minimalista) | |
-| D3 | Eliminar presets genéricos | pendiente (defecto: sí) | |
-| D4 | Retirar «Tema y colores» de la app | pendiente (defecto: sí, al final) | |
+| D1 | Color del sidebar | Siempre igual al fondo; fondo suave definido en el plan (`#F4F7FA` / `#0B1620`) | 2026-11-15 |
+| D2 | Estilos disponibles | Los elige el revisor: Clásico y Suave | 2026-11-15 |
+| D3 | Presets genéricos | Se eliminan | 2026-11-15 |
+| D4 | «Tema y colores» de la app | No tocar; Vladimir lo retira después en `main` | 2026-11-15 |
+| D5 | Editor | Rediseñar en pestañas con componentes propios (T5) | 2026-11-15 |
 
 ## Registro por tarea
 
@@ -35,6 +36,26 @@ Archivos tocados:
 Verificación: (salida de tests, rutas de capturas)
 Notas / dudas:
 ```
+
+### T2 — Quitar organizador del sidebar · Auto · 2026-11-15
+Estado: hecha (REV-T2 aprobada)
+Archivos tocados: eliminados `src/Navigation/`, `NavigationLayoutEditor`, `StudioSidebarTab`, vistas `navigation-editor*`; editados service provider, `ManageAppearance`, `StudioSettings`, `StudioTheme`, `InteractsWithStudioSettings`, `config/apariencia.php`, `apariencia.css`, `es.json`/`ar.json`, tests, README, MANTENIMIENTO; nueva migración `2026_11_15_000000_remove_navigation_layout_from_studio_settings.php`.
+Verificación:
+- `rg -ni 'navigation_layout|StudioNavigation|navigation-editor|fi-studio-nav' src resources config tests` → vacío
+- PHPUnit paquete: **27 tests OK** (148 assertions); se quitó el test del organizador
+- Migración aplicada; `filament:assets` + `optimize:clear`
+- Capturas: `storage/app/ui-shots/t2-light_apariencia.png`, `t2-dark_apariencia.png` (sin pestaña Sidebar; menú con grupo Equipos)
+Notas / dudas: claves huérfanas del organizador → T3; `StudioAppearanceTab` sin uso → T5.
+
+### T1 — theme.css compatible con el plugin · Auto · 2026-11-15
+Estado: hecha (REV-T1 aprobada; obs. 1–2 aplicadas en el commit)
+Archivos tocados: `resources/css/filament/admin/theme.css` (app, rama `prueba/filamizer`)
+Verificación:
+- `grep -c 'px]' theme.css` = 0; sin `13px` en `@theme`
+- `vite build` OK (`theme-CCf8Drq-.css`)
+- Capturas Equipos: `t1-sm-light/dark_equipos.png` y `t1-xl-light/dark_equipos.png`
+- Footer 2FA y `__step` usan `var(--studio-border/surface, …)` con respaldo
+Notas / dudas: captura 2FA pendiente (obs. 3 baja). Ver OBS-004 (ajustes locales ≠ defaults).
 
 ### Línea base · Claude Code · 2026-11-15
 Paquete: 28 tests en verde. App: 211/214 en `tests/Feature/Filament`

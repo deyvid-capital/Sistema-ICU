@@ -514,22 +514,6 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Sidebar Builder
-    |--------------------------------------------------------------------------
-    |
-    | Locales whose labels can be edited for groups and items. Hiding an item
-    | only removes it from the sidebar; access is still decided by the
-    | resource's own policies and permissions.
-    |
-    */
-
-    'navigation' => [
-        'locales' => ['es'],
-        'label_max_length' => 60,
-    ],
-
-    /*
-    |--------------------------------------------------------------------------
     | Personal Appearance
     |--------------------------------------------------------------------------
     |
@@ -622,7 +606,6 @@ return [
         'glass_auto_readability' => true,
         'glass_refraction' => 40,
         'backdrop_intensity' => 100,
-        'navigation_layout' => [],
         'dark_primary' => '#003973',
         'dark_glass_opacity' => 40,
         'dark_glass_auto_readability' => true,

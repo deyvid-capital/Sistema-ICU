@@ -48,7 +48,8 @@ existiendo, pero como opción avanzada.
 6. Se conservan las tablas `studio_*` y el grupo `studio` (datos existentes).
 7. Una clave nueva de ajustes = propiedad en `StudioSettings` + default en config +
    migración en `database/settings/` + regla en `sanitizeValues()` + test.
-8. Contraste mínimo **WCAG AA** (4.5:1 texto, 3:1 íconos y bordes de controles)
+8. **Sidebar y fondo comparten color** (un solo lienzo, sin línea divisoria).
+9. Contraste mínimo **WCAG AA** (4.5:1 texto, 3:1 íconos y bordes de controles)
    en ambos modos para todo tema que se entregue.
 
 ## Paleta de marca Capital SAFI

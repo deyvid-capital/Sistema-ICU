@@ -6,7 +6,6 @@ use CapitalSafi\Apariencia\Filament\Pages\ManageAppearance;
 use CapitalSafi\Apariencia\Filament\Pages\MyAppearance;
 use CapitalSafi\Apariencia\Models\StudioProfile;
 use CapitalSafi\Apariencia\Models\StudioUserPreference;
-use CapitalSafi\Apariencia\Navigation\StudioNavigation;
 use CapitalSafi\Apariencia\Settings\StudioSettings;
 use CapitalSafi\Apariencia\Support\StudioAssets;
 use CapitalSafi\Apariencia\Support\StudioPreferences;
@@ -288,15 +287,5 @@ class CapitalSafiTest extends TestCase
             ->assertSee('Apariencia del panel')
             ->assertSee('Marca y barras')
             ->assertSee('Mostrar barra superior');
-    }
-
-    public function test_sidebar_labels_saved_in_other_languages_are_kept(): void
-    {
-        $layout = StudioNavigation::sanitize([
-            'groups' => [['id' => 'g_equipos', 'labels' => ['en' => 'Equipos', 'ar' => 'Equipos']]],
-            'items' => [],
-        ]);
-
-        $this->assertSame(['es' => 'Equipos'], $layout['groups'][0]['labels']);
     }
 }

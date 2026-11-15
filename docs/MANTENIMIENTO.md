@@ -56,7 +56,6 @@ Al resolver conflictos, tener en cuenta lo que este fork cambia (ver README,
 | `src/Filament/StudioAppearanceEditor.php` | Sección «Marca y barras», fuente. |
 | `config/apariencia.php` | Preset Capital SAFI, Lato, claves nuevas. |
 | `resources/views/styles.blade.php` | Colores del sidebar, fuente secundaria. |
-| `src/Navigation/StudioNavigation.php` | Etiquetas con respaldo entre idiomas. |
 | `resources/lang/es.json` | Textos nuevos del original quedan en inglés hasta traducirlos. |
 
 El original usa el namespace `Filamizer\`; al traer archivos nuevos hay que

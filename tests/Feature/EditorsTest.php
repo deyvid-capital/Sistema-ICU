@@ -44,7 +44,7 @@ class EditorsTest extends TestCase
         $this->actingAs($this->user(true), 'studio');
         Livewire::test(ManageAppearance::class)
             ->assertSee('Profiles')
-            ->assertSee('Sidebar Builder')
+            ->assertDontSee('Sidebar Builder')
             ->set('data.studio.primary', '#123456')
             ->set('data.studio.dark_primary', '#ABCDEF')
             ->call('save')->assertHasNoFormErrors();

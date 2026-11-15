@@ -5,12 +5,11 @@ namespace CapitalSafi\Apariencia\Filament\Pages;
 use BackedEnum;
 use CapitalSafi\Apariencia\AparienciaPlugin;
 use CapitalSafi\Apariencia\Concerns\InteractsWithStudioSettings;
-use CapitalSafi\Apariencia\Filament\StudioAppearanceTab;
-use CapitalSafi\Apariencia\Filament\StudioSidebarTab;
+use CapitalSafi\Apariencia\Filament\StudioAppearanceEditor;
 use CapitalSafi\Apariencia\Settings\StudioSettings;
 use Filament\Facades\Filament;
 use Filament\Pages\SettingsPage;
-use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Group;
 use Filament\Schemas\Schema;
 use Illuminate\Contracts\Support\Htmlable;
 
@@ -52,10 +51,9 @@ class ManageAppearance extends SettingsPage
     public function form(Schema $schema): Schema
     {
         return $schema->components([
-            Tabs::make('studio-settings')->tabs([
-                StudioAppearanceTab::make(),
-                StudioSidebarTab::make(),
-            ])->columnSpanFull(),
+            Group::make(StudioAppearanceEditor::components(forUser: false))
+                ->statePath('studio')
+                ->columnSpanFull(),
         ]);
     }
 

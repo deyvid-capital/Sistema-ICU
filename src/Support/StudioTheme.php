@@ -323,8 +323,6 @@ class StudioTheme
                 }
             } elseif (in_array($key, StudioAssets::KEYS, true)) {
                 $clean[$key] = StudioAssets::cleanPath($key, $value);
-            } elseif ($key === 'navigation_layout') {
-                $clean[$key] = $value;
             } elseif (is_string($default) && str_starts_with($default, '#')) {
                 if (static::isHex($value)) {
                     $clean[$key] = $value;

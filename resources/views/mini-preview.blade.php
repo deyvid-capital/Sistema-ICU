@@ -82,7 +82,7 @@
 >
     <details class="fi-studio-mini-details" wire:ignore.self open>
         <summary class="fi-studio-mini-head">
-            <span class="fi-studio-nav-group-title">{{ __('Preview') }}</span>
+            <span class="fi-studio-mini-title">{{ __('Preview') }}</span>
             <span class="fi-studio-profile-meta" x-text="dark ? @js(__('Dark theme')) : @js(__('Light theme'))"></span>
             <x-filament::icon icon="heroicon-m-chevron-down" class="fi-studio-mini-toggle-icon" />
         </summary>

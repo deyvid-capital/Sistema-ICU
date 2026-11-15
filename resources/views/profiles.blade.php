@@ -4,7 +4,7 @@
 
 <div class="fi-studio-profiles">
     @if ($profiles->isEmpty())
-        <p class="fi-studio-nav-empty">{{ __('No profiles yet. Set up a look, then use "Save as profile".') }}</p>
+        <p class="fi-studio-profiles-empty">{{ __('No profiles yet. Set up a look, then use "Save as profile".') }}</p>
     @else
         <div class="fi-studio-profile-list">
             @foreach ($profiles as $profile)
@@ -40,7 +40,7 @@
                     @if ($canDelete($profile))
                         <button
                             type="button"
-                            class="fi-studio-nav-icon-btn fi-studio-nav-danger"
+                            class="fi-studio-profile-delete"
                             wire:click="deleteStudioProfile({{ $profile->id }})"
                             wire:confirm="{{ __('Delete this profile?') }}"
                             wire:loading.attr="disabled"

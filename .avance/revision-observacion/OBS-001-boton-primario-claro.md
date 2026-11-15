@@ -6,4 +6,4 @@ Filament usa el tono 400 con texto oscuro; el botón sale celeste claro. Pasa co
 Azul SAFI y Azul Cielo.
 Propuesta: en el CSS del plugin, forzar para botones rellenos el tono 700
 (hover 800) con texto blanco, excepto advertencia.
-Estado: asignada a T5
+Estado: asignada a T4 (punto 6)

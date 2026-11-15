@@ -175,12 +175,6 @@ Los perfiles **no** guardan la marca (favicon ni barra superior), que es única 
 sistema. Los del administrador se comparten con todos; cada usuario puede tener
 los suyos en «Mi apariencia».
 
-### Organizador del sidebar
-
-Pestaña «Sidebar»: arrastrar ítems entre grupos, renombrar, cambiar íconos u
-ocultar ítems. Ocultar solo quita el ítem del menú: **los permisos siguen
-decidiendo** quién puede abrir cada página.
-
 ## Imágenes: validaciones y limpieza
 
 | Imagen | Tipos | Tamaño máx. | Carpeta (disco `public`) |
@@ -221,7 +215,6 @@ Claves principales de `config/apariencia.php`:
 | `backdrop_disk`, `backdrop_directory` | Disco y carpeta de las imágenes de fondo. |
 | `favicon.max_kb`, `favicon.mime_types` | Validación del favicon. |
 | `backdrop_image.max_kb` | Validación de las imágenes de fondo. |
-| `navigation.locales` | Idiomas editables en el organizador del sidebar (`['es']`). |
 | `user_keys` | Qué puede personalizar cada usuario en «Mi apariencia». |
 | `defaults` | Valores por defecto (instalación y «Restablecer»). |
 
@@ -256,8 +249,8 @@ composer format      # Laravel Pint
 La suite cubre la instalación, los permisos, las páginas y las funciones del fork:
 Lato local / Google, usuarios UUID y enteros, barra superior, selector de modo,
 favicon con respaldo, borrado de imágenes al reemplazar/restablecer, rutas
-inválidas, comando de limpieza, colores del sidebar, español y etiquetas del
-organizador. GitHub Actions la ejecuta en cada push (`.github/workflows/tests.yml`).
+inválidas, comando de limpieza, colores del sidebar y textos en español.
+GitHub Actions la ejecuta en cada push (`.github/workflows/tests.yml`).
 
 En la aplicación, después de actualizar el paquete, corre también sus tests de
 panel antes de desplegar.

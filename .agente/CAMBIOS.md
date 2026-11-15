@@ -3,6 +3,11 @@
 Lo más nuevo arriba. Una línea por cambio: fecha · quién · qué · tarea.
 
 ## 2026-11-15
+- Auto · T1: obs. bajas del REV-T1 (footer 2FA + respaldos `--studio-*`) aplicadas en el commit.
+- Claude Code · Revisión de T1 y T2: aprobadas (REV-T1, REV-T2). T3 desbloqueada. OBS-004 abierta.
+- Auto · T2: se elimina el organizador del sidebar (código, CSS, traducciones, tests y docs). Migración `deleteIfExists('studio.navigation_layout')`.
+- Auto · T1 (app): `theme.css` pasa tamaños de `px` a `rem`; superficies 2FA y scrollbar de tabs usan variables del plugin.
+- Claude Code · PLAN-001 v2: decisiones D1–D5 de Vladimir (sidebar = fondo, solo Clásico y Suave, sin presets genéricos, no tocar «Tema y colores», editor por pestañas). Nueva T3 (simplificar) y T5 (editor). Sin cambios de código.
 - Claude Code · Se crean `.agente/` y `.avance/` con el PLAN-001. Sin cambios de código.
 
 ## 2026-11-09 — creación del fork (Claude Code)
