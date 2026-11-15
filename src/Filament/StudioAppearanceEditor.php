@@ -161,25 +161,29 @@ class StudioAppearanceEditor
                 Section::make(__('Main and status'))
                     ->collapsible()
                     ->schema([
-                        ...($forUser
-                            ? static::themePair('primary', fn (string $key) => static::colorRow($key, __('Main color'))
-                                ->afterStateUpdated(fn (Set $set) => $set('theme', null)))
-                            : [
-                                ...static::themePair('primary', fn (string $key) => static::colorRow($key, __('Main color'))
-                                    ->afterStateUpdated(fn (Set $set) => $set('theme', null))),
-                                ...static::themePair('success', fn (string $key) => static::colorRow($key, __('Success Color'))
-                                    ->afterStateUpdated(fn (Set $set) => $set('theme', null))),
-                                ...static::themePair('warning', fn (string $key) => static::colorRow($key, __('Warning Color'))
-                                    ->afterStateUpdated(fn (Set $set) => $set('theme', null))),
-                                ...static::themePair('danger', fn (string $key) => static::colorRow($key, __('Danger Color'))
-                                    ->afterStateUpdated(fn (Set $set) => $set('theme', null))),
-                                ...static::themePair('info', fn (string $key) => static::colorRow($key, __('Info Color'))
-                                    ->afterStateUpdated(fn (Set $set) => $set('theme', null))),
+                        Grid::make(['default' => 2, 'xl' => 3])
+                            ->schema([
+                                ...($forUser
+                                    ? static::themePair('primary', fn (string $key) => static::colorRow($key, __('Main color'))
+                                        ->afterStateUpdated(fn (Set $set) => $set('theme', null)))
+                                    : [
+                                        ...static::themePair('primary', fn (string $key) => static::colorRow($key, __('Main color'))
+                                            ->afterStateUpdated(fn (Set $set) => $set('theme', null))),
+                                        ...static::themePair('success', fn (string $key) => static::colorRow($key, __('Success Color'))
+                                            ->afterStateUpdated(fn (Set $set) => $set('theme', null))),
+                                        ...static::themePair('warning', fn (string $key) => static::colorRow($key, __('Warning Color'))
+                                            ->afterStateUpdated(fn (Set $set) => $set('theme', null))),
+                                        ...static::themePair('danger', fn (string $key) => static::colorRow($key, __('Danger Color'))
+                                            ->afterStateUpdated(fn (Set $set) => $set('theme', null))),
+                                        ...static::themePair('info', fn (string $key) => static::colorRow($key, __('Info Color'))
+                                            ->afterStateUpdated(fn (Set $set) => $set('theme', null))),
+                                    ]),
                             ]),
                     ]),
 
                 Section::make(__('Background, cards, fields and borders'))
                     ->collapsible()
+                    ->collapsed()
                     ->schema([
                         ...static::themePair('backdrop', fn (string $key) => ToggleButtons::make($key)
                             ->label(__('Backdrop'))
@@ -191,14 +195,17 @@ class StudioAppearanceEditor
                             ->dehydratedWhenHidden()
                             ->required()
                             ->columnSpanFull()),
-                        ...static::themePair('background', fn (string $key) => static::colorRow($key, __('Base background color'))
-                            ->afterStateUpdated(fn (Set $set) => $set('theme', null))),
-                        ...static::themePair('surface', fn (string $key) => static::colorRow($key, __('Cards'))
-                            ->afterStateUpdated(fn (Set $set) => $set('theme', null))),
-                        ...static::themePair('input', fn (string $key) => static::colorRow($key, __('Input Background'))
-                            ->afterStateUpdated(fn (Set $set) => $set('theme', null))),
-                        ...static::themePair('border', fn (string $key) => static::colorRow($key, __('Border Color'))
-                            ->afterStateUpdated(fn (Set $set) => $set('theme', null))),
+                        Grid::make(['default' => 2, 'xl' => 3])
+                            ->schema([
+                                ...static::themePair('background', fn (string $key) => static::colorRow($key, __('Base background color'))
+                                    ->afterStateUpdated(fn (Set $set) => $set('theme', null))),
+                                ...static::themePair('surface', fn (string $key) => static::colorRow($key, __('Cards'))
+                                    ->afterStateUpdated(fn (Set $set) => $set('theme', null))),
+                                ...static::themePair('input', fn (string $key) => static::colorRow($key, __('Input Background'))
+                                    ->afterStateUpdated(fn (Set $set) => $set('theme', null))),
+                                ...static::themePair('border', fn (string $key) => static::colorRow($key, __('Border Color'))
+                                    ->afterStateUpdated(fn (Set $set) => $set('theme', null))),
+                            ]),
                         ...($forUser ? [] : [
                             ...static::themePair('backdrop_image', fn (string $key) => FileUpload::make($key)
                                 ->label(__('Backdrop Image'))
@@ -217,26 +224,34 @@ class StudioAppearanceEditor
 
                 Section::make(__('Text'))
                     ->collapsible()
+                    ->collapsed()
                     ->schema([
-                        ...static::themePair('text_color', fn (string $key) => static::colorRow($key, __('Text color'))
-                            ->helperText(__('Headings, content and all sidebar item labels.'))
-                            ->afterStateUpdated(fn (Set $set) => $set('theme', null))),
-                        ...static::themePair('muted_text_color', fn (string $key) => static::colorRow($key, __('Secondary text color'))
-                            ->helperText(__('Descriptions, hints and sidebar group headings.'))
-                            ->afterStateUpdated(fn (Set $set) => $set('theme', null))),
+                        Grid::make(['default' => 2, 'xl' => 3])
+                            ->schema([
+                                ...static::themePair('text_color', fn (string $key) => static::colorRow($key, __('Text color'))
+                                    ->helperText(__('Headings, content and all sidebar item labels.'))
+                                    ->afterStateUpdated(fn (Set $set) => $set('theme', null))),
+                                ...static::themePair('muted_text_color', fn (string $key) => static::colorRow($key, __('Secondary text color'))
+                                    ->helperText(__('Descriptions, hints and sidebar group headings.'))
+                                    ->afterStateUpdated(fn (Set $set) => $set('theme', null))),
+                            ]),
                     ]),
 
                 Section::make(__('Sidebar accents'))
                     ->description(__('Icons and the active item. The sidebar background matches the page.'))
                     ->collapsible()
+                    ->collapsed()
                     ->visible(fn (): bool => ! $forUser)
                     ->schema([
-                        ...static::themePair('sidebar_icon_color', fn (string $key) => static::optionalColorRow($key, __('Sidebar icons'))
-                            ->helperText(__('Icons of the menu items. Empty = automatic (theme gray).'))
-                            ->afterStateUpdated(fn (Set $set) => $set('theme', null))),
-                        ...static::themePair('sidebar_active_color', fn (string $key) => static::optionalColorRow($key, __('Active item highlight'))
-                            ->helperText(__('Background, icon and label of the selected item. Empty = main color.'))
-                            ->afterStateUpdated(fn (Set $set) => $set('theme', null))),
+                        Grid::make(['default' => 2, 'xl' => 3])
+                            ->schema([
+                                ...static::themePair('sidebar_icon_color', fn (string $key) => static::optionalColorRow($key, __('Sidebar icons'))
+                                    ->helperText(__('Icons of the menu items. Empty = automatic (theme gray).'))
+                                    ->afterStateUpdated(fn (Set $set) => $set('theme', null))),
+                                ...static::themePair('sidebar_active_color', fn (string $key) => static::optionalColorRow($key, __('Active item highlight'))
+                                    ->helperText(__('Background, icon and label of the selected item. Empty = main color.'))
+                                    ->afterStateUpdated(fn (Set $set) => $set('theme', null))),
+                            ]),
                     ]),
 
                 Section::make(__('Gray scale'))

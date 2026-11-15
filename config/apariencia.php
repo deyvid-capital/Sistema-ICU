@@ -24,6 +24,8 @@ return [
             'border' => '#D3DDE6',
             'text_color' => '#0F2437',
             'muted_text_color' => '#5B6B7A',
+            // null = automático; al aplicar un tema se limpia un color a mano.
+            'sidebar_icon_color' => null,
             'gray' => [
                 50 => '#F8FAFC',
                 100 => '#F1F5F9',
@@ -49,6 +51,7 @@ return [
             'border' => '#22384A',
             'text_color' => '#E8EEF3',
             'muted_text_color' => '#93A4B3',
+            'sidebar_icon_color' => null,
             'gray' => [
                 50 => '#F8FAFC',
                 100 => '#F1F5F9',
@@ -326,9 +329,6 @@ return [
 
     'backdrop_image' => [
         'max_kb' => 4096,
-    ],
-
-    'ranges' => [
     ],
 
     /*

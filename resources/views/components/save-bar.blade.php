@@ -1,7 +1,3 @@
-@php
-    $forUser = $forUser ?? false;
-@endphp
-
 <div class="fi-studio-save-bar" wire:key="studio-save-bar">
     <div class="fi-studio-save-bar__actions">
         <x-filament::button
@@ -27,10 +23,4 @@
             {{ __('Save changes') }}
         </x-filament::button>
     </div>
-
-    <p class="fi-studio-save-bar__hint">
-        {{ $forUser
-            ? __('Changes preview live on this page. Save to keep them for you.')
-            : __('Changes preview live on this page. Save to apply them for everyone.') }}
-    </p>
 </div>

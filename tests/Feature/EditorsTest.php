@@ -95,6 +95,59 @@ class EditorsTest extends TestCase
         $this->assertSame('colores', $page->get('data.studio.studio_tab'));
     }
 
+    public function test_applying_a_theme_from_the_page_saves_light_and_dark(): void
+    {
+        $this->actingAs($this->user(true), 'studio');
+
+        Livewire::test(ManageAppearance::class)
+            ->call('applyStudioTheme', 'turquesa')
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $settings = app(StudioSettings::class)->refresh();
+        $this->assertSame('turquesa', $settings->theme);
+        $this->assertSame('#008A83', $settings->primary);
+        $this->assertSame('#48B9B2', $settings->dark_primary);
+        $this->assertSame('#008A83', $settings->sidebar_active_color);
+        $this->assertNull($settings->sidebar_icon_color);
+        $this->assertNull($settings->dark_sidebar_icon_color);
+    }
+
+    public function test_changing_a_color_by_hand_clears_the_theme(): void
+    {
+        $this->actingAs($this->user(true), 'studio');
+
+        Livewire::test(ManageAppearance::class)
+            ->call('applyStudioTheme', 'safi')
+            ->set('data.studio.primary', '#123456')
+            ->assertSet('data.studio.theme', null)
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $settings = app(StudioSettings::class)->refresh();
+        $this->assertNull($settings->theme);
+        $this->assertSame('#123456', $settings->primary);
+    }
+
+    public function test_applying_a_theme_clears_previous_sidebar_icon_color(): void
+    {
+        $this->actingAs($this->user(true), 'studio');
+
+        Livewire::test(ManageAppearance::class)
+            ->set('data.studio.sidebar_icon_color', '#FF0000')
+            ->set('data.studio.dark_sidebar_icon_color', '#00FF00')
+            ->call('applyStudioTheme', 'cielo')
+            ->assertSet('data.studio.sidebar_icon_color', null)
+            ->assertSet('data.studio.dark_sidebar_icon_color', null)
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $settings = app(StudioSettings::class)->refresh();
+        $this->assertSame('cielo', $settings->theme);
+        $this->assertNull($settings->sidebar_icon_color);
+        $this->assertNull($settings->dark_sidebar_icon_color);
+    }
+
     public function test_registered_pages_render_the_full_panel_layout_and_assets(): void
     {
         $this->actingAs($this->user(true), 'studio');

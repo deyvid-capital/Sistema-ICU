@@ -15,8 +15,10 @@ class ThemeContrastTest extends TestCase
     public static function themesAndModes(): array
     {
         $cases = [];
+        // Sin config() aquí: el DataProvider corre antes del bootstrap de Laravel.
+        $config = require dirname(__DIR__, 2).'/config/apariencia.php';
 
-        foreach (['safi', 'confianza', 'cielo', 'turquesa', 'naturaleza', 'neutro'] as $theme) {
+        foreach (array_keys($config['themes'] ?? []) as $theme) {
             foreach (['light', 'dark'] as $mode) {
                 $cases["{$theme}-{$mode}"] = [$theme, $mode];
             }

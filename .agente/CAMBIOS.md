@@ -3,6 +3,7 @@
 Lo más nuevo arriba. Una línea por cambio: fecha · quién · qué · tarea.
 
 ## 2026-11-15
+- Claude Code · Revisión de T3 (aprobada), T4 y T5 (con cambios): REV-T3, REV-T4, REV-T5. Fallo alto: las opciones de ToggleButtons se ven todas seleccionadas.
 - Auto · T3: solo Clásico/Suave; sin vidrio/neón/minimal/aurora/árabe; `user_skins` → `allow_personal`; lienzo sidebar=fondo; OBS-004 resuelta.
 - Auto · T1: obs. bajas del REV-T1 (footer 2FA + respaldos `--studio-*`) aplicadas en el commit.
 - Claude Code · Revisión de T1 y T2: aprobadas (REV-T1, REV-T2). T3 desbloqueada. OBS-004 abierta.

@@ -9,4 +9,4 @@ los valores a mano.
 Propuesta: antes de las capturas de T3 en adelante, restablecer por defecto
 desde el editor (o confirmar con Vladimir que quiere mantener esos valores).
 El registro de T1 dice «`font_size` restaurado a `sm`»; el valor por defecto es `md`.
-Estado: resuelta — 2026-11-15 Auto restableció defaults (Capital SAFI / Lato / `md`) antes de capturas T3
+Estado: resuelta — el 2026-11-15 el revisor comprobó tema `safi`, Lato y tamaño `md`

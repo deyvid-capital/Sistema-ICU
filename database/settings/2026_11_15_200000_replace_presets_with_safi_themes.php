@@ -5,6 +5,10 @@ use Spatie\LaravelSettings\Migrations\SettingsMigration;
 
 /**
  * T4: unifica preset/dark_preset en theme y aplica el lienzo del tema safi.
+ *
+ * Si el preset era null con colores a mano (primario distinto del default),
+ * theme queda null y no se tocan colores. Un install fresco deja preset=null
+ * porque ya no existe defaults.preset, pero el primario sí es el default → safi.
  */
 return new class extends SettingsMigration
 {
@@ -21,9 +25,24 @@ return new class extends SettingsMigration
         ];
 
         $theme = 'safi';
+        $preserveCustomColors = false;
 
         if ($this->migrator->exists('studio.preset')) {
-            $this->migrator->update('studio.preset', function (mixed $preset) use (&$theme, $map): mixed {
+            $this->migrator->update('studio.preset', function (mixed $preset) use (&$theme, &$preserveCustomColors, $map): mixed {
+                if ($preset === null) {
+                    $primary = $this->currentPrimary();
+
+                    if ($primary !== null && $primary !== config('apariencia.defaults.primary')) {
+                        $theme = null;
+                        $preserveCustomColors = true;
+                    } else {
+                        $theme = 'safi';
+                        $preserveCustomColors = false;
+                    }
+
+                    return $preset;
+                }
+
                 if (is_string($preset) && isset($map[$preset])) {
                     $theme = $map[$preset];
                 }
@@ -37,12 +56,26 @@ return new class extends SettingsMigration
         } else {
             $this->migrator->update(
                 'studio.theme',
-                fn (mixed $value): string => (is_string($value) && isset($map[$value])) ? $map[$value] : 'safi',
+                function (mixed $value) use ($map, $theme, $preserveCustomColors): ?string {
+                    if ($preserveCustomColors) {
+                        return null;
+                    }
+
+                    if (is_string($value) && isset($map[$value])) {
+                        return $map[$value];
+                    }
+
+                    return is_string($theme) ? $theme : 'safi';
+                },
             );
         }
 
         $this->migrator->deleteIfExists('studio.preset');
         $this->migrator->deleteIfExists('studio.dark_preset');
+
+        if ($preserveCustomColors || $theme === null) {
+            return;
+        }
 
         foreach (StudioTheme::themeValues($theme) as $key => $value) {
             if ($key === 'theme') {
@@ -55,5 +88,22 @@ return new class extends SettingsMigration
                 $this->migrator->add("studio.{$key}", $value);
             }
         }
+    }
+
+    protected function currentPrimary(): mixed
+    {
+        $primary = null;
+
+        if (! $this->migrator->exists('studio.primary')) {
+            return null;
+        }
+
+        $this->migrator->update('studio.primary', function (mixed $value) use (&$primary): mixed {
+            $primary = $value;
+
+            return $value;
+        });
+
+        return $primary;
     }
 };
