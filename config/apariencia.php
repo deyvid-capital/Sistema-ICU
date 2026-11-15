@@ -13,6 +13,32 @@ return [
     */
 
     'themes' => [
+        'capital_safi' => [
+            'label' => 'Capital SAFI',
+            'primary' => '#003973',
+            'success' => '#13A538',
+            'warning' => '#D97706',
+            'danger' => '#E11D48',
+            'info' => '#0081C1',
+            'background' => '#F8FAFC',
+            'surface' => '#FFFFFF',
+            'input' => '#FFFFFF',
+            'border' => '#E2E8F0',
+            'gray' => [
+                50 => '#F8FAFC',
+                100 => '#F1F5F9',
+                200 => '#E2E8F0',
+                300 => '#CBD5E1',
+                400 => '#94A3B8',
+                500 => '#64748B',
+                600 => '#475569',
+                700 => '#334155',
+                800 => '#1E293B',
+                900 => '#0F172A',
+                950 => '#020617',
+            ],
+        ],
+
         'corporate_navy' => [
             'label' => 'Corporate Navy',
             'primary' => '#1A4A7C',
@@ -310,7 +336,10 @@ return [
             'Changa' => 'Changa',
             'El Messiri' => 'El Messiri',
         ],
+        // Lato se sirve desde el propio paquete (ver local_fonts); el resto se
+        // descarga de Google Fonts, así que requiere internet y CSP que lo permita.
         'latin' => [
+            'Lato' => 'Lato (local, sin internet)',
             'Inter' => 'Inter',
             'Geist' => 'Geist',
             'Plus Jakarta Sans' => 'Plus Jakarta Sans',
@@ -335,6 +364,18 @@ return [
     | so the whole interface scales together.
     |
     */
+
+    /*
+    |--------------------------------------------------------------------------
+    | Fuentes locales
+    |--------------------------------------------------------------------------
+    |
+    | Familias que el paquete incluye embebidas (resources/dist/apariencia-fonts.css)
+    | y que por tanto no se piden a Google Fonts.
+    |
+    */
+
+    'local_fonts' => ['Lato'],
 
     'font_sizes' => [
         'sm' => ['label' => 'Small / Compact', 'size' => '93.75%'],
@@ -390,7 +431,7 @@ return [
     | Skins, Sidebar & Backdrop
     |--------------------------------------------------------------------------
     |
-    | Skins are pre-built styles in resources/dist/filamizer.css, scoped
+    | Skins are pre-built styles in resources/dist/apariencia.css, scoped
     | under html[data-studio-skin]. They switch at runtime without a rebuild.
     |
     */
@@ -427,7 +468,31 @@ return [
     // Disk and folder for uploaded backdrop images.
     'backdrop_disk' => 'public',
 
-    'backdrop_directory' => 'filamizer',
+    'backdrop_directory' => 'apariencia/fondos',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Marca: favicon
+    |--------------------------------------------------------------------------
+    |
+    | Al reemplazar o quitar el favicon (o una imagen de fondo) el archivo
+    | anterior se borra del disco, salvo que lo siga usando otro ajuste, un
+    | perfil guardado o la apariencia personal de algún usuario.
+    |
+    */
+
+    'brand_disk' => 'public',
+
+    'brand_directory' => 'apariencia/marca',
+
+    'favicon' => [
+        'max_kb' => 512,
+        'mime_types' => ['image/png', 'image/x-icon', 'image/vnd.microsoft.icon', 'image/svg+xml'],
+    ],
+
+    'backdrop_image' => [
+        'max_kb' => 4096,
+    ],
 
     // Allowed ranges for the skin sliders.
     'ranges' => [
@@ -459,7 +524,7 @@ return [
     */
 
     'navigation' => [
-        'locales' => ['en', 'ar'],
+        'locales' => ['es'],
         'label_max_length' => 60,
     ],
 
@@ -490,8 +555,8 @@ return [
 
     // The colors and effect strengths that are set separately for each theme.
     'theme_keys' => [
-        'light' => ['glass_auto_readability', 'text_color', 'muted_text_color', 'skin', 'backdrop', 'backdrop_image', 'glass_blur', 'glass_refraction', 'aurora_animated', 'preset', 'success', 'warning', 'danger', 'info', 'gray_palette', 'primary', 'background', 'surface', 'input', 'border', 'glass_opacity', 'glow_intensity', 'backdrop_intensity', 'backdrop_color_1', 'backdrop_color_2', 'backdrop_color_3', 'backdrop_angle', 'aurora_speed'],
-        'dark' => ['dark_glass_auto_readability', 'dark_text_color', 'dark_muted_text_color', 'dark_skin', 'dark_backdrop', 'dark_backdrop_image', 'dark_glass_blur', 'dark_glass_refraction', 'dark_aurora_animated', 'dark_preset', 'dark_success', 'dark_warning', 'dark_danger', 'dark_info', 'dark_gray_palette', 'dark_primary', 'dark_background', 'dark_surface', 'dark_input', 'dark_border', 'dark_glass_opacity', 'dark_glow_intensity', 'dark_backdrop_intensity', 'dark_backdrop_color_1', 'dark_backdrop_color_2', 'dark_backdrop_color_3', 'dark_backdrop_angle', 'dark_aurora_speed'],
+        'light' => ['sidebar_icon_color', 'sidebar_active_color', 'glass_auto_readability', 'text_color', 'muted_text_color', 'skin', 'backdrop', 'backdrop_image', 'glass_blur', 'glass_refraction', 'aurora_animated', 'preset', 'success', 'warning', 'danger', 'info', 'gray_palette', 'primary', 'background', 'surface', 'input', 'border', 'glass_opacity', 'glow_intensity', 'backdrop_intensity', 'backdrop_color_1', 'backdrop_color_2', 'backdrop_color_3', 'backdrop_angle', 'aurora_speed'],
+        'dark' => ['dark_sidebar_icon_color', 'dark_sidebar_active_color', 'dark_glass_auto_readability', 'dark_text_color', 'dark_muted_text_color', 'dark_skin', 'dark_backdrop', 'dark_backdrop_image', 'dark_glass_blur', 'dark_glass_refraction', 'dark_aurora_animated', 'dark_preset', 'dark_success', 'dark_warning', 'dark_danger', 'dark_info', 'dark_gray_palette', 'dark_primary', 'dark_background', 'dark_surface', 'dark_input', 'dark_border', 'dark_glass_opacity', 'dark_glow_intensity', 'dark_backdrop_intensity', 'dark_backdrop_color_1', 'dark_backdrop_color_2', 'dark_backdrop_color_3', 'dark_backdrop_angle', 'dark_aurora_speed'],
     ],
 
     'profiles' => [
@@ -510,39 +575,39 @@ return [
     */
 
     'defaults' => [
-        'text_color' => '#030712',
-        'muted_text_color' => '#6B7280',
+        'text_color' => '#020617',
+        'muted_text_color' => '#64748B',
         'dark_text_color' => '#FFFFFF',
-        'dark_muted_text_color' => '#9CA3AF',
-        'preset' => 'royal_indigo',
-        'primary' => '#4F46E5',
-        'success' => '#15803D',
-        'warning' => '#CA8A04',
-        'danger' => '#DC2626',
-        'info' => '#2563EB',
+        'dark_muted_text_color' => '#94A3B8',
+        'preset' => 'capital_safi',
+        'primary' => '#003973',
+        'success' => '#13A538',
+        'warning' => '#D97706',
+        'danger' => '#E11D48',
+        'info' => '#0081C1',
         'gray_palette' => [
-            50 => '#F9FAFB',
-            100 => '#F3F4F6',
-            200 => '#E5E7EB',
-            300 => '#D1D5DB',
-            400 => '#9CA3AF',
-            500 => '#6B7280',
-            600 => '#4B5563',
-            700 => '#374151',
-            800 => '#1F2937',
-            900 => '#111827',
-            950 => '#030712',
+            50 => '#F8FAFC',
+            100 => '#F1F5F9',
+            200 => '#E2E8F0',
+            300 => '#CBD5E1',
+            400 => '#94A3B8',
+            500 => '#64748B',
+            600 => '#475569',
+            700 => '#334155',
+            800 => '#1E293B',
+            900 => '#0F172A',
+            950 => '#020617',
         ],
-        'background' => '#F9FAFB',
+        'background' => '#F8FAFC',
         'surface' => '#FFFFFF',
         'input' => '#FFFFFF',
-        'border' => '#E5E7EB',
-        'dark_background' => '#030712',
-        'dark_surface' => '#111827',
-        'dark_input' => '#111827',
-        'dark_border' => '#1F2937',
+        'border' => '#E2E8F0',
+        'dark_background' => '#020617',
+        'dark_surface' => '#0F172A',
+        'dark_input' => '#0F172A',
+        'dark_border' => '#1E293B',
         'font_arabic' => 'Cairo',
-        'font_latin' => 'Inter',
+        'font_latin' => 'Lato',
         'font_size' => 'md',
         'density' => 'comfortable',
         'radius' => 'md',
@@ -558,19 +623,19 @@ return [
         'glass_refraction' => 40,
         'backdrop_intensity' => 100,
         'navigation_layout' => [],
-        'dark_primary' => '#4F46E5',
+        'dark_primary' => '#003973',
         'dark_glass_opacity' => 40,
         'dark_glass_auto_readability' => true,
         'dark_backdrop_intensity' => 100,
         'dark_glow_intensity' => 60,
         'user_skins' => ['classic', 'glass', 'neon', 'soft', 'minimal'],
         'glow_intensity' => 60,
-        'backdrop_color_1' => '#4F46E5',
-        'backdrop_color_2' => '#2563EB',
-        'backdrop_color_3' => '#15803D',
-        'dark_backdrop_color_1' => '#4F46E5',
-        'dark_backdrop_color_2' => '#2563EB',
-        'dark_backdrop_color_3' => '#15803D',
+        'backdrop_color_1' => '#003973',
+        'backdrop_color_2' => '#0081C1',
+        'backdrop_color_3' => '#13A538',
+        'dark_backdrop_color_1' => '#003973',
+        'dark_backdrop_color_2' => '#0081C1',
+        'dark_backdrop_color_3' => '#13A538',
         'backdrop_angle' => 135,
         'dark_backdrop_angle' => 135,
         'aurora_speed' => 14,
@@ -582,24 +647,33 @@ return [
         'dark_glass_blur' => 16,
         'dark_glass_refraction' => 40,
         'dark_aurora_animated' => true,
-        'dark_preset' => 'royal_indigo',
-        'dark_success' => '#15803D',
-        'dark_warning' => '#CA8A04',
-        'dark_danger' => '#DC2626',
-        'dark_info' => '#2563EB',
+        'dark_preset' => 'capital_safi',
+        'dark_success' => '#13A538',
+        'dark_warning' => '#D97706',
+        'dark_danger' => '#E11D48',
+        'dark_info' => '#0081C1',
         'dark_gray_palette' => [
-            50 => '#F9FAFB',
-            100 => '#F3F4F6',
-            200 => '#E5E7EB',
-            300 => '#D1D5DB',
-            400 => '#9CA3AF',
-            500 => '#6B7280',
-            600 => '#4B5563',
-            700 => '#374151',
-            800 => '#1F2937',
-            900 => '#111827',
-            950 => '#030712',
+            50 => '#F8FAFC',
+            100 => '#F1F5F9',
+            200 => '#E2E8F0',
+            300 => '#CBD5E1',
+            400 => '#94A3B8',
+            500 => '#64748B',
+            600 => '#475569',
+            700 => '#334155',
+            800 => '#1E293B',
+            900 => '#0F172A',
+            950 => '#020617',
         ],
+
+        // Capital SAFI: barra superior, favicon y colores del sidebar. Los
+        // colores del sidebar en null siguen a los del tema (gris y primario).
+        'topbar' => false,
+        'favicon' => null,
+        'sidebar_icon_color' => null,
+        'dark_sidebar_icon_color' => null,
+        'sidebar_active_color' => null,
+        'dark_sidebar_active_color' => null,
     ],
 
 ];

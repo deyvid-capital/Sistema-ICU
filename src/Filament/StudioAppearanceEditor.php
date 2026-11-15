@@ -1,9 +1,9 @@
 <?php
 
-namespace Filamizer\Filament;
+namespace CapitalSafi\Apariencia\Filament;
 
-use Filamizer\Support\StudioPreferences;
-use Filamizer\Support\StudioTheme;
+use CapitalSafi\Apariencia\Support\StudioPreferences;
+use CapitalSafi\Apariencia\Support\StudioTheme;
 use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\ColorPicker;
@@ -41,14 +41,14 @@ class StudioAppearanceEditor
     public static function components(bool $forUser = false): array
     {
         return [
-            View::make('filamizer::live-preview')->columnSpanFull(),
+            View::make('apariencia::live-preview')->columnSpanFull(),
 
             Section::make(__('Profiles'))
                 ->description(__('Your saved looks, including both light and dark modes. Apply one, then save when ready.'))
                 ->extraAttributes(['class' => 'fi-studio-profile-section fi-studio-editor-controls'])
                 ->headerActions([static::saveProfileAction()])
                 ->schema([
-                    View::make('filamizer::profiles')
+                    View::make('apariencia::profiles')
                         ->viewData(fn ($livewire) => [
                             'profiles' => $livewire->getStudioProfiles(),
                             'canDelete' => fn ($profile) => $livewire->canDeleteStudioProfile($profile),
@@ -85,12 +85,13 @@ class StudioAppearanceEditor
                         static::skinSection($forUser),
                         static::backdropSection($forUser),
                         static::readingSection($forUser),
+                        ...($forUser ? [] : [static::brandSection()]),
                         Group::make($forUser ? static::userAdvancedSchema() : static::adminAdvancedSchema())
                             ->visible(fn (Get $get): bool => (bool) $get('show_advanced'))
                             ->dehydratedWhenHidden(),
                         static::toolbar(),
                     ])->columnSpan(['lg' => 3])->extraAttributes(['class' => 'fi-studio-editor-controls']),
-                    View::make('filamizer::mini-preview')
+                    View::make('apariencia::mini-preview')
                         ->viewData(['forUser' => $forUser])
                         ->columnSpan(['lg' => 2]),
                 ]),
@@ -186,7 +187,7 @@ class StudioAppearanceEditor
                     $to = $from === 'light' ? 'dark' : 'light';
 
                     // Keep surface colors independent when copying the rest of the look.
-                    foreach (config("filamizer.theme_keys.{$from}") as $key) {
+                    foreach (config("apariencia.theme_keys.{$from}") as $key) {
                         if (! str_ends_with($key, 'background') && ! str_ends_with($key, 'surface') && ! str_ends_with($key, 'input') && ! str_ends_with($key, 'border')) {
                             $base = str_starts_with($key, 'dark_') ? substr($key, 5) : $key;
                             $set($to === 'dark' ? "dark_{$base}" : $base, $get($key));
@@ -219,7 +220,7 @@ class StudioAppearanceEditor
                 TextInput::make('name')
                     ->label(__('Profile name'))
                     ->placeholder(__('Night shift'))
-                    ->maxLength(config('filamizer.profiles.name_max_length', 40))
+                    ->maxLength(config('apariencia.profiles.name_max_length', 40))
                     ->required(),
             ])
             ->modalSubmitActionLabel(__('Save profile'))
@@ -237,10 +238,10 @@ class StudioAppearanceEditor
                 ->helperText(__('Optional. Replaces colors in this mode only.'))
                 ->placeholder(__('Choose a palette'))
                 ->options(static::translatedOptions('themes'))
-                ->in(array_keys(config('filamizer.themes', [])))
+                ->in(array_keys(config('apariencia.themes', [])))
                 ->live()
                 ->afterStateUpdated(function (?string $state, Set $set) use ($key): void {
-                    $theme = config("filamizer.themes.{$state}");
+                    $theme = config("apariencia.themes.{$state}");
 
                     if (! $theme) {
                         return;
@@ -261,6 +262,42 @@ class StudioAppearanceEditor
         ];
     }
 
+    /**
+     * Ajustes de marca del sistema (solo apariencia global): barra superior,
+     * favicon y colores de íconos / ítem activo del sidebar.
+     */
+    protected static function brandSection(): Section
+    {
+        $favicon = config('apariencia.favicon');
+
+        return Section::make(__('Brand and bars'))
+            ->description(__('Top bar, favicon and sidebar colors for the whole system.'))
+            ->icon('heroicon-o-building-office')
+            ->columns(2)
+            ->schema([
+                Toggle::make('topbar')
+                    ->label(__('Show top bar'))
+                    ->helperText(__('With the top bar, the user menu (and the light/dark mode switch) moves up there; without it, it stays at the bottom of the sidebar. Applied after saving.'))
+                    ->dehydratedWhenHidden()
+                    ->columnSpanFull(),
+                FileUpload::make('favicon')
+                    ->label(__('Favicon'))
+                    ->helperText(__('PNG, ICO or SVG, up to :size KB. Square images (32×32 or larger) work best. When replaced or removed, the previous file is deleted.', ['size' => $favicon['max_kb']]))
+                    ->image()
+                    ->acceptedFileTypes($favicon['mime_types'])
+                    ->maxSize($favicon['max_kb'])
+                    ->disk(config('apariencia.brand_disk'))
+                    ->directory(config('apariencia.brand_directory'))
+                    ->visibility('public')
+                    ->dehydratedWhenHidden()
+                    ->columnSpanFull(),
+                ...static::themePair('sidebar_icon_color', fn (string $key) => static::optionalColorPicker($key, __('Sidebar icons'))
+                    ->helperText(__('Icons of the menu items. Empty = automatic (theme gray).'))),
+                ...static::themePair('sidebar_active_color', fn (string $key) => static::optionalColorPicker($key, __('Active item highlight'))
+                    ->helperText(__('Background, icon and label of the selected item. Empty = main color.'))),
+            ]);
+    }
+
     protected static function readingSection(bool $forUser): Section
     {
         return Section::make(__('Reading and layout'))
@@ -270,38 +307,43 @@ class StudioAppearanceEditor
                 ToggleButtons::make('font_size')
                     ->label(__('Text size'))
                     ->options(['sm' => __('Small'), 'md' => __('Standard'), 'lg' => __('Large'), 'xl' => __('Extra large')])
-                    ->in(array_keys(config('filamizer.font_sizes', [])))
+                    ->in(array_keys(config('apariencia.font_sizes', [])))
                     ->inline()->dehydratedWhenHidden()->required(),
+                ...($forUser ? [] : [
+                    Select::make('font_latin')
+                        ->label(__('Font'))
+                        ->helperText(__('Lato is included and works offline; the other fonts are loaded from Google Fonts (internet required).'))
+                        ->options(config('apariencia.fonts.latin', []))
+                        ->in(array_keys(config('apariencia.fonts.latin', [])))
+                        ->searchable()->dehydratedWhenHidden()->required(),
+                ]),
                 ...($forUser ? [] : [
                     Grid::make(2)
                         ->visible(fn (Get $get): bool => (bool) $get('show_advanced'))
                         ->dehydratedWhenHidden()
                         ->schema([
+                            // Solo aplica a idiomas RTL (árabe); se conserva para no perder el ajuste.
                             Select::make('font_arabic')
                                 ->label(__('Arabic Font'))
-                                ->options(config('filamizer.fonts.arabic', []))
-                                ->in(array_keys(config('filamizer.fonts.arabic', [])))
-                                ->searchable()->dehydratedWhenHidden()->required(),
-                            Select::make('font_latin')
-                                ->label(__('English Font'))
-                                ->options(config('filamizer.fonts.latin', []))
-                                ->in(array_keys(config('filamizer.fonts.latin', [])))
+                                ->options(config('apariencia.fonts.arabic', []))
+                                ->in(array_keys(config('apariencia.fonts.arabic', [])))
+                                ->visible(fn (): bool => StudioTheme::isRtlLocale())
                                 ->searchable()->dehydratedWhenHidden()->required(),
                             Select::make('density')
                                 ->label(__('Density'))
                                 ->options(static::translatedOptions('densities'))
-                                ->in(array_keys(config('filamizer.densities', [])))
+                                ->in(array_keys(config('apariencia.densities', [])))
                                 ->dehydratedWhenHidden()->required(),
                             Select::make('radius')
                                 ->label(__('Corner Radius'))
                                 ->options(static::translatedOptions('radii'))
-                                ->in(array_keys(config('filamizer.radii', [])))
+                                ->in(array_keys(config('apariencia.radii', [])))
                                 ->dehydratedWhenHidden()->required(),
                             ToggleButtons::make('sidebar_style')
                                 ->label(__('Sidebar Style'))
                                 ->helperText(__('"Collapsible to icons" takes effect after saving.'))
                                 ->options(static::translatedOptions('sidebar_styles'))
-                                ->in(array_keys(config('filamizer.sidebar_styles', [])))
+                                ->in(array_keys(config('apariencia.sidebar_styles', [])))
                                 ->inline()->dehydratedWhenHidden()->required()
                                 ->columnSpanFull(),
                         ]),
@@ -325,7 +367,7 @@ class StudioAppearanceEditor
                         ->options(static::translatedOptions('neutral_palettes'))
                         ->live()
                         ->afterStateUpdated(function (?string $state, Get $get, Set $set): void {
-                            if ($shades = config("filamizer.neutral_palettes.{$state}.shades")) {
+                            if ($shades = config("apariencia.neutral_palettes.{$state}.shades")) {
                                 static::setGrayPalette($set, $shades, ($get('edit_mode') ?? 'light') === 'dark' ? 'dark_' : '');
                             }
                         })
@@ -341,20 +383,21 @@ class StudioAppearanceEditor
                 ->schema([
                     Select::make('dark_mode')
                         ->label(__('Dark Mode'))
+                        ->helperText(__('"Light only" and "Dark only" hide the light/dark switch from the user menu.'))
                         ->options(static::translatedOptions('dark_modes'))
-                        ->in(array_keys(config('filamizer.dark_modes', [])))
+                        ->in(array_keys(config('apariencia.dark_modes', [])))
                         ->live()->dehydratedWhenHidden()->required(),
                     Select::make('default_theme_mode')
                         ->label(__('Default Mode'))
                         ->helperText(__('Used until a user picks a mode themselves.'))
                         ->options(static::translatedOptions('default_theme_modes'))
-                        ->in(array_keys(config('filamizer.default_theme_modes', [])))
+                        ->in(array_keys(config('apariencia.default_theme_modes', [])))
                         ->dehydratedWhenHidden()->required(),
                     CheckboxList::make('user_skins')
                         ->label(__('Skins users can pick for themselves'))
                         ->helperText(__('Leave all unchecked to turn off "My appearance" for users.'))
                         ->options(static::translatedOptions('skins'))
-                        ->in(array_keys(config('filamizer.skins', [])))
+                        ->in(array_keys(config('apariencia.skins', [])))
                         ->columns(5)
                         ->dehydratedWhenHidden()
                         ->columnSpanFull(),
@@ -434,7 +477,7 @@ class StudioAppearanceEditor
                     ->extraAttributes(['class' => 'fi-studio-backdrop-presets'])
                     ->visible(fn (Get $get) => in_array(static::editingValue($get, 'backdrop'), ['gradient', 'mesh', 'aurora'], true))
                     ->afterStateUpdated(function (?string $state, Get $get, Set $set): void {
-                        $colors = config("filamizer.backdrop_palettes.{$state}.colors");
+                        $colors = config("apariencia.backdrop_palettes.{$state}.colors");
 
                         if (! is_array($colors)) {
                             return;
@@ -466,10 +509,11 @@ class StudioAppearanceEditor
                         ->label(__('Backdrop Image'))
                         ->helperText(__('Shown after saving. Large, soft images work best.'))
                         ->image()
-                        ->disk(config('filamizer.backdrop_disk'))
-                        ->directory(config('filamizer.backdrop_directory'))
+                        ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
+                        ->disk(config('apariencia.backdrop_disk'))
+                        ->directory(config('apariencia.backdrop_directory'))
                         ->visibility('public')
-                        ->maxSize(4096)
+                        ->maxSize(config('apariencia.backdrop_image.max_kb', 4096))
                         ->required(fn (Get $get): bool => $get($key === 'dark_backdrop_image' ? 'dark_backdrop' : 'backdrop') === 'image')
                         ->dehydratedWhenHidden()
                         ->columnSpanFull(), fn (Get $get): bool => static::editingValue($get, 'backdrop') === 'image'),
@@ -514,9 +558,22 @@ class StudioAppearanceEditor
             ->required();
     }
 
+    /**
+     * Color opcional: vacío significa "automático".
+     */
+    protected static function optionalColorPicker(string $name, string $label): ColorPicker
+    {
+        return ColorPicker::make($name)
+            ->label($label)
+            ->extraInputAttributes(['dir' => 'ltr'])
+            ->regex(StudioTheme::HEX_PATTERN)
+            ->nullable()
+            ->dehydratedWhenHidden();
+    }
+
     protected static function slider(string $key, string $label): Slider
     {
-        [$min, $max] = config("filamizer.ranges.{$key}");
+        [$min, $max] = config("apariencia.ranges.{$key}");
 
         return Slider::make($key)
             ->label($label)
@@ -534,7 +591,7 @@ class StudioAppearanceEditor
      */
     public static function translatedOptions(string $configList): array
     {
-        return collect(config("filamizer.{$configList}", []))
+        return collect(config("apariencia.{$configList}", []))
             ->map(fn (array|string $item) => __(is_array($item) ? $item['label'] : $item))
             ->all();
     }

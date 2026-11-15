@@ -1,6 +1,6 @@
 <?php
 
-namespace Filamizer\Models;
+namespace CapitalSafi\Apariencia\Models;
 
 use Illuminate\Database\Eloquent\Model;
 

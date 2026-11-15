@@ -1,12 +1,12 @@
 <?php
 
-namespace Filamizer\Tests;
+namespace CapitalSafi\Apariencia\Tests;
 
 use BladeUI\Heroicons\BladeHeroiconsServiceProvider;
 use BladeUI\Icons\BladeIconsServiceProvider;
-use Filamizer\FilamizerServiceProvider;
-use Filamizer\Tests\Fixtures\PanelProvider;
-use Filamizer\Tests\Fixtures\User;
+use CapitalSafi\Apariencia\AparienciaServiceProvider;
+use CapitalSafi\Apariencia\Tests\Fixtures\PanelProvider;
+use CapitalSafi\Apariencia\Tests\Fixtures\User;
 use Filament\Actions\ActionsServiceProvider;
 use Filament\Facades\Filament;
 use Filament\FilamentServiceProvider;
@@ -45,7 +45,7 @@ abstract class TestCase extends Orchestra
             FilamentServiceProvider::class,
             LaravelSettingsServiceProvider::class,
             SpatieLaravelSettingsPluginServiceProvider::class,
-            FilamizerServiceProvider::class,
+            AparienciaServiceProvider::class,
             PanelProvider::class,
         ];
     }
@@ -61,6 +61,17 @@ abstract class TestCase extends Orchestra
         $app['config']->set('auth.guards.studio', ['driver' => 'session', 'provider' => 'users']);
         $app['config']->set('settings.cache.enabled', false);
         $app['config']->set('settings.auto_discover_settings', []);
+
+        // Siempre la config del paquete: el test de instalación publica una
+        // copia en la app esqueleto de Testbench y no debe quedar una vieja.
+        $app['config']->set('apariencia', require __DIR__.'/../config/apariencia.php');
+    }
+
+    protected function tearDown(): void
+    {
+        @unlink(config_path('apariencia.php'));
+
+        parent::tearDown();
     }
 
     protected function setUp(): void
@@ -71,7 +82,7 @@ abstract class TestCase extends Orchestra
 
     protected function install(): void
     {
-        $this->artisan('filamizer:install', [
+        $this->artisan('apariencia:install', [
             '--migrate' => true, '--no-assets' => true, '--no-interaction' => true,
         ])->assertSuccessful();
     }

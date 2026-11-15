@@ -1,10 +1,11 @@
 <?php
 
-namespace Filamizer\Concerns;
+namespace CapitalSafi\Apariencia\Concerns;
 
-use Filamizer\Models\StudioProfile;
-use Filamizer\Support\StudioPreferences;
-use Filamizer\Support\StudioTheme;
+use CapitalSafi\Apariencia\Models\StudioProfile;
+use CapitalSafi\Apariencia\Support\StudioAssets;
+use CapitalSafi\Apariencia\Support\StudioPreferences;
+use CapitalSafi\Apariencia\Support\StudioTheme;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
@@ -51,7 +52,7 @@ trait ManagesStudioAppearance
     public function canDeleteStudioProfile(StudioProfile $profile): bool
     {
         return $this->canManageStudioAppearance()
-            && ($profile->user_id === $this->studioProfileOwnerId()
+            && ($profile->user_id === StudioPreferences::userKey($this->studioProfileOwnerId())
                 || ($profile->isShared() && $this->studioProfileOwnerId() === null));
     }
 
@@ -65,7 +66,7 @@ trait ManagesStudioAppearance
             return;
         }
 
-        $values = StudioTheme::sanitizeValues(Arr::only($profile->data ?? [], $this->studioEditableKeys()));
+        $values = StudioTheme::sanitizeValues(Arr::only($profile->data ?? [], $this->studioProfileKeys()));
 
         // Profiles created before text controls took their foregrounds from gray.
         foreach (['' => 'gray_palette', 'dark_' => 'dark_gray_palette'] as $prefix => $palette) {
@@ -97,7 +98,11 @@ trait ManagesStudioAppearance
             return;
         }
 
+        $images = collect($profile->data ?? [])->only(StudioAssets::KEYS)->all();
+
         $profile->delete();
+
+        StudioAssets::deleteUnused($images);
 
         Notification::make()->title(__('Profile deleted'))->success()->send();
     }
@@ -106,8 +111,8 @@ trait ManagesStudioAppearance
     {
         abort_unless($this->canManageStudioAppearance(), 403);
 
-        $owner = $this->studioProfileOwnerId();
-        $name = mb_substr(trim(strip_tags($name)), 0, config('filamizer.profiles.name_max_length', 40));
+        $owner = StudioPreferences::userKey($this->studioProfileOwnerId());
+        $name = mb_substr(trim(strip_tags($name)), 0, config('apariencia.profiles.name_max_length', 40));
 
         if ($name === '') {
             return;
@@ -115,7 +120,7 @@ trait ManagesStudioAppearance
 
         $existing = StudioProfile::query()->where('user_id', $owner)->where('name', $name)->exists();
 
-        if (! $existing && $owner !== null && StudioProfile::query()->where('user_id', $owner)->count() >= config('filamizer.profiles.max_per_user', 20)) {
+        if (! $existing && $owner !== null && StudioProfile::query()->where('user_id', $owner)->count() >= config('apariencia.profiles.max_per_user', 20)) {
             Notification::make()->title(__('You have reached the profile limit. Delete one first.'))->danger()->send();
 
             return;
@@ -123,7 +128,7 @@ trait ManagesStudioAppearance
 
         StudioProfile::query()->updateOrCreate(
             ['user_id' => $owner, 'name' => $name],
-            ['data' => StudioTheme::sanitizeValues(Arr::only($this->data['studio'] ?? [], $this->studioEditableKeys()))],
+            ['data' => StudioTheme::sanitizeValues(Arr::only($this->data['studio'] ?? [], $this->studioProfileKeys()))],
         );
 
         Notification::make()->title(__('Profile ":name" saved', ['name' => $name]))->success()->send();
@@ -136,6 +141,17 @@ trait ManagesStudioAppearance
         $this->setStudioState($this->studioResetValues());
 
         Notification::make()->title(__('Default look restored. Save to keep it.'))->success()->send();
+    }
+
+    /**
+     * Claves que guarda un perfil: el "look", sin los ajustes de marca (favicon
+     * y barra superior), que son únicos del sistema.
+     *
+     * @return array<int, string>
+     */
+    protected function studioProfileKeys(): array
+    {
+        return array_values(array_diff($this->studioEditableKeys(), ['favicon', 'topbar']));
     }
 
     protected function setStudioState(array $values): void
@@ -165,7 +181,7 @@ trait ManagesStudioAppearance
             $this->data['studio']['show_advanced'] = true;
             $key = explode('.', substr($path, strlen('data.studio.')))[0];
             foreach (['light', 'dark'] as $mode) {
-                if (in_array($key, config("filamizer.theme_keys.{$mode}", []), true)) {
+                if (in_array($key, config("apariencia.theme_keys.{$mode}", []), true)) {
                     $this->data['studio']['edit_mode'] = $mode;
                     break;
                 }

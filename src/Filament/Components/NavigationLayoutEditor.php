@@ -1,8 +1,8 @@
 <?php
 
-namespace Filamizer\Filament\Components;
+namespace CapitalSafi\Apariencia\Filament\Components;
 
-use Filamizer\Navigation\StudioNavigation;
+use CapitalSafi\Apariencia\Navigation\StudioNavigation;
 use Filament\Forms\Components\Field;
 use Filament\Support\Icons\Heroicon;
 
@@ -13,7 +13,7 @@ use function Filament\Support\generate_icon_html;
  */
 class NavigationLayoutEditor extends Field
 {
-    protected string $view = 'filamizer::navigation-editor';
+    protected string $view = 'apariencia::navigation-editor';
 
     protected ?array $catalog = null;
 

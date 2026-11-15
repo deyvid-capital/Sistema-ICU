@@ -1,8 +1,8 @@
 <?php
 
-namespace Filamizer\Tests\Fixtures;
+namespace CapitalSafi\Apariencia\Tests\Fixtures;
 
-use Filamizer\FilamizerPlugin;
+use CapitalSafi\Apariencia\AparienciaPlugin;
 use Filament\Facades\Filament;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
@@ -15,7 +15,8 @@ class PanelProvider extends BasePanelProvider
         return $panel->default()->id('studio')->path('studio')->authGuard('studio')
             ->middleware(['web'])
             ->pages([Dashboard::class])
-            ->plugin(FilamizerPlugin::make()->canCustomize(
+            ->favicon('/favicon-de-respaldo.ico')
+            ->plugin(AparienciaPlugin::make()->canCustomize(
                 fn (): bool => (bool) Filament::auth()->user()?->can_manage_studio,
             ));
     }

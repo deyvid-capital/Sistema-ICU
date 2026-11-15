@@ -1,0 +1,14 @@
+Lato
+=====
+
+resources/dist/apariencia-fonts.css incluye la familia Lato (pesos 400 y 700,
+subconjuntos latín y latín extendido) codificada en base64.
+
+Copyright (c) 2010-2014 by tyPoland Łukasz Dziedzic (team@latofonts.com)
+with Reserved Font Name "Lato".
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+The full license text is available at: https://openfontlicense.org
+
+La fuente se redistribuye sin modificaciones dentro de una hoja de estilos, lo
+que permite la licencia OFL 1.1 siempre que se conserve este aviso.

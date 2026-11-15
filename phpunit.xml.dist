@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <phpunit bootstrap="vendor/autoload.php" colors="true" cacheDirectory=".phpunit.cache">
     <testsuites>
-        <testsuite name="Filamizer"><directory>tests/Feature</directory></testsuite>
+        <testsuite name="Apariencia"><directory>tests/Feature</directory></testsuite>
     </testsuites>
     <source><include><directory>src</directory></include></source>
     <php>

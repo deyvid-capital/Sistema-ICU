@@ -1,10 +1,14 @@
 @php
-    use Filamizer\Support\StudioTheme;
+    use CapitalSafi\Apariencia\Support\StudioTheme;
 
     $light = StudioTheme::surfaces();
     $dark = StudioTheme::surfaces(dark: true);
     $radii = StudioTheme::radii();
     $secondaryFont = StudioTheme::secondaryFontFor();
+    $sidebarColors = [
+        'light' => ['icon' => StudioTheme::sidebarColor('sidebar_icon_color'), 'active' => StudioTheme::sidebarColor('sidebar_active_color')],
+        'dark' => ['icon' => StudioTheme::sidebarColor('sidebar_icon_color', dark: true), 'active' => StudioTheme::sidebarColor('sidebar_active_color', dark: true)],
+    ];
     $backdropImage = StudioTheme::backdropImageUrl();
     $darkBackdropImage = StudioTheme::backdropImageUrl(dark: true);
     $readabilityState = [];
@@ -16,7 +20,7 @@
     }
 @endphp
 
-@include('filamizer::readability')
+@include('apariencia::readability')
 
 {{-- Set before first paint so the skin never flashes. --}}
 <script>
@@ -42,11 +46,11 @@
     })();
 </script>
 
-@if ($secondaryFont !== StudioTheme::fontFor())
+@if (StudioTheme::needsSecondaryFont())
     <link href="{{ StudioTheme::googleFontsUrl($secondaryFont) }}" rel="stylesheet" data-studio-font="{{ $secondaryFont }}" />
 @endif
 
-<style id="filamizer-styles">
+<style id="apariencia-styles">
     :root {
         --studio-text-color: {{ StudioTheme::color('text_color') }};
         --studio-muted-text-color: {{ StudioTheme::color('muted_text_color') }};
@@ -130,6 +134,31 @@
     .fi-input-wrp:not(.fi-disabled) {
         background-color: var(--studio-input);
     }
+
+    /*
+     * Colores del sidebar elegidos en "Marca y barras". Solo se emiten si hay
+     * un color definido; si no, manda el skin. El prefijo html[data-studio-skin]
+     * body les da prioridad sobre las reglas de cada skin.
+     */
+    @foreach (['light' => 'html:not(.dark)', 'dark' => 'html.dark'] as $mode => $root)
+        @if ($sidebarColors[$mode]['icon'])
+            {{ $root }}[data-studio-skin] body .fi-sidebar .fi-sidebar-item:not(.fi-active) > .fi-sidebar-item-btn > .fi-icon,
+            {{ $root }}[data-studio-skin] body .fi-sidebar .fi-sidebar-group-btn > .fi-icon {
+                color: {{ $sidebarColors[$mode]['icon'] }};
+            }
+        @endif
+
+        @if ($sidebarColors[$mode]['active'])
+            {{ $root }}[data-studio-skin] body .fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+                background-color: color-mix(in oklab, {{ $sidebarColors[$mode]['active'] }} 14%, transparent);
+            }
+
+            {{ $root }}[data-studio-skin] body .fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon,
+            {{ $root }}[data-studio-skin] body .fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label {
+                color: {{ $sidebarColors[$mode]['active'] }};
+            }
+        @endif
+    @endforeach
 
     /* Leave focus and validation rings to Filament. */
     .fi-input-wrp:not(.fi-disabled):not(.fi-invalid):not(:focus-within) {

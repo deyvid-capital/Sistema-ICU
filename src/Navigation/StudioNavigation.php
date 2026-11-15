@@ -1,6 +1,6 @@
 <?php
 
-namespace Filamizer\Navigation;
+namespace CapitalSafi\Apariencia\Navigation;
 
 use BackedEnum;
 use Closure;
@@ -39,7 +39,7 @@ class StudioNavigation
      */
     public static function locales(): array
     {
-        return config('filamizer.navigation.locales', ['en']);
+        return config('apariencia.navigation.locales', ['en']);
     }
 
     /**
@@ -300,7 +300,7 @@ class StudioNavigation
                 continue;
             }
 
-            $result[] = NavigationGroup::make(static::pickLabel($group['labels'], $locale) ?? Str::headline($group['id']))
+            $result[] = NavigationGroup::make(static::pickLabel($group['labels'], $locale) ?? Str::headline(Str::after($group['id'], 'g_')))
                 ->collapsible()
                 ->collapsed($group['collapsed'])
                 ->items($buckets[$group['id']]);
@@ -342,11 +342,17 @@ class StudioNavigation
      */
     protected static function cleanLabels(mixed $labels): array
     {
-        $max = config('filamizer.navigation.label_max_length', 60);
+        $max = config('apariencia.navigation.label_max_length', 60);
+        $clean = fn (mixed $label): string => is_string($label) ? Str::limit(trim(strip_tags($label)), $max, '') : '';
+
+        // Un orden guardado con otros idiomas (p. ej. en/ar antes de pasar a es)
+        // conserva su nombre: si falta el idioma configurado, se usa el primero
+        // que tenga texto en lugar de perderlo.
+        $fallback = collect(is_array($labels) ? $labels : [])->map($clean)->first(fn (string $label) => $label !== '') ?? '';
 
         return collect(static::locales())
             ->mapWithKeys(fn (string $locale) => [
-                $locale => is_string($labels[$locale] ?? null) ? Str::limit(trim(strip_tags($labels[$locale])), $max, '') : '',
+                $locale => $clean($labels[$locale] ?? null) ?: $fallback,
             ])
             ->all();
     }

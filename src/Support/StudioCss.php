@@ -1,6 +1,6 @@
 <?php
 
-namespace Filamizer\Support;
+namespace CapitalSafi\Apariencia\Support;
 
 use Filament\Support\Assets\Css;
 

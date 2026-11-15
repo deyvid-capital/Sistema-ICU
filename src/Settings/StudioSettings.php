@@ -1,6 +1,6 @@
 <?php
 
-namespace Filamizer\Settings;
+namespace CapitalSafi\Apariencia\Settings;
 
 use Spatie\LaravelSettings\Settings;
 
@@ -149,6 +149,19 @@ class StudioSettings extends Settings
 
     public array $dark_gray_palette = [];
 
+    // Capital SAFI: barra superior, favicon y colores del sidebar
+    public bool $topbar = false;
+
+    public ?string $favicon = null;
+
+    public ?string $sidebar_icon_color = null;
+
+    public ?string $dark_sidebar_icon_color = null;
+
+    public ?string $sidebar_active_color = null;
+
+    public ?string $dark_sidebar_active_color = null;
+
     public static function group(): string
     {
         return 'studio';
@@ -161,6 +174,6 @@ class StudioSettings extends Settings
      */
     public static function fields(): array
     {
-        return array_keys(config('filamizer.defaults', []));
+        return array_keys(config('apariencia.defaults', []));
     }
 }

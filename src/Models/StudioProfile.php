@@ -1,7 +1,8 @@
 <?php
 
-namespace Filamizer\Models;
+namespace CapitalSafi\Apariencia\Models;
 
+use CapitalSafi\Apariencia\Support\StudioPreferences;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -33,6 +34,6 @@ class StudioProfile extends Model
      */
     public function scopeAvailableTo(Builder $query, int|string|null $userId): Builder
     {
-        return $query->where(fn (Builder $query) => $query->whereNull('user_id')->orWhere('user_id', $userId));
+        return $query->where(fn (Builder $query) => $query->whereNull('user_id')->orWhere('user_id', StudioPreferences::userKey($userId)));
     }
 }

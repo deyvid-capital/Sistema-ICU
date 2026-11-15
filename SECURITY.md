@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Filamizer is currently a pre-release package for Filament 5. Security fixes are
+Apariencia is currently a pre-release package for Filament 5. Security fixes are
 made on the latest maintained `main` revision and included in subsequent releases.
 Older development snapshots are not maintained separately. Update to the latest
 revision or release before checking whether a problem is already resolved.
@@ -12,7 +12,7 @@ revision or release before checking whether a problem is already resolved.
 Please report vulnerabilities privately using GitHub's **Report a vulnerability**
 feature in this repository's Security tab:
 
-https://github.com/MohamedAbdallah-MA/filamizer/security/advisories/new
+https://github.com/MohamedAbdallah-MA/apariencia/security/advisories/new
 
 Do not publish exploit details, credentials, personal data, or production database
 contents in public issues or pull requests. If private reporting is unavailable,
@@ -27,7 +27,7 @@ permission to assess. This policy makes no response-time or bounty guarantee.
 
 ## Deployment and maintenance
 
-- Configure `FilamizerPlugin::canCustomize()` with an application authorization
+- Configure `AparienciaPlugin::canCustomize()` with an application authorization
   rule. Shared appearance editing is denied without it.
 - Sidebar visibility changes are presentation only. Enforce access through your
   application's policies and permissions, including on resource actions.

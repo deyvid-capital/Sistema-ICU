@@ -1,5 +1,5 @@
 @php
-    use Filamizer\Support\StudioTheme;
+    use CapitalSafi\Apariencia\Support\StudioTheme;
 
     /*
      * Displacement map for the lens: red drives horizontal shift, green vertical,

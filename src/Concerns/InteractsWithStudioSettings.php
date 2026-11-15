@@ -1,11 +1,12 @@
 <?php
 
-namespace Filamizer\Concerns;
+namespace CapitalSafi\Apariencia\Concerns;
 
-use Filamizer\Settings\StudioSettings;
-use Filamizer\FilamizerPlugin;
-use Filamizer\Support\StudioPreferences;
-use Filamizer\Support\StudioTheme;
+use CapitalSafi\Apariencia\AparienciaPlugin;
+use CapitalSafi\Apariencia\Settings\StudioSettings;
+use CapitalSafi\Apariencia\Support\StudioAssets;
+use CapitalSafi\Apariencia\Support\StudioPreferences;
+use CapitalSafi\Apariencia\Support\StudioTheme;
 use Illuminate\Support\Arr;
 
 /**
@@ -55,6 +56,13 @@ trait InteractsWithStudioSettings
 
         $this->studioSettingsChanged = $before != $settings->toArray();
 
+        // Imágenes reemplazadas o quitadas (también al restablecer): se borran
+        // del disco si ya no las usa ningún perfil ni usuario.
+        StudioAssets::deleteUnused(collect(StudioAssets::KEYS)
+            ->filter(fn (string $key) => ($before[$key] ?? null) !== ($settings->{$key} ?? null))
+            ->mapWithKeys(fn (string $key) => [$key => $before[$key] ?? null])
+            ->all());
+
         return $data;
     }
 
@@ -83,11 +91,11 @@ trait InteractsWithStudioSettings
 
     protected function canManageStudioAppearance(): bool
     {
-        return FilamizerPlugin::get()?->userCanCustomize() ?? false;
+        return AparienciaPlugin::get()?->userCanCustomize() ?? false;
     }
 
     protected function studioResetValues(): array
     {
-        return Arr::only(config('filamizer.defaults', []), $this->studioEditableKeys());
+        return Arr::only(config('apariencia.defaults', []), $this->studioEditableKeys());
     }
 }

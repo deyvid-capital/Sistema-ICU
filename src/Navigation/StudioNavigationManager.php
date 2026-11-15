@@ -1,10 +1,10 @@
 <?php
 
-namespace Filamizer\Navigation;
+namespace CapitalSafi\Apariencia\Navigation;
 
+use CapitalSafi\Apariencia\AparienciaPlugin;
+use CapitalSafi\Apariencia\Support\StudioTheme;
 use Closure;
-use Filamizer\FilamizerPlugin;
-use Filamizer\Support\StudioTheme;
 use Filament\Navigation\NavigationManager;
 
 /**
@@ -19,7 +19,7 @@ class StudioNavigationManager extends NavigationManager
     {
         $navigation = parent::get();
 
-        if ($this->isLayoutDisabled || ! FilamizerPlugin::get()) {
+        if ($this->isLayoutDisabled || ! AparienciaPlugin::get()) {
             return $navigation;
         }
 

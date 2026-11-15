@@ -1,20 +1,21 @@
 <?php
 
-namespace Filamizer;
+namespace CapitalSafi\Apariencia;
 
-use Filamizer\Commands\InstallCommand;
-use Filamizer\Navigation\StudioNavigationManager;
-use Filamizer\Settings\StudioSettings;
+use CapitalSafi\Apariencia\Commands\CleanCommand;
+use CapitalSafi\Apariencia\Commands\InstallCommand;
+use CapitalSafi\Apariencia\Navigation\StudioNavigationManager;
+use CapitalSafi\Apariencia\Settings\StudioSettings;
+use CapitalSafi\Apariencia\Support\StudioCss;
+use CapitalSafi\Apariencia\Support\StudioPreferences;
 use Filament\Navigation\NavigationManager;
-use Filamizer\Support\StudioCss;
-use Filamizer\Support\StudioPreferences;
 use Filament\Support\Facades\FilamentAsset;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
 
-class FilamizerServiceProvider extends PackageServiceProvider
+class AparienciaServiceProvider extends PackageServiceProvider
 {
-    public static string $name = 'filamizer';
+    public static string $name = 'apariencia';
 
     public function configurePackage(Package $package): void
     {
@@ -23,7 +24,7 @@ class FilamizerServiceProvider extends PackageServiceProvider
             ->hasConfigFile()
             ->hasViews()
             ->hasTranslations()
-            ->hasCommand(InstallCommand::class);
+            ->hasCommands([InstallCommand::class, CleanCommand::class]);
     }
 
     public function packageRegistered(): void
@@ -41,7 +42,9 @@ class FilamizerServiceProvider extends PackageServiceProvider
         $this->app->scoped(NavigationManager::class, fn (): NavigationManager => new StudioNavigationManager);
 
         FilamentAsset::register([
-            StudioCss::make('filamizer', __DIR__.'/../resources/dist/filamizer.css'),
-        ], package: 'filamizer/filamizer');
+            StudioCss::make('apariencia', __DIR__.'/../resources/dist/apariencia.css'),
+            // Lato embebida: solo se enlaza cuando es la fuente elegida.
+            StudioCss::make('apariencia-fonts', __DIR__.'/../resources/dist/apariencia-fonts.css')->loadedOnRequest(),
+        ], package: 'capitalsafi/filament-apariencia');
     }
 }

@@ -1,6 +1,6 @@
 <?php
 
-namespace Filamizer\Tests\Fixtures;
+namespace CapitalSafi\Apariencia\Tests\Fixtures;
 
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;

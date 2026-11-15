@@ -1,8 +1,8 @@
 <?php
 
-namespace Filamizer\Filament;
+namespace CapitalSafi\Apariencia\Filament;
 
-use Filamizer\FilamizerPlugin;
+use CapitalSafi\Apariencia\AparienciaPlugin;
 use Filament\Schemas\Components\Tabs\Tab;
 
 /**
@@ -15,7 +15,7 @@ class StudioAppearanceTab
         return Tab::make(__('Dashboard Appearance & Design System'))
             ->icon('heroicon-o-swatch')
             ->statePath('studio')
-            ->visible(fn (): bool => FilamizerPlugin::get()?->userCanCustomize() ?? false)
+            ->visible(fn (): bool => AparienciaPlugin::get()?->userCanCustomize() ?? false)
             ->schema(StudioAppearanceEditor::components(forUser: false));
     }
 }

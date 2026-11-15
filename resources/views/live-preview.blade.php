@@ -1,13 +1,13 @@
 @php
     $statePath = $getStatePath();
-    $lightImage = \Filamizer\Support\StudioTheme::backdropImageUrl();
-    $darkImage = \Filamizer\Support\StudioTheme::backdropImageUrl(dark: true);
+    $lightImage = \CapitalSafi\Apariencia\Support\StudioTheme::backdropImageUrl();
+    $darkImage = \CapitalSafi\Apariencia\Support\StudioTheme::backdropImageUrl(dark: true);
 
     $previewConfig = [
-        'spacing' => collect(config('filamizer.densities'))->map(fn ($d) => $d['spacing'])->all(),
-        'radii' => collect(config('filamizer.radii'))->map(fn ($r) => collect($r)->only(['sm', 'md', 'lg', 'xl'])->all())->all(),
-        'fontSizes' => collect(config('filamizer.font_sizes'))->map(fn ($s) => $s['size'])->all(),
-        'semantic' => \Filamizer\Support\StudioTheme::SEMANTIC_COLORS,
+        'spacing' => collect(config('apariencia.densities'))->map(fn ($d) => $d['spacing'])->all(),
+        'radii' => collect(config('apariencia.radii'))->map(fn ($r) => collect($r)->only(['sm', 'md', 'lg', 'xl'])->all())->all(),
+        'fontSizes' => collect(config('apariencia.font_sizes'))->map(fn ($s) => $s['size'])->all(),
+        'semantic' => \CapitalSafi\Apariencia\Support\StudioTheme::SEMANTIC_COLORS,
     ];
 
     $messages = [
@@ -24,7 +24,7 @@
         config: @js($previewConfig),
         messages: @js($messages),
         warnings: [],
-        images: { light: @js($lightImage ? \Filamizer\Support\StudioTheme::cssUrl($lightImage) : 'none'), dark: @js($darkImage ? \Filamizer\Support\StudioTheme::cssUrl($darkImage) : 'none') },
+        images: { light: @js($lightImage ? \CapitalSafi\Apariencia\Support\StudioTheme::cssUrl($lightImage) : 'none'), dark: @js($darkImage ? \CapitalSafi\Apariencia\Support\StudioTheme::cssUrl($darkImage) : 'none') },
         motionReduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
         hexPattern: /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/,
         // Share of the picked color per shade; light shades mix with white, dark ones with black.
@@ -197,6 +197,8 @@
         },
 
         loadFont(font) {
+            // Las fuentes incluidas en el paquete (Lato) ya están cargadas.
+            if (@js(config('apariencia.local_fonts', [])).includes(font)) return
             if (document.querySelector(`link[data-studio-font='${font}']`)) return
 
             const link = document.createElement('link')
@@ -211,7 +213,7 @@
     <div class="fi-studio-notice">
         <x-filament::icon icon="heroicon-o-eye" class="fi-studio-icon" />
         <span>
-            {{ $this instanceof \Filamizer\Filament\Pages\MyAppearance
+            {{ $this instanceof \CapitalSafi\Apariencia\Filament\Pages\MyAppearance
                 ? __('Changes preview live on this page. Save to keep them for you.')
                 : __('Changes preview live on this page. Save to apply them for everyone.') }}
         </span>

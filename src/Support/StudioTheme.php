@@ -1,6 +1,6 @@
 <?php
 
-namespace Filamizer\Support;
+namespace CapitalSafi\Apariencia\Support;
 
 use Filament\Enums\ThemeMode;
 use Filament\Support\Colors\Color;
@@ -26,7 +26,7 @@ class StudioTheme
 
     public static function default(string $key): mixed
     {
-        return config("filamizer.defaults.{$key}");
+        return config("apariencia.defaults.{$key}");
     }
 
     public static function isHex(mixed $value): bool
@@ -99,9 +99,27 @@ class StudioTheme
         return static::isRtlLocale($locale) ? static::latinFont() : static::arabicFont();
     }
 
+    /**
+     * Fuentes incluidas en el paquete (Lato): se sirven embebidas y nunca se
+     * piden a Google Fonts.
+     */
+    public static function isLocalFont(?string $family = null): bool
+    {
+        return in_array($family ?? static::fontFor(), config('apariencia.local_fonts', []), true);
+    }
+
+    /**
+     * La fuente secundaria (árabe) solo se carga en idiomas RTL; en español no
+     * aporta nada y obligaba a pedir una fuente a Google en cada página.
+     */
+    public static function needsSecondaryFont(?string $locale = null): bool
+    {
+        return static::isRtlLocale($locale) && static::secondaryFontFor($locale) !== static::fontFor($locale);
+    }
+
     public static function fontStack(?string $locale = null): string
     {
-        return collect([static::fontFor($locale), static::secondaryFontFor($locale)])
+        return collect([static::fontFor($locale), ...(static::needsSecondaryFont($locale) ? [static::secondaryFontFor($locale)] : [])])
             ->unique()
             ->map(fn (string $font) => "'{$font}'")
             ->push('ui-sans-serif', 'system-ui', 'sans-serif')
@@ -110,12 +128,12 @@ class StudioTheme
 
     public static function rootFontSize(): string
     {
-        return config('filamizer.font_sizes.'.static::option('font_size', 'font_sizes').'.size');
+        return config('apariencia.font_sizes.'.static::option('font_size', 'font_sizes').'.size');
     }
 
     public static function spacing(): string
     {
-        return config('filamizer.densities.'.static::option('density', 'densities').'.spacing');
+        return config('apariencia.densities.'.static::option('density', 'densities').'.spacing');
     }
 
     /**
@@ -123,7 +141,7 @@ class StudioTheme
      */
     public static function radii(): array
     {
-        $radius = config('filamizer.radii.'.static::option('radius', 'radii'));
+        $radius = config('apariencia.radii.'.static::option('radius', 'radii'));
 
         return collect($radius)->only(['sm', 'md', 'lg', 'xl'])->all();
     }
@@ -150,6 +168,34 @@ class StudioTheme
             'dark' => ThemeMode::Dark,
             default => ThemeMode::System,
         };
+    }
+
+    public static function hasTopbar(): bool
+    {
+        return filter_var(static::value('topbar'), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE)
+            ?? (bool) static::default('topbar');
+    }
+
+    public static function faviconUrl(): ?string
+    {
+        $path = static::value('favicon');
+
+        if (! is_string($path) || $path === '') {
+            return null;
+        }
+
+        return rescue(fn () => Storage::disk(config('apariencia.brand_disk'))->url($path), null, false);
+    }
+
+    /**
+     * Color de los íconos o del ítem activo del sidebar para un modo; null
+     * significa "automático" (sigue al gris y al primario del tema).
+     */
+    public static function sidebarColor(string $key, bool $dark = false): ?string
+    {
+        $value = static::value(($dark ? 'dark_' : '').$key);
+
+        return static::isHex($value) ? $value : null;
     }
 
     public static function skin(bool $dark = false): string
@@ -183,7 +229,7 @@ class StudioTheme
             return null;
         }
 
-        return rescue(fn () => Storage::disk(config('filamizer.backdrop_disk'))->url($path), null, false);
+        return rescue(fn () => Storage::disk(config('apariencia.backdrop_disk'))->url($path), null, false);
     }
 
     public static function isAuroraAnimated(bool $dark = false): bool
@@ -207,7 +253,7 @@ class StudioTheme
      */
     public static function range(string $key): int
     {
-        [$min, $max] = config("filamizer.ranges.{$key}");
+        [$min, $max] = config("apariencia.ranges.{$key}");
         $value = static::value($key);
 
         return is_numeric($value) ? max($min, min($max, (int) $value)) : static::default($key);
@@ -232,16 +278,16 @@ class StudioTheme
         $clean = [];
 
         foreach ($values as $key => $value) {
-            $default = config("filamizer.defaults.{$key}");
+            $default = config("apariencia.defaults.{$key}");
 
             if (isset($options[$key])) {
                 if ($value === null && in_array($key, ['preset', 'dark_preset'], true)) {
                     $clean[$key] = null;
-                } elseif (in_array($value, array_keys(config("filamizer.{$options[$key]}", [])), true)) {
+                } elseif (in_array($value, array_keys(config("apariencia.{$options[$key]}", [])), true)) {
                     $clean[$key] = $value;
                 }
-            } elseif (config()->has("filamizer.ranges.{$key}")) {
-                [$min, $max] = config("filamizer.ranges.{$key}");
+            } elseif (config()->has("apariencia.ranges.{$key}")) {
+                [$min, $max] = config("apariencia.ranges.{$key}");
 
                 if (is_numeric($value)) {
                     $clean[$key] = max($min, min($max, (int) $value));
@@ -254,7 +300,7 @@ class StudioTheme
                 }
             } elseif ($key === 'user_skins') {
                 if (is_array($value)) {
-                    $clean[$key] = array_values(array_intersect($value, array_keys(config('filamizer.skins', []))));
+                    $clean[$key] = array_values(array_intersect($value, array_keys(config('apariencia.skins', []))));
                 }
             } elseif (in_array($key, ['aurora_animated', 'dark_aurora_animated', 'glass_auto_readability', 'dark_glass_auto_readability'], true)) {
                 $boolean = filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
@@ -262,7 +308,22 @@ class StudioTheme
                 if ($boolean !== null) {
                     $clean[$key] = $boolean;
                 }
-            } elseif (in_array($key, ['backdrop_image', 'dark_backdrop_image'], true) || $key === 'navigation_layout') {
+            } elseif ($key === 'topbar') {
+                $boolean = filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+
+                if ($boolean !== null) {
+                    $clean[$key] = $boolean;
+                }
+            } elseif (in_array($key, ['sidebar_icon_color', 'dark_sidebar_icon_color', 'sidebar_active_color', 'dark_sidebar_active_color'], true)) {
+                // Opcionales: vacío = automático; cualquier otro valor debe ser hexadecimal.
+                if (blank($value)) {
+                    $clean[$key] = null;
+                } elseif (static::isHex($value)) {
+                    $clean[$key] = $value;
+                }
+            } elseif (in_array($key, StudioAssets::KEYS, true)) {
+                $clean[$key] = StudioAssets::cleanPath($key, $value);
+            } elseif ($key === 'navigation_layout') {
                 $clean[$key] = $value;
             } elseif (is_string($default) && str_starts_with($default, '#')) {
                 if (static::isHex($value)) {
@@ -302,7 +363,7 @@ class StudioTheme
     protected static function option(string $key, string $configList): string
     {
         $value = static::value($key);
-        $allowed = array_keys(config("filamizer.{$configList}", []));
+        $allowed = array_keys(config("apariencia.{$configList}", []));
 
         return in_array($value, $allowed, true) ? $value : static::default($key);
     }

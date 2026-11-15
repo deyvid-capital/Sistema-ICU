@@ -1,13 +1,13 @@
 <?php
 
-namespace Filamizer\Filament\Pages;
+namespace CapitalSafi\Apariencia\Filament\Pages;
 
 use BackedEnum;
-use Filamizer\Concerns\InteractsWithStudioSettings;
-use Filamizer\Filament\StudioAppearanceTab;
-use Filamizer\Filament\StudioSidebarTab;
-use Filamizer\Settings\StudioSettings;
-use Filamizer\FilamizerPlugin;
+use CapitalSafi\Apariencia\AparienciaPlugin;
+use CapitalSafi\Apariencia\Concerns\InteractsWithStudioSettings;
+use CapitalSafi\Apariencia\Filament\StudioAppearanceTab;
+use CapitalSafi\Apariencia\Filament\StudioSidebarTab;
+use CapitalSafi\Apariencia\Settings\StudioSettings;
 use Filament\Facades\Filament;
 use Filament\Pages\SettingsPage;
 use Filament\Schemas\Components\Tabs;
@@ -21,13 +21,18 @@ class ManageAppearance extends SettingsPage
 
     protected static string $settings = StudioSettings::class;
 
-    protected static ?string $slug = 'filamizer';
+    protected static ?string $slug = 'apariencia';
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-swatch';
 
+    public static function shouldRegisterNavigation(): bool
+    {
+        return (AparienciaPlugin::get()?->hasSettingsNavigation() ?? false) && static::canAccess();
+    }
+
     public static function canAccess(): bool
     {
-        $plugin = FilamizerPlugin::get();
+        $plugin = AparienciaPlugin::get();
 
         return Filament::auth()->check()
             && ($plugin?->hasSettingsPage() ?? false)

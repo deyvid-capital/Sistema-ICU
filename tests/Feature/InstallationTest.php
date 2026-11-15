@@ -1,28 +1,31 @@
 <?php
 
-namespace Filamizer\Tests\Feature;
+namespace CapitalSafi\Apariencia\Tests\Feature;
 
-use Filamizer\Models\StudioProfile;
-use Filamizer\Settings\StudioSettings;
-use Filamizer\Tests\TestCase;
+use CapitalSafi\Apariencia\Models\StudioProfile;
+use CapitalSafi\Apariencia\Settings\StudioSettings;
+use CapitalSafi\Apariencia\Tests\TestCase;
 use Illuminate\Support\Facades\Schema;
 
 class InstallationTest extends TestCase
 {
-    public function test_fresh_install_uses_the_generic_indigo_preset_in_both_modes(): void
+    public function test_fresh_install_uses_the_capital_safi_preset_and_lato_in_both_modes(): void
     {
         $this->install();
         $settings = app(StudioSettings::class)->refresh();
-        $this->assertSame('royal_indigo', $settings->preset);
-        $this->assertSame('royal_indigo', $settings->dark_preset);
-        $this->assertSame('#4F46E5', $settings->primary);
-        $this->assertSame('#4F46E5', $settings->dark_primary);
-        $this->assertSame('#F9FAFB', $settings->background);
-        $this->assertSame('#111827', $settings->dark_surface);
+        $this->assertSame('capital_safi', $settings->preset);
+        $this->assertSame('capital_safi', $settings->dark_preset);
+        $this->assertSame('#003973', $settings->primary);
+        $this->assertSame('#003973', $settings->dark_primary);
+        $this->assertSame('#F8FAFC', $settings->background);
+        $this->assertSame('#0F172A', $settings->dark_surface);
+        $this->assertSame('Lato', $settings->font_latin);
+        $this->assertFalse($settings->topbar);
+        $this->assertNull($settings->favicon);
         $this->assertSame([
-            'corporate_navy', 'royal_indigo', 'forest_emerald', 'sunset_crimson',
+            'capital_safi', 'corporate_navy', 'royal_indigo', 'forest_emerald', 'sunset_crimson',
             'modern_purple', 'amber', 'slate',
-        ], array_keys(config('filamizer.themes')));
+        ], array_keys(config('apariencia.themes')));
     }
 
     public function test_installer_leaves_unrelated_application_migrations_pending(): void
@@ -48,10 +51,10 @@ PHP);
 
     public function test_default_install_publishes_the_runtime_stylesheet(): void
     {
-        $this->artisan('filamizer:install', ['--no-interaction' => true])->assertSuccessful();
-        $published = public_path('css/filamizer/filamizer/filamizer.css');
+        $this->artisan('apariencia:install', ['--no-interaction' => true])->assertSuccessful();
+        $published = public_path('css/capitalsafi/filament-apariencia/apariencia.css');
         $this->assertFileExists($published);
-        $this->assertSame(hash_file('sha256', dirname(__DIR__, 2).'/resources/dist/filamizer.css'), hash_file('sha256', $published));
+        $this->assertSame(hash_file('sha256', dirname(__DIR__, 2).'/resources/dist/apariencia.css'), hash_file('sha256', $published));
     }
 
     public function test_fresh_install_builds_its_storage_and_is_repeatable(): void
@@ -76,14 +79,14 @@ PHP);
 
     public function test_non_interactive_install_does_not_migrate_unless_requested(): void
     {
-        $this->artisan('filamizer:install', ['--no-assets' => true, '--no-interaction' => true])->assertSuccessful();
+        $this->artisan('apariencia:install', ['--no-assets' => true, '--no-interaction' => true])->assertSuccessful();
         $this->assertFalse(Schema::hasTable('settings'));
     }
 
     public function test_unsupported_repository_returns_a_failure_instead_of_claiming_success(): void
     {
         config()->set('settings.repositories.database.table', 'custom_settings');
-        $this->artisan('filamizer:install', [
+        $this->artisan('apariencia:install', [
             '--migrate' => true, '--no-assets' => true, '--no-interaction' => true,
         ])->assertFailed();
         $this->assertFalse(Schema::hasTable('studio_profiles'));

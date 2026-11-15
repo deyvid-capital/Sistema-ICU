@@ -1,12 +1,12 @@
 <?php
 
-namespace Filamizer\Filament\Pages;
+namespace CapitalSafi\Apariencia\Filament\Pages;
 
-use Filamizer\Concerns\ManagesStudioAppearance;
-use Filamizer\Filament\StudioAppearanceEditor;
-use Filamizer\Settings\StudioSettings;
-use Filamizer\FilamizerPlugin;
-use Filamizer\Support\StudioPreferences;
+use CapitalSafi\Apariencia\AparienciaPlugin;
+use CapitalSafi\Apariencia\Concerns\ManagesStudioAppearance;
+use CapitalSafi\Apariencia\Filament\StudioAppearanceEditor;
+use CapitalSafi\Apariencia\Settings\StudioSettings;
+use CapitalSafi\Apariencia\Support\StudioPreferences;
 use Filament\Facades\Filament;
 use Filament\Pages\SettingsPage;
 use Filament\Schemas\Components\Group;
@@ -24,15 +24,15 @@ class MyAppearance extends SettingsPage
 
     protected static string $settings = StudioSettings::class;
 
-    protected static ?string $slug = 'my-appearance';
+    protected static ?string $slug = 'mi-apariencia';
 
     protected static bool $shouldRegisterNavigation = false;
 
     public static function canAccess(): bool
     {
         return Filament::auth()->check()
-            && FilamizerPlugin::get() !== null
-            && FilamizerPlugin::get()->hasPersonalAppearance()
+            && AparienciaPlugin::get() !== null
+            && AparienciaPlugin::get()->hasPersonalAppearance()
             && StudioPreferences::isUserCustomizationEnabled();
     }
 

@@ -15,7 +15,7 @@ return new class extends SettingsMigration
     {
         foreach ($this->keys as $key) {
             $row = DB::table('settings')->where('group', 'studio')->where('name', $key)->first();
-            $value = $row ? json_decode($row->payload, true) : config("filamizer.defaults.{$key}");
+            $value = $row ? json_decode($row->payload, true) : config("apariencia.defaults.{$key}");
             $this->migrator->add("studio.dark_{$key}", $value);
         }
 

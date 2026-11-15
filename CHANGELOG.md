@@ -1,19 +1,43 @@
 # Changelog
 
+## Unreleased (fork Capital SAFI)
+
+- Fork renombrado a `capitalsafi/filament-apariencia` (namespace
+  `CapitalSafi\Apariencia`, plugin `AparienciaPlugin`, rutas `/apariencia` y
+  `/mi-apariencia`). Se conservan las tablas `studio_*` y el grupo `studio`.
+- Traducción completa al español (`resources/lang/es.json`).
+- Lato embebida como fuente por defecto, sin internet; las fuentes de Google
+  siguen disponibles. La fuente árabe solo se carga en idiomas RTL.
+- `user_id` como texto: admite usuarios con ID entero, UUID y ULID. Antes, en
+  PostgreSQL, la consulta fallida abortaba la transacción del request.
+- Barra superior activable desde el editor; el menú de usuario (con el selector
+  de modo claro/oscuro) se mueve con ella.
+- Subida de favicon con respaldo al favicon del panel.
+- Color de íconos y de resaltado del ítem activo del sidebar, por modo.
+- Las imágenes reemplazadas, quitadas o restablecidas se borran del disco si
+  ningún perfil ni usuario las usa; comando `apariencia:limpiar`.
+- Validación de tipo y tamaño de imágenes y de rutas dentro de su carpeta.
+- Preset por defecto «Capital SAFI» (`#003973`, gris Slate).
+- El editor global aparece en el menú de usuario («Apariencia del panel»).
+- El organizador del sidebar conserva etiquetas guardadas en otros idiomas.
+- Documentación en español (README y `docs/MANTENIMIENTO.md`).
+
+## Historial del paquete original (filamizer/filamizer)
+
 ## Unreleased
 
 - Pin CI actions to verified commit hashes, restrict token permissions and add
   scheduled dependency auditing, Dependabot updates and a security policy.
 
-- Use `filamizer/filamizer` as the Composer package and asset vendor identity.
+- Use `capitalsafi/filament-apariencia` as the Composer package and asset vendor identity.
 
-- License Filamizer under MIT, copyright 2026 Mohamed Abdallah.
+- License Apariencia under MIT, copyright 2026 Mohamed Abdallah.
 
 - Rename the public package, PHP namespace, installer, configuration, asset and
-  view paths to Filamizer while retaining persisted settings/profile identifiers.
-- Add refreshed Filamizer listing artwork and development-upgrade instructions.
+  view paths to Apariencia while retaining persisted settings/profile identifiers.
+- Add refreshed Apariencia listing artwork and development-upgrade instructions.
 
-- Establish an independent Filamizer package and PHP namespace.
+- Establish an independent Apariencia package and PHP namespace.
 - Remove branded presets and warm neutral palette; use Royal Indigo defaults.
 - Include independent light/dark appearance, five skins, backgrounds, typography,
   sidebar customization, shared profiles and personal profiles.

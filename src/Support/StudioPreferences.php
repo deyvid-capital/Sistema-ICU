@@ -1,9 +1,9 @@
 <?php
 
-namespace Filamizer\Support;
+namespace CapitalSafi\Apariencia\Support;
 
-use Filamizer\Models\StudioUserPreference;
-use Filamizer\Settings\StudioSettings;
+use CapitalSafi\Apariencia\Models\StudioUserPreference;
+use CapitalSafi\Apariencia\Settings\StudioSettings;
 use Filament\Facades\Filament;
 use Illuminate\Support\Arr;
 
@@ -16,7 +16,7 @@ class StudioPreferences
 {
     protected ?array $overrides = null;
 
-    protected int|string|null $overridesFor = null;
+    protected ?string $overridesFor = null;
 
     public static function make(): static
     {
@@ -56,7 +56,7 @@ class StudioPreferences
      */
     public function userOverrides(): array
     {
-        $userId = rescue(fn () => Filament::auth()->id(), null, false);
+        $userId = static::userKey(rescue(fn () => Filament::auth()->id(), null, false));
 
         if ($this->overrides !== null && $this->overridesFor === $userId) {
             return $this->overrides;
@@ -78,6 +78,7 @@ class StudioPreferences
      */
     public function saveForUser(int|string $userId, array $values): void
     {
+        $userId = static::userKey($userId);
         $global = $this->globalValues();
 
         $overrides = collect(StudioTheme::sanitizeValues(static::cleanOverrides($values)))
@@ -100,11 +101,20 @@ class StudioPreferences
     }
 
     /**
+     * user_id se guarda como texto para admitir IDs numéricos, UUID y ULID; las
+     * consultas deben usar el mismo tipo o PostgreSQL rechaza la comparación.
+     */
+    public static function userKey(int|string|null $userId): ?string
+    {
+        return $userId === null || $userId === '' ? null : (string) $userId;
+    }
+
+    /**
      * @return array<int, string>
      */
     public static function userKeys(): array
     {
-        return config('filamizer.user_keys', []);
+        return config('apariencia.user_keys', []);
     }
 
     /**
@@ -114,7 +124,7 @@ class StudioPreferences
     {
         $skins = rescue(fn () => app(StudioSettings::class)->user_skins, null, false) ?? StudioTheme::default('user_skins') ?? [];
 
-        return array_values(array_intersect($skins, array_keys(config('filamizer.skins', []))));
+        return array_values(array_intersect($skins, array_keys(config('apariencia.skins', []))));
     }
 
     public static function isUserCustomizationEnabled(): bool

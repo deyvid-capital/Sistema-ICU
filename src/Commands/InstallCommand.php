@@ -1,6 +1,6 @@
 <?php
 
-namespace Filamizer\Commands;
+namespace CapitalSafi\Apariencia\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Schema;
@@ -9,24 +9,24 @@ use Spatie\LaravelSettings\LaravelSettingsServiceProvider;
 
 class InstallCommand extends Command
 {
-    protected $signature = 'filamizer:install
-        {--force : Overwrite published config and allow migrations in production}
-        {--migrate : Run Filamizer migrations without prompting}
-        {--no-assets : Skip publishing Filament assets}';
+    protected $signature = 'apariencia:install
+        {--force : Sobrescribe la configuración publicada y permite migrar en producción}
+        {--migrate : Ejecuta las migraciones de Apariencia sin preguntar}
+        {--no-assets : No publica los assets de Filament}';
 
-    protected $description = 'Publish Filamizer configuration and assets, optionally migrate its storage';
+    protected $description = 'Publica la configuración y los assets de Apariencia y, opcionalmente, migra sus tablas';
 
     public function handle(): int
     {
         if ($this->call('vendor:publish', [
-            '--tag' => 'filamizer-config',
+            '--tag' => 'apariencia-config',
             '--force' => (bool) $this->option('force'),
         ]) !== self::SUCCESS) {
             return self::FAILURE;
         }
 
         $migrate = $this->option('migrate')
-            || ($this->input->isInteractive() && $this->confirm('Run Filamizer migrations now?', true));
+            || ($this->input->isInteractive() && $this->confirm('¿Ejecutar ahora las migraciones de Apariencia?', true));
 
         if ($migrate && $this->migrateStudio() !== self::SUCCESS) {
             return self::FAILURE;
@@ -36,10 +36,10 @@ class InstallCommand extends Command
             return self::FAILURE;
         }
 
-        $this->info('Filamizer configured. Register FilamizerPlugin::make()->canCustomize(...) on your panel.');
+        $this->info('Apariencia configurada. Registra AparienciaPlugin::make()->canCustomize(...) en tu panel.');
 
         if (! $migrate) {
-            $this->warn('Database migrations were skipped. Run filamizer:install --migrate before using the editors.');
+            $this->warn('Se omitieron las migraciones. Ejecuta apariencia:install --migrate antes de usar los editores.');
         }
 
         return self::SUCCESS;
@@ -50,7 +50,7 @@ class InstallCommand extends Command
         // Historical Studio migrations use Spatie's default database table.
         if (config('settings.default_repository', 'database') !== 'database'
             || ! in_array(config('settings.repositories.database.table'), [null, 'settings'], true)) {
-            $this->error('Filamizer currently requires the default database settings repository and settings table.');
+            $this->error('Apariencia requiere el repositorio de settings por defecto (base de datos) y la tabla settings.');
 
             return self::FAILURE;
         }
