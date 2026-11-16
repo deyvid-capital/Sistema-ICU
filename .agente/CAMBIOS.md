@@ -3,6 +3,8 @@
 Lo más nuevo arriba. Una línea por cambio: fecha · quién · qué · tarea.
 
 ## 2026-11-15
+- Claude Code · Fix: la vista previa en vivo generaba la escala 50–950 mezclando con negro/blanco y el servidor usa `Color::generatePalette` (solo conserva el tono; luminosidad fija por tono). Con primarios oscuros (Azul SAFI) el `--primary-700` del botón Guardar salía casi negro hasta refrescar. `live-preview.blade.php` ahora replica la fórmula OKLCH de Filament (verificado: mismo valor que el servidor).
+- Claude Code · Fix: error de Alpine en las tarjetas de tema (`@js($key)` dentro de los atributos de `<x-apariencia::theme-card>` no se compila y llegaba literal al navegador). Los `x-bind` pasan a `theme-card.blade.php`; test de regresión `test_theme_cards_render_valid_alpine_expressions`.
 - Claude Code · T6.1 y T7 aprobadas (REV-T6.1, REV-T7). **PLAN-001 cerrado.** Pendientes: tag, tests de logo_plate, OBS-005/002/003/006.
 - Claude Code · Reentrega de T4 y T5 aprobada. T6 hecha (REV-T6): sin observaciones altas; nueva T6.1 (CSS de badges y textos de relleno) y OBS-005 (logo en oscuro).
 - Claude Code · Revisión de T3 (aprobada), T4 y T5 (con cambios): REV-T3, REV-T4, REV-T5. Fallo alto: las opciones de ToggleButtons se ven todas seleccionadas.

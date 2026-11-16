@@ -90,6 +90,20 @@ class CapitalSafiTest extends TestCase
             ->assertDontSee('family=Cairo', false);
     }
 
+    /**
+     * Blade no compila directivas dentro de los atributos de una etiqueta
+     * `<x-componente>`: un `@js(...)` ahí llega tal cual al navegador y rompe Alpine.
+     */
+    public function test_theme_cards_render_valid_alpine_expressions(): void
+    {
+        $this->actingAs($this->manager(), 'studio');
+
+        $this->get(ManageAppearance::getUrl())
+            ->assertOk()
+            ->assertDontSee('@js(', false)
+            ->assertSee("selected === 'safi'", false);
+    }
+
     public function test_removed_skins_and_backdrops_fall_back_to_defaults(): void
     {
         $this->setStudio([

@@ -26,6 +26,8 @@
     wire:loading.attr="disabled"
     wire:target="applyStudioTheme"
     aria-pressed="{{ $selected ? 'true' : 'false' }}"
+    x-bind:class="{ 'fi-studio-theme-card--selected': selected === @js($themeKey) }"
+    x-bind:aria-pressed="selected === @js($themeKey) ? 'true' : 'false'"
 >
     <span class="fi-studio-theme-card__previews" aria-hidden="true">
         <span class="fi-studio-theme-card__mini" style="background-color: {{ $lightBg }}">

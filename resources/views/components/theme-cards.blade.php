@@ -39,8 +39,6 @@
                 :description="isset($theme['description']) ? __($theme['description']) : null"
                 :light="$light"
                 :dark="$dark"
-                x-bind:class="{ 'fi-studio-theme-card--selected': selected === @js($key) }"
-                x-bind:aria-pressed="selected === @js($key) ? 'true' : 'false'"
             />
         @endforeach
     </div>

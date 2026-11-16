@@ -23,8 +23,11 @@
         warnings: [],
         images: { light: @js($lightImage ? \CapitalSafi\Apariencia\Support\StudioTheme::cssUrl($lightImage) : 'none'), dark: @js($darkImage ? \CapitalSafi\Apariencia\Support\StudioTheme::cssUrl($darkImage) : 'none') },
         hexPattern: /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/,
-        // Share of the picked color per shade; light shades mix with white, dark ones with black.
-        mixes: { 50: [10, 'white'], 100: [20, 'white'], 200: [35, 'white'], 300: [55, 'white'], 400: [78, 'white'], 500: [100, 'white'], 600: [85, 'black'], 700: [70, 'black'], 800: [56, 'black'], 900: [44, 'black'], 950: [30, 'black'] },
+        // Same scale as Filament's Color::generatePalette() (used by the server after
+        // saving): only the hue of the picked color is kept; each shade has a fixed
+        // OKLCH lightness and chroma. Mixing with black instead made dark colors
+        // such as Azul SAFI turn almost black in the preview.
+        shades: { 50: [0.97717647058824, 0.01395454545455], 100: [0.95035294117647, 0.03272727272727], 200: [0.90547058823529, 0.06318181818182], 300: [0.84047058823529, 0.10604545454546], 400: [0.75352941176471, 0.15027272727273], 500: [0.68270588235294, 0.17009090909091], 600: [0.59782352941176, 0.16913636363636], 700: [0.51494117647059, 0.14940909090909], 800: [0.44611764705882, 0.12331818181818], 900: [0.39458823529412, 0.09963636363636], 950: [0.27788235294118, 0.07136363636364] },
 
         init() {
             this.$watch('$wire.{{ $statePath }}', (state) => this.apply(state))
@@ -37,6 +40,35 @@
 
         destroy() {
             this.modeObserver?.disconnect()
+        },
+
+        palette(hex) {
+            const { chroma, hue } = this.toOklch(hex)
+            const isAchromatic = chroma < 0.03
+
+            return Object.fromEntries(Object.entries(this.shades).map(([shade, [lightness, shadeChroma]]) => [
+                shade,
+                `oklch(${lightness} ${isAchromatic ? 0 : shadeChroma} ${hue})`,
+            ]))
+        },
+
+        toOklch(hex) {
+            let value = hex.slice(1)
+            if (value.length === 3) value = [...value].map((c) => c + c).join('')
+
+            const linear = [0, 2, 4].map((i) => {
+                const c = parseInt(value.slice(i, i + 2), 16) / 255
+                return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+            })
+            const [r, g, b] = linear
+            const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
+            const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
+            const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
+            const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s
+            const bb = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
+            const hue = (Math.atan2(bb, a) * 180 / Math.PI + 360) % 360
+
+            return { chroma: Math.sqrt(a * a + bb * bb), hue: Math.round(hue * 1000) / 1000 }
         },
 
         apply(state) {
@@ -59,8 +91,8 @@
 
                 if (! this.hexPattern.test(color ?? '')) continue
 
-                for (const [shade, [share, base]] of Object.entries(this.mixes)) {
-                    root.setProperty(`--${name}-${shade}`, share === 100 ? color : `color-mix(in oklab, ${color} ${share}%, ${base})`)
+                for (const [shade, value] of Object.entries(this.palette(color))) {
+                    root.setProperty(`--${name}-${shade}`, value)
                 }
             }
 
