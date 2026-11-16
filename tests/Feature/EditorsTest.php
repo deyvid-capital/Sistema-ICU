@@ -151,14 +151,14 @@ class EditorsTest extends TestCase
     public function test_styles_emit_logo_plate_data_attribute_when_enabled(): void
     {
         $this->install();
-        app(StudioSettings::class)->fill(['logo_plate' => true])->save();
+        app(StudioSettings::class)->fill(['logo_plate' => 'always'])->save();
         StudioPreferences::make()->forget();
 
         $this->assertTrue(StudioTheme::logoPlate());
         $html = view('apariencia::styles')->render();
         $this->assertStringContainsString("studioLogoPlate = '1'", $html);
 
-        app(StudioSettings::class)->fill(['logo_plate' => false])->save();
+        app(StudioSettings::class)->fill(['logo_plate' => 'never'])->save();
         StudioPreferences::make()->forget();
 
         $this->assertFalse(StudioTheme::logoPlate());

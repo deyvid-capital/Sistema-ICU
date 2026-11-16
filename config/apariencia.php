@@ -322,13 +322,67 @@ return [
 
     'brand_directory' => 'apariencia/marca',
 
+    /*
+    |--------------------------------------------------------------------------
+    | Imágenes (ruta segura)
+    |--------------------------------------------------------------------------
+    |
+    | Sin SVG ni ICO (D6/D7). El tipo se decide por contenido; la salida se
+    | recodifica con spatie/image. driver: gd | imagick | null (autodetecta).
+    |
+    */
+
+    'images' => [
+        'driver' => null,
+        'profiles' => [
+            'logo' => [
+                'max_kb' => 2048,
+                'max_megapixels' => 16,
+                'mime_types' => ['image/png', 'image/jpeg', 'image/webp'],
+                'min_width' => 1,
+                'min_height' => 1,
+                'max_width' => 4096,
+                'max_height' => 4096,
+                'max_edge' => 1024,
+                'quality' => 90,
+                'output' => 'webp',
+            ],
+            'favicon' => [
+                'max_kb' => 1024,
+                'max_megapixels' => 4,
+                'mime_types' => ['image/png', 'image/webp'],
+                'min_width' => 180,
+                'min_height' => 180,
+                'max_width' => 2048,
+                'max_height' => 2048,
+                'square' => true,
+                'square_tolerance' => 0.05,
+                'output' => 'png',
+            ],
+            'backdrop' => [
+                'max_kb' => 4096,
+                'max_megapixels' => 24,
+                'mime_types' => ['image/png', 'image/jpeg', 'image/webp'],
+                'min_width' => 1,
+                'min_height' => 1,
+                'max_width' => 8000,
+                'max_height' => 8000,
+                'max_edge' => 2560,
+                'quality' => 82,
+                'output' => 'webp',
+            ],
+        ],
+    ],
+
+    // Compatibilidad con helpers antiguos del editor (límites del perfil favicon).
     'favicon' => [
-        'max_kb' => 512,
-        'mime_types' => ['image/png', 'image/x-icon', 'image/vnd.microsoft.icon', 'image/svg+xml'],
+        'max_kb' => 1024,
+        'mime_types' => ['image/png', 'image/webp'],
     ],
 
     'backdrop_image' => [
         'max_kb' => 4096,
+        'mime_types' => ['image/png', 'image/jpeg', 'image/webp'],
     ],
 
     /*
@@ -435,11 +489,15 @@ return [
             950 => '#020617',
         ],
 
-        // Capital SAFI: barra superior, favicon y colores del sidebar. Los
+        // Capital SAFI: barra superior, marca y colores del sidebar. Los
         // colores del sidebar en null siguen a los del tema (gris y primario).
         'topbar' => false,
-        'logo_plate' => true,
+        'logo_light' => null,
+        'logo_dark' => null,
+        'logo_height' => '2.5rem',
+        'logo_plate' => 'auto',
         'favicon' => null,
+        'favicon_touch' => null,
         'sidebar_icon_color' => null,
         'dark_sidebar_icon_color' => null,
         'sidebar_active_color' => '#003973',

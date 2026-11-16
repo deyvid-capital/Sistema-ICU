@@ -6,6 +6,7 @@ use CapitalSafi\Apariencia\AparienciaPlugin;
 use CapitalSafi\Apariencia\Concerns\ManagesStudioAppearance;
 use CapitalSafi\Apariencia\Filament\StudioAppearanceEditor;
 use CapitalSafi\Apariencia\Settings\StudioSettings;
+use CapitalSafi\Apariencia\Support\StudioAppearanceEvents;
 use CapitalSafi\Apariencia\Support\StudioPreferences;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -84,8 +85,20 @@ class MyAppearance extends SettingsPage
         abort_unless(static::canAccess(), 403);
 
         $data = $this->form->getState();
+        $preferences = StudioPreferences::make();
+        $before = $preferences->userOverrides();
+        $after = Arr::only($data['studio'] ?? [], StudioPreferences::userKeys());
 
-        StudioPreferences::make()->saveForUser(Filament::auth()->id(), Arr::only($data['studio'] ?? [], StudioPreferences::userKeys()));
+        $preferences->saveForUser(Filament::auth()->id(), $after);
+
+        StudioAppearanceEvents::dispatch(
+            is_array($before) ? $before : [],
+            $after,
+            deletedPaths: [],
+            alcance: 'personal',
+            accion: $this->studioJustReset ? 'restablecido' : 'guardado',
+        );
+        $this->studioJustReset = false;
 
         $this->rememberData();
         $this->getSavedNotification()?->send();

@@ -10,6 +10,7 @@ use Filament\Notifications\Notification;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Locked;
 
 /**
  * Profiles and "reset to default" for a page that hosts the appearance editor
@@ -18,6 +19,14 @@ use Illuminate\Validation\ValidationException;
  */
 trait ManagesStudioAppearance
 {
+    /**
+     * Se pulsó «Restablecer» y aún no se guardó. Es pública (y bloqueada) para
+     * que Livewire la conserve hasta el guardado, que se registra como
+     * «restablecido». Restablecer sin guardar no lanza ningún evento.
+     */
+    #[Locked]
+    public bool $studioJustReset = false;
+
     /**
      * @return array<int, string>
      */
@@ -144,6 +153,8 @@ trait ManagesStudioAppearance
             'edit_mode' => ($this->data['studio']['edit_mode'] ?? null) === 'dark' ? 'dark' : 'light',
         ]);
 
+        $this->studioJustReset = true;
+
         Notification::make()->title(__('Default look restored. Save to keep it.'))->success()->send();
     }
 
@@ -172,7 +183,9 @@ trait ManagesStudioAppearance
      */
     protected function studioProfileKeys(): array
     {
-        return array_values(array_diff($this->studioEditableKeys(), ['favicon', 'topbar', 'logo_plate']));
+        return array_values(array_diff($this->studioEditableKeys(), [
+            'favicon', 'favicon_touch', 'logo_light', 'logo_dark', 'logo_height', 'logo_plate', 'topbar',
+        ]));
     }
 
     protected function setStudioState(array $values): void
@@ -200,7 +213,7 @@ trait ManagesStudioAppearance
         return match (true) {
             in_array($base, ['dark_mode', 'default_theme_mode', 'theme'], true) => 'tema',
             in_array($base, ['font_size', 'font_latin', 'density', 'radius', 'sidebar_style', 'skin'], true) => 'texto',
-            in_array($base, ['topbar', 'favicon'], true) => 'marca',
+            in_array($base, ['topbar', 'favicon', 'favicon_touch', 'logo_light', 'logo_dark', 'logo_height', 'logo_plate'], true) => 'marca',
             in_array($base, ['allow_personal'], true) => 'perfiles',
             default => 'colores',
         };

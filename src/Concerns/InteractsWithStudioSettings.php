@@ -4,6 +4,8 @@ namespace CapitalSafi\Apariencia\Concerns;
 
 use CapitalSafi\Apariencia\AparienciaPlugin;
 use CapitalSafi\Apariencia\Settings\StudioSettings;
+use CapitalSafi\Apariencia\Support\Images\StudioImageProcessor;
+use CapitalSafi\Apariencia\Support\StudioAppearanceEvents;
 use CapitalSafi\Apariencia\Support\StudioAssets;
 use CapitalSafi\Apariencia\Support\StudioPreferences;
 use CapitalSafi\Apariencia\Support\StudioTheme;
@@ -42,7 +44,7 @@ trait InteractsWithStudioSettings
             return Arr::except($data, ['studio']);
         }
 
-        $studio = StudioTheme::sanitizeValues(Arr::only($data['studio'] ?? [], StudioSettings::fields()));
+        $studio = $this->withTouchIcon(StudioTheme::sanitizeValues(Arr::only($data['studio'] ?? [], StudioSettings::fields())));
         unset($data['studio']);
 
         if ($studio === []) {
@@ -53,15 +55,25 @@ trait InteractsWithStudioSettings
         $before = $settings->toArray();
 
         $settings->fill($studio)->save();
+        $after = $settings->toArray();
 
-        $this->studioSettingsChanged = $before != $settings->toArray();
+        $this->studioSettingsChanged = $before != $after;
 
         // Imágenes reemplazadas o quitadas (también al restablecer): se borran
         // del disco si ya no las usa ningún perfil ni usuario.
-        StudioAssets::deleteUnused(collect(StudioAssets::KEYS)
-            ->filter(fn (string $key) => ($before[$key] ?? null) !== ($settings->{$key} ?? null))
+        $deleted = StudioAssets::deleteUnused(collect(StudioAssets::KEYS)
+            ->filter(fn (string $key) => ($before[$key] ?? null) !== ($after[$key] ?? null))
             ->mapWithKeys(fn (string $key) => [$key => $before[$key] ?? null])
             ->all());
+
+        StudioAppearanceEvents::dispatch(
+            $before,
+            $after,
+            $deleted,
+            alcance: 'global',
+            accion: $this->studioJustReset ? 'restablecido' : 'guardado',
+        );
+        $this->studioJustReset = false;
 
         return $data;
     }
@@ -97,5 +109,32 @@ trait InteractsWithStudioSettings
     protected function studioResetValues(): array
     {
         return Arr::only(config('apariencia.defaults', []), $this->studioEditableKeys());
+    }
+
+    /**
+     * El icono táctil (180×180) no lo envía el formulario: se deduce del favicon
+     * guardado. Así nunca apunta a otro archivo ni queda uno huérfano: al
+     * cambiar o quitar el favicon cambia también, y el anterior se borra.
+     *
+     * @param  array<string, mixed>  $studio
+     * @return array<string, mixed>
+     */
+    protected function withTouchIcon(array $studio): array
+    {
+        unset($studio['favicon_touch']);
+
+        if (! array_key_exists('favicon', $studio)) {
+            return $studio;
+        }
+
+        $touch = is_string($studio['favicon']) ? StudioImageProcessor::touchIconPathFor($studio['favicon']) : null;
+
+        if ($touch !== null && ! StudioAssets::storage('favicon_touch')->exists($touch)) {
+            $touch = null;
+        }
+
+        $studio['favicon_touch'] = $touch;
+
+        return $studio;
     }
 }

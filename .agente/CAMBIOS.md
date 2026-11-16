@@ -3,6 +3,16 @@
 Lo más nuevo arriba. Una línea por cambio: fecha · quién · qué · tarea.
 
 ## 2026-11-15
+- Claude Code · Corrige las observaciones de REV-P2 (suite 71/71) y un fallo nuevo: la placa del logo no se guardaba (enum descartado en `sanitizeValues`). Icono táctil deducido del favicon, PNG comprimido, archivo dañado como error de campo, reset sin evento, `StudioBrand` sin memo estático. En la app: un solo listener de auditoría. T1–T6 hechas.
+- Claude Code · Revisión de PLAN-002 (REV-P2-T1…T4, REV-P2-T5…T6). T5 hecha; el resto con cambios. Altas: suite del paquete en rojo (helpers de test), `favicon_touch` no se guarda, una subida inválida borra la imagen válida, auditoría registrada dos veces. OBS-009 fusionada (había dos archivos).
+- Auto · PLAN-002 T1–T6: plugin (imágenes seguras, StudioBrand, evento, solo
+  lectura) + app rama `retirar-tema-marca` (importar-marca, retiro Tema/Marca,
+  auditoría Apariencia). T7 pendiente de Sail/revisión; T8 producción después.
+- Auto · PLAN-002 T1–T4 (plugin): `StudioImageProcessor`, marca (`StudioBrand`),
+  evento `AparienciaActualizada`, modo solo lectura; tests ImageProcessor /
+  StudioBrand / ReadOnlyPanel. App T5–T6 en paralelo (rama `retirar-tema-marca`).
+- Claude Code · PLAN-002 aprobado (D6–D10 según la recomendación). T0 pasos 1–2: guía clonada y enlazada (actualización parcial del lock solo con los dos paquetes locales); el build de Vite vuelve a funcionar.
+- Claude Code · PLAN-002 (borrador): marca centralizada en el plugin, ruta segura de imágenes y retiro de «Tema y colores» / «Marca e identidad» de la app. OBS-009 (imágenes sin recodificar y SVG). En la app, `main` se puso al día con `origin` y lleva fusionada la integración del plugin, sin commit.
 - Claude Code · Fix: la vista previa en vivo generaba la escala 50–950 mezclando con negro/blanco y el servidor usa `Color::generatePalette` (solo conserva el tono; luminosidad fija por tono). Con primarios oscuros (Azul SAFI) el `--primary-700` del botón Guardar salía casi negro hasta refrescar. `live-preview.blade.php` ahora replica la fórmula OKLCH de Filament (verificado: mismo valor que el servidor).
 - Claude Code · Fix: error de Alpine en las tarjetas de tema (`@js($key)` dentro de los atributos de `<x-apariencia::theme-card>` no se compila y llegaba literal al navegador). Los `x-bind` pasan a `theme-card.blade.php`; test de regresión `test_theme_cards_render_valid_alpine_expressions`.
 - Claude Code · T6.1 y T7 aprobadas (REV-T6.1, REV-T7). **PLAN-001 cerrado.** Pendientes: tag, tests de logo_plate, OBS-005/002/003/006.

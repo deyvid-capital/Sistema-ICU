@@ -1,3 +1,25 @@
+# Avance: PLAN-002 (marca centralizada) · **T1–T6 hechas · falta T7**
+
+Plan: `../.agente/planes/PLAN-002-marca-centralizada.md`
+
+| Tarea | Qué | Estado | Responsable | Depende de | Revisión |
+|---|---|---|---|---|---|
+| T0 | Paquete de la guía, `composer install`, línea base y rama `retirar-tema-marca` | en curso: pasos 1–2 hechos; 3–5 pendientes (Docker/Sail) | Vladimir | — | — |
+| T1 | Ruta segura para imágenes (`StudioImageProcessor`) | hecha | Auto | T0 | REV-P2-T1…T4 (corregida y aprobada) |
+| T2 | Marca en el plugin: logos, alto, placa y favicon | hecha | Auto | T1 | REV-P2-T1…T4 (corregida y aprobada) |
+| T3 | Evento `AparienciaActualizada` para auditoría | hecha | Auto | T2 | REV-P2-T1…T4 (corregida y aprobada) |
+| T4 | Modo solo lectura para otros paneles (docs y test) | hecha | Auto | T2 | REV-P2-T1…T4 (test en verde) |
+| T5 | App: `apariencia:importar-marca` | hecha | Auto | T3 | REV-P2-T5…T6 (16/16; obs. 4 baja) |
+| T6 | App: retirar «Tema y colores» y «Marca e identidad» | hecha (app sin commit) | Auto | T5 | REV-P2-T5…T6 (corregida y aprobada) |
+| T7 | Revisión final (seguridad, peso, visual, datos) | libre | Claude Code | T6 | — |
+| T8 | Borrar datos antiguos en producción (plan aparte) | bloqueada | Vladimir | T7 + producción | — |
+
+Decisiones D6–D10 aceptadas (2026-11-15): sin SVG, sin ICO (favicon desde un PNG), la guía usa el plugin en solo lectura, la tabla antigua se borra después de producción, y el plugin requiere `spatie/image`.
+
+Observaciones abiertas que entran en este plan: OBS-002 (favicon en dos sitios: se resuelve con T6) y OBS-009 (seguridad de imágenes: T1 y T2).
+
+---
+
 # Avance — PLAN-001 (temas Capital SAFI) · **cerrado 2026-11-15**
 
 Pendientes fuera de este plan: tag `v1.0.0` y GitHub (Vladimir), confirmar placa del logo (OBS-005), OBS-002 y OBS-003 (D4 / `main`). OBS-006 y tests REV-T6.1 hechos.
@@ -39,6 +61,36 @@ Archivos tocados:
 Verificación: (salida de tests, rutas de capturas)
 Notas / dudas:
 ```
+
+### PLAN-002 T5–T6 · Auto · 2026-11-15
+Estado: por revisar (rama app `retirar-tema-marca`; Sail pendiente)
+Archivos tocados (app):
+- `ImportarMarcaAparienciaCommand` + `ImportarMarcaTest`
+- Borrados: TemaColores, Marca, TemaService, observer, vistas, config/tema, tests viejos
+- `AdminPanelProvider` respaldos fijos; `AnfitrionIcu` plugin solo lectura
+- `AuditarApariencia` + `SeccionConfiguracion::Apariencia` + migración permisos
+- Docs Configuracion-Tema-y-Marca apuntan al plugin
+Verificación: `php -l` OK; `grep TemaService/TemaColores/Pages\Marca` solo enum @deprecated
+  (+ AppearanceSetting en comandos legacy/T8 y tests de almacenamiento).
+Notas: `AppearanceSetting` y tabla se conservan (T8). Listener registrado en AppServiceProvider.
+Follow-up post-[Implement app T5-T6](41573090-5008-452c-8903-1dc87135bfcf): docs
+`Plugin-Documentacion` y README de la guía ya no apuntan a `TemaService`.
+Capítulo «Administración» del contenido de la guía: sin menciones a Tema/Marca
+en el paquete (nada que editar ahí). Pint/tests siguen pendientes de Sail.
+
+### PLAN-002 T1–T4 · Auto · 2026-11-15
+Estado: por revisar (Sail/Docker no disponible para PHPUnit en esta sesión)
+Archivos tocados (plugin):
+- `src/Support/Images/*`, `Rules/ValidStudioImage`, `Enums/LogoPlate`, `Support/StudioBrand`,
+  `Support/StudioAppearanceEvents`, `Events/AparienciaActualizada`
+- Settings + migración `2026_11_16_000000_add_brand_logos_and_favicon_touch`
+- Editor pestaña Marca, `AparienciaPlugin` logos, `StudioAssets` KEYS, styles/README
+- Tests: `ImageProcessorTest`, `StudioBrandTest`, `ReadOnlyPanelTest`
+- `composer.json` + lock: `spatie/image`
+Verificación: `php -l` OK en clases nuevas; PHPUnit pendiente de Sail.
+Notas: OBS-009 marcada resuelta en código. T5–T6 app en paralelo.
+Auto-obs corregidas al vuelo: ValidStudioImage sin escribir disco; logo_plate string;
+favicon genera par 32/180; perfiles excluyen marca.
 
 ### Post-cierre · OBS-008 modal Restablecer · Auto · 2026-11-15
 Estado: hecha (hotfix; sin reabrir plan)

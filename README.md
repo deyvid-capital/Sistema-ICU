@@ -118,9 +118,22 @@ Opciones:
 
 El plugin **toma el control** de: colores (`colors()`), fuente (`font()`), modo
 oscuro, barra superior (`topbar()`), posición del menú de usuario, sidebar
-plegable y favicon. Los valores que la aplicación haya definido antes en el panel
-quedan reemplazados, salvo el **favicon**, que se usa de respaldo mientras no se
-suba uno.
+plegable, **logos** y **favicon**. Los valores que el panel haya definido antes
+se usan de **respaldo** mientras no se suba nada en el editor.
+
+### Solo lectura (otros paneles)
+
+Para que un panel (por ejemplo la guía) herede colores, logos y favicon **sin**
+mostrar el editor:
+
+```php
+AparienciaPlugin::make()
+    ->settingsPage(false)
+    ->personalAppearance(false)
+```
+
+API de marca para la app: `CapitalSafi\Apariencia\Support\StudioBrand`
+(`logoUrl()`, `logoPath()`, `logoHeight()`, `faviconUrl()`, `touchIconUrl()`).
 
 ## Funciones
 
@@ -150,11 +163,15 @@ vivo antes de guardar.
 
 ### Marca y barras
 
+- **Logo claro / logo oscuro**: se recodifican a WebP (lado mayor ≤ 1024 px).
+  Sin logo oscuro, el claro se usa también en modo oscuro.
+- **Alto del logo**: tamaño CSS (p. ej. `2.5rem`, entre 1 y 6 rem).
+- **Placa clara detrás del logo**: Automática (solo en oscuro sin logo oscuro),
+  Siempre o Nunca.
 - **Mostrar barra superior**: con ella, el menú de usuario —y el selector de
   modo claro/oscuro— pasa arriba; sin ella, queda al pie del sidebar.
-- **Placa clara detrás del logo en modo oscuro**: ayuda a logos oscuros en el
-  sidebar y en el login (activa por defecto).
-- **Favicon**: PNG, ICO o SVG (máx. 512 KB por defecto).
+- **Favicon**: PNG o WebP cuadrado (≥ 180×180). El plugin genera 32×32 y
+  apple-touch 180×180. **Sin SVG ni ICO.**
 - **Íconos del sidebar** y **resaltado del ítem activo** (fondo, ícono y texto),
   por modo. Vacío = automático (gris del tema / color principal).
 
@@ -168,23 +185,28 @@ vivo antes de guardar.
 ### Perfiles
 
 Un perfil guarda un «look» completo (claro y oscuro) para aplicarlo después.
-Los perfiles **no** guardan la marca (favicon ni barra superior), que es única del
-sistema. Los del administrador se comparten con todos; cada usuario puede tener
-los suyos en «Mi apariencia».
+Los perfiles **no** guardan la marca (logos, favicon, placa ni barra superior),
+que es única del sistema. Los del administrador se comparten con todos; cada
+usuario puede tener los suyos en «Mi apariencia».
 
 ## Imágenes: validaciones y limpieza
 
-| Imagen | Tipos | Tamaño máx. | Carpeta (disco `public`) |
-|---|---|---|---|
-| Favicon | PNG, ICO, SVG | 512 KB | `apariencia/marca` |
-| Fondo (claro y oscuro) | PNG, JPG, WebP | 4096 KB | `apariencia/fondos` |
+Toda subida pasa por `StudioImageProcessor`: se valida el **contenido** (`finfo` +
+cabecera + `getimagesize`), se **recodifica** con `spatie/image` y se guarda con
+nombre `{perfil}-{ulid}.{ext}`. Nunca se sirve el archivo original del usuario.
+
+| Imagen | Entra | Sale | Tamaño máx. | Carpeta |
+|---|---|---|---|---|
+| Logo | PNG, JPEG, WebP | WebP ≤ 1024 px | 2 MB | `apariencia/marca` |
+| Favicon | PNG, WebP cuadrado ≥ 180 | PNG 32 + PNG 180 | 1 MB | `apariencia/marca` |
+| Fondo | PNG, JPEG, WebP | WebP ≤ 2560 px | 4 MB | `apariencia/fondos` |
 
 Reglas:
 
 1. **Reemplazar** una imagen y guardar borra el archivo anterior del disco.
 2. **Quitarla** y guardar también la borra.
-3. **«Restablecer por defecto» + guardar** quita el favicon y las imágenes de
-   fondo y borra sus archivos.
+3. **«Restablecer por defecto» + guardar** quita logos, favicon e imágenes de
+   fondo que ningún perfil use.
 4. Un archivo **no se borra** si todavía lo usa un perfil guardado o la
    apariencia de algún usuario; se borra cuando se elimina ese perfil.
 5. Solo se aceptan rutas **dentro de la carpeta configurada**: un valor

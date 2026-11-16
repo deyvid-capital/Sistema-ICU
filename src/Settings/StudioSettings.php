@@ -94,12 +94,21 @@ class StudioSettings extends Settings
 
     public array $dark_gray_palette = [];
 
-    // Capital SAFI: barra superior, favicon, placa del logo y colores del sidebar
+    // Capital SAFI: barra superior, marca y colores del sidebar
     public bool $topbar = false;
 
-    public bool $logo_plate = true;
+    public ?string $logo_light = null;
+
+    public ?string $logo_dark = null;
+
+    public ?string $logo_height = '2.5rem';
+
+    /** @var string auto|always|never */
+    public string $logo_plate = 'auto';
 
     public ?string $favicon = null;
+
+    public ?string $favicon_touch = null;
 
     public ?string $sidebar_icon_color = null;
 

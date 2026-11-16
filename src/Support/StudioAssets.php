@@ -10,25 +10,40 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Archivos subidos desde el editor (favicon e imágenes de fondo).
+ * Archivos subidos desde el editor (marca y fondos).
  *
  * Al reemplazar o quitar una imagen —incluido "Restablecer" + guardar— el
  * archivo anterior se borra del disco, salvo que lo siga usando otro ajuste,
- * un perfil guardado o la apariencia personal de algún usuario. Así no quedan
- * residuos ni se rompen perfiles que apuntan a la misma imagen.
+ * un perfil guardado o la apariencia personal de algún usuario.
  */
 class StudioAssets
 {
-    public const KEYS = ['favicon', 'backdrop_image', 'dark_backdrop_image'];
+    public const KEYS = [
+        'favicon',
+        'favicon_touch',
+        'logo_light',
+        'logo_dark',
+        'backdrop_image',
+        'dark_backdrop_image',
+    ];
+
+    public const BRAND_KEYS = ['favicon', 'favicon_touch', 'logo_light', 'logo_dark'];
 
     public static function disk(string $key): string
     {
-        return $key === 'favicon' ? config('apariencia.brand_disk') : config('apariencia.backdrop_disk');
+        return in_array($key, static::BRAND_KEYS, true)
+            ? config('apariencia.brand_disk')
+            : config('apariencia.backdrop_disk');
     }
 
     public static function directory(string $key): string
     {
-        return trim($key === 'favicon' ? config('apariencia.brand_directory') : config('apariencia.backdrop_directory'), '/');
+        return trim(
+            in_array($key, static::BRAND_KEYS, true)
+                ? config('apariencia.brand_directory')
+                : config('apariencia.backdrop_directory'),
+            '/',
+        );
     }
 
     public static function storage(string $key): Filesystem
@@ -102,8 +117,16 @@ class StudioAssets
     {
         $inUse = static::referencedPaths();
         $orphans = [];
+        $seenDisks = [];
 
-        foreach (['favicon', 'backdrop_image'] as $key) {
+        foreach (static::KEYS as $key) {
+            $diskDir = static::disk($key).'|'.static::directory($key);
+
+            if (isset($seenDisks[$diskDir])) {
+                continue;
+            }
+
+            $seenDisks[$diskDir] = true;
             $files = rescue(fn () => static::storage($key)->allFiles(static::directory($key)), [], false);
 
             foreach ($files as $path) {

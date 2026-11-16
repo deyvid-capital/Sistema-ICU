@@ -16,6 +16,8 @@ class PanelProvider extends BasePanelProvider
             ->middleware(['web'])
             ->pages([Dashboard::class])
             ->favicon('/favicon-de-respaldo.ico')
+            ->brandLogo('/images/logo-de-respaldo.png')
+            ->brandLogoHeight('2.5rem')
             ->plugin(AparienciaPlugin::make()->canCustomize(
                 fn (): bool => (bool) Filament::auth()->user()?->can_manage_studio,
             ));

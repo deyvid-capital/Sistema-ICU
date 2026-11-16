@@ -148,21 +148,31 @@ class StudioTheme
             ?? (bool) static::default('topbar');
     }
 
+    /**
+     * Alto del logo en CSS: entre 1 y 6 `rem`/`em`, o entre 16 y 96 `px`.
+     */
+    public static function isValidLogoHeight(mixed $value): bool
+    {
+        if (! is_string($value) || preg_match('/^(\d+(?:\.\d+)?)(rem|em|px)$/', $value, $match) !== 1) {
+            return false;
+        }
+
+        [$min, $max] = $match[2] === 'px' ? [16, 96] : [1, 6];
+
+        return (float) $match[1] >= $min && (float) $match[1] <= $max;
+    }
+
+    /**
+     * @deprecated Usa StudioBrand::logoPlateActive().
+     */
     public static function logoPlate(): bool
     {
-        return filter_var(static::value('logo_plate'), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE)
-            ?? (bool) static::default('logo_plate');
+        return StudioBrand::logoPlateActive();
     }
 
     public static function faviconUrl(): ?string
     {
-        $path = static::value('favicon');
-
-        if (! is_string($path) || $path === '') {
-            return null;
-        }
-
-        return rescue(fn () => Storage::disk(config('apariencia.brand_disk'))->url($path), null, false);
+        return StudioBrand::faviconUrl();
     }
 
     /**
@@ -239,6 +249,12 @@ class StudioTheme
         $clean = [];
 
         foreach ($values as $key => $value) {
+            // Campos con opciones de un enum (p. ej. la placa del logo) entregan
+            // la instancia, no el texto que se guarda.
+            if ($value instanceof \BackedEnum) {
+                $value = $value->value;
+            }
+
             $default = config("apariencia.defaults.{$key}");
 
             // Claves eliminadas (perfiles / preferencias antiguas): se ignoran.
@@ -258,11 +274,21 @@ class StudioTheme
                         ->mapWithKeys(fn (int $shade) => [$shade => static::isHex($value[$shade] ?? null) ? $value[$shade] : $default[$shade]])
                         ->all();
                 }
-            } elseif (in_array($key, ['topbar', 'allow_personal', 'logo_plate'], true)) {
+            } elseif (in_array($key, ['topbar', 'allow_personal'], true)) {
                 $boolean = filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
 
                 if ($boolean !== null) {
                     $clean[$key] = $boolean;
+                }
+            } elseif ($key === 'logo_plate') {
+                if (in_array($value, ['auto', 'always', 'never'], true)) {
+                    $clean[$key] = $value;
+                } elseif (is_bool($value) || $value === 0 || $value === 1 || $value === '0' || $value === '1') {
+                    $clean[$key] = filter_var($value, FILTER_VALIDATE_BOOLEAN) ? 'auto' : 'never';
+                }
+            } elseif ($key === 'logo_height') {
+                if (static::isValidLogoHeight($value)) {
+                    $clean[$key] = $value;
                 }
             } elseif (in_array($key, ['sidebar_icon_color', 'dark_sidebar_icon_color', 'sidebar_active_color', 'dark_sidebar_active_color'], true)) {
                 // Opcionales: vacío = automático; cualquier otro valor debe ser hexadecimal.

@@ -5,6 +5,8 @@ namespace CapitalSafi\Apariencia\Tests;
 use BladeUI\Heroicons\BladeHeroiconsServiceProvider;
 use BladeUI\Icons\BladeIconsServiceProvider;
 use CapitalSafi\Apariencia\AparienciaServiceProvider;
+use CapitalSafi\Apariencia\Settings\StudioSettings;
+use CapitalSafi\Apariencia\Support\StudioPreferences;
 use CapitalSafi\Apariencia\Tests\Fixtures\PanelProvider;
 use CapitalSafi\Apariencia\Tests\Fixtures\User;
 use Filament\Actions\ActionsServiceProvider;
@@ -18,6 +20,8 @@ use Filament\SpatieLaravelSettingsPluginServiceProvider;
 use Filament\Support\SupportServiceProvider;
 use Filament\Tables\TablesServiceProvider;
 use Filament\Widgets\WidgetsServiceProvider;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 use Kirschbaum\PowerJoins\PowerJoinsServiceProvider;
 use Livewire\LivewireServiceProvider;
 use Orchestra\Testbench\TestCase as Orchestra;
@@ -85,5 +89,46 @@ abstract class TestCase extends Orchestra
         $this->artisan('apariencia:install', [
             '--migrate' => true, '--no-assets' => true, '--no-interaction' => true,
         ])->assertSuccessful();
+    }
+
+    /**
+     * Tabla de usuarios mínima para los tests que inician sesión.
+     */
+    protected function createUsersTable(bool $uuid = false): void
+    {
+        Schema::create('users', function (Blueprint $table) use ($uuid): void {
+            $uuid ? $table->uuid('id')->primary() : $table->id();
+            $table->string('name');
+            $table->string('email')->unique();
+            $table->string('password');
+            $table->boolean('can_manage_studio')->default(false);
+        });
+    }
+
+    /**
+     * Usuario con permiso para editar la apariencia global.
+     */
+    protected function manager(): User
+    {
+        $this->createUsersTable();
+
+        return User::create([
+            'name' => 'Admin', 'email' => uniqid().'@example.test',
+            'password' => bcrypt('password'), 'can_manage_studio' => true,
+        ]);
+    }
+
+    /**
+     * Guarda ajustes globales directamente, sin pasar por el editor.
+     *
+     * @param  array<string, mixed>  $values
+     */
+    protected function setStudio(array $values): StudioSettings
+    {
+        $settings = app(StudioSettings::class);
+        $settings->fill($values)->save();
+        StudioPreferences::make()->forget();
+
+        return $settings;
     }
 }

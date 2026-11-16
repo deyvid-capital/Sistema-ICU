@@ -1,4 +1,5 @@
 @php
+    use CapitalSafi\Apariencia\Support\StudioBrand;
     use CapitalSafi\Apariencia\Support\StudioTheme;
 
     $light = StudioTheme::surfaces();
@@ -10,7 +11,12 @@
     ];
     $backdropImage = StudioTheme::backdropImageUrl();
     $darkBackdropImage = StudioTheme::backdropImageUrl(dark: true);
+    $touchIcon = StudioBrand::touchIconUrl();
 @endphp
+
+@if ($touchIcon)
+    <link rel="apple-touch-icon" href="{{ $touchIcon }}">
+@endif
 
 {{-- Set before first paint so the skin never flashes. --}}
 <script>
@@ -26,7 +32,7 @@
             html.dataset.studioBackdrop = look.backdrop;
         };
         html.dataset.studioSidebar = @js(StudioTheme::sidebarStyle());
-        html.dataset.studioLogoPlate = @js(StudioTheme::logoPlate() ? '1' : '0');
+        html.dataset.studioLogoPlate = @js(StudioBrand::logoPlateActive() ? '1' : '0');
         applyMode();
         new MutationObserver(applyMode).observe(html, { attributes: true, attributeFilter: ['class'] });
         document.addEventListener('DOMContentLoaded', applyMode, { once: true });

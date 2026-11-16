@@ -2,6 +2,11 @@
 
 namespace CapitalSafi\Apariencia\Filament;
 
+use CapitalSafi\Apariencia\Enums\LogoPlate;
+use CapitalSafi\Apariencia\Rules\ValidStudioImage;
+use CapitalSafi\Apariencia\Support\Images\ImageProfile;
+use CapitalSafi\Apariencia\Support\Images\InvalidImageException;
+use CapitalSafi\Apariencia\Support\Images\StudioImageProcessor;
 use CapitalSafi\Apariencia\Support\StudioPreferences;
 use CapitalSafi\Apariencia\Support\StudioTheme;
 use Filament\Actions\Action;
@@ -23,6 +28,9 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Components\View;
 use Filament\Support\Enums\Alignment;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 /**
  * Editor compartido: apariencia global y «Mi apariencia».
@@ -213,17 +221,10 @@ class StudioAppearanceEditor
                                     ->afterStateUpdated(fn (Set $set) => $set('theme', null))),
                             ]),
                         ...($forUser ? [] : [
-                            ...static::themePair('backdrop_image', fn (string $key) => FileUpload::make($key)
+                            ...static::themePair('backdrop_image', fn (string $key) => static::secureUpload($key, ImageProfile::Backdrop)
                                 ->label(__('Backdrop Image'))
-                                ->helperText(__('Shown after saving. Large, soft images work best.'))
-                                ->image()
-                                ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp'])
-                                ->disk(config('apariencia.backdrop_disk'))
-                                ->directory(config('apariencia.backdrop_directory'))
-                                ->visibility('public')
-                                ->maxSize(config('apariencia.backdrop_image.max_kb', 4096))
+                                ->helperText(__('Shown after saving. Large, soft images work best. Re-encoded to WebP.'))
                                 ->required(fn (Get $get): bool => $get($key === 'dark_backdrop_image' ? 'dark_backdrop' : 'backdrop') === 'image')
-                                ->dehydratedWhenHidden()
                                 ->columnSpanFull(), fn (Get $get): bool => static::editingValue($get, 'backdrop') === 'image'),
                         ]),
                     ]),
@@ -339,39 +340,90 @@ class StudioAppearanceEditor
 
     protected static function brandTab(): Tab
     {
-        $favicon = config('apariencia.favicon');
+        $logo = config('apariencia.images.profiles.logo', []);
+        $favicon = config('apariencia.images.profiles.favicon', []);
 
         return Tab::make(__('Brand'))
             ->id('marca')
             ->icon(Heroicon::BuildingOffice)
             ->schema([
-                Section::make(__('Brand and bars'))
-                    ->description(__('Top bar, favicon and backdrop image for the whole system.'))
+                Section::make(__('Logo'))
+                    ->description(__('Light and dark logos for the whole system. Files are re-encoded on upload.'))
                     ->columns(2)
+                    ->schema([
+                        static::secureUpload('logo_light', ImageProfile::Logo)
+                            ->label(__('Light logo'))
+                            ->helperText(__('Shown on the light sidebar and login. PNG, JPEG or WebP, up to :size KB.', ['size' => $logo['max_kb'] ?? 2048]))
+                            ->extraAttributes(['class' => 'fi-studio-logo-upload fi-studio-logo-upload--light']),
+                        static::secureUpload('logo_dark', ImageProfile::Logo)
+                            ->label(__('Dark logo'))
+                            ->helperText(__('Optional. If empty, the light logo is used in dark mode.'))
+                            ->extraAttributes(['class' => 'fi-studio-logo-upload fi-studio-logo-upload--dark']),
+                        TextInput::make('logo_height')
+                            ->label(__('Logo height'))
+                            ->helperText(__('CSS size between 1rem and 6rem, or 16px and 96px (for example 2.5rem).'))
+                            ->rule(fn (): \Closure => function (string $attribute, mixed $value, \Closure $fail): void {
+                                if (! StudioTheme::isValidLogoHeight($value)) {
+                                    $fail(__('Logo height must be between 1rem and 6rem (or 16px and 96px).'));
+                                }
+                            })
+                            ->dehydratedWhenHidden()
+                            ->required(),
+                        ToggleButtons::make('logo_plate')
+                            ->label(__('Light plate behind logo'))
+                            ->helperText(__('Automatic: only in dark mode when there is no dark logo. Applied after saving.'))
+                            ->options(LogoPlate::class)
+                            ->inline()
+                            ->dehydratedWhenHidden()
+                            ->required()
+                            ->columnSpanFull(),
+                    ]),
+                Section::make(__('Favicon'))
+                    ->schema([
+                        // El icono táctil (180×180) no es un campo: se deduce del favicon al guardar.
+                        static::secureUpload('favicon', ImageProfile::Favicon)
+                            ->label(__('Favicon'))
+                            ->helperText(__('Square PNG or WebP, at least 180×180. The plugin generates 32×32 and 180×180. Up to :size KB.', ['size' => $favicon['max_kb'] ?? 1024]))
+                            ->columnSpanFull(),
+                    ]),
+                Section::make(__('Top bar'))
                     ->schema([
                         Toggle::make('topbar')
                             ->label(__('Show top bar'))
                             ->helperText(__('With the top bar, the user menu (and the light/dark mode switch) moves up there; without it, it stays at the bottom of the sidebar. Applied after saving.'))
                             ->dehydratedWhenHidden()
                             ->columnSpanFull(),
-                        Toggle::make('logo_plate')
-                            ->label(__('Light plate behind logo in dark mode'))
-                            ->helperText(__('Helps dark logos stay readable on the dark sidebar and login screen. Applied after saving.'))
-                            ->dehydratedWhenHidden()
-                            ->columnSpanFull(),
-                        FileUpload::make('favicon')
-                            ->label(__('Favicon'))
-                            ->helperText(__('PNG, ICO or SVG, up to :size KB. Square images (32×32 or larger) work best. When replaced or removed, the previous file is deleted.', ['size' => $favicon['max_kb']]))
-                            ->image()
-                            ->acceptedFileTypes($favicon['mime_types'])
-                            ->maxSize($favicon['max_kb'])
-                            ->disk(config('apariencia.brand_disk'))
-                            ->directory(config('apariencia.brand_directory'))
-                            ->visibility('public')
-                            ->dehydratedWhenHidden()
-                            ->columnSpanFull(),
                     ]),
             ]);
+    }
+
+    protected static function secureUpload(string $name, ImageProfile $profile): FileUpload
+    {
+        $config = $profile->config();
+
+        return FileUpload::make($name)
+            ->image()
+            ->acceptedFileTypes($config['mime_types'] ?? [])
+            ->maxSize($config['max_kb'] ?? 1024)
+            ->disk($profile->disk())
+            ->directory($profile->directory())
+            ->visibility('public')
+            ->rules([new ValidStudioImage($profile)])
+            ->saveUploadedFileUsing(function (FileUpload $component, TemporaryUploadedFile $file) use ($profile): string {
+                $temp = sys_get_temp_dir().'/apariencia-'.Str::random(16);
+                copy($file->getRealPath(), $temp);
+
+                try {
+                    $result = (new StudioImageProcessor)->process($temp, $profile);
+                } catch (InvalidImageException $exception) {
+                    throw ValidationException::withMessages([$component->getStatePath() => $exception->getMessage()]);
+                } finally {
+                    @unlink($temp);
+                }
+
+                return is_array($result) ? $result['favicon'] : $result;
+            })
+            ->dehydratedWhenHidden();
     }
 
     protected static function profilesTab(): Tab

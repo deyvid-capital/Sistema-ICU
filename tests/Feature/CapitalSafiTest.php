@@ -17,8 +17,6 @@ use Filament\Enums\UserMenuPosition;
 use Filament\Facades\Filament;
 use Filament\FontProviders\GoogleFontProvider;
 use Filament\FontProviders\LocalFontProvider;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
@@ -32,36 +30,6 @@ class CapitalSafiTest extends TestCase
         parent::setUp();
         $this->install();
         Storage::fake('public');
-    }
-
-    protected function createUsersTable(bool $uuid = false): void
-    {
-        Schema::create('users', function (Blueprint $table) use ($uuid): void {
-            $uuid ? $table->uuid('id')->primary() : $table->id();
-            $table->string('name');
-            $table->string('email')->unique();
-            $table->string('password');
-            $table->boolean('can_manage_studio')->default(false);
-        });
-    }
-
-    protected function manager(): User
-    {
-        $this->createUsersTable();
-
-        return User::create([
-            'name' => 'Admin', 'email' => uniqid().'@example.test',
-            'password' => bcrypt('password'), 'can_manage_studio' => true,
-        ]);
-    }
-
-    protected function setStudio(array $values): StudioSettings
-    {
-        $settings = app(StudioSettings::class);
-        $settings->fill($values)->save();
-        StudioPreferences::make()->forget();
-
-        return $settings;
     }
 
     public function test_lato_is_served_locally_and_other_fonts_come_from_google(): void

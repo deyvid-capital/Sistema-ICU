@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+### PLAN-002 — Marca centralizada (2026-11-15)
+
+- Ruta segura de imágenes (`StudioImageProcessor`): sin SVG/ICO; recodificación
+  con `spatie/image`; perfiles logo / favicon / backdrop.
+- Marca en el plugin: `logo_light`, `logo_dark`, `logo_height`, `logo_plate`
+  (`auto|always|never`), `favicon` + `favicon_touch`.
+- API `StudioBrand` y evento `AparienciaActualizada` para auditoría de la app.
+- Modo solo lectura del plugin para otros paneles (docs + test).
+- Correcciones tras la revisión:
+  - la placa del logo se guarda («Siempre» y «Nunca» volvían a «Automática»);
+  - el icono táctil se deduce del favicon (mismo ULID) y se borra con él;
+  - los favicons salen con compresión PNG máxima (180×180: de 130 KB a menos de 5 KB);
+  - un archivo dañado da error en el campo, no un 500;
+  - límite de megapíxeles por perfil;
+  - alto del logo acotado también en `px` y `em`;
+  - restablecer sin guardar no lanza el evento, y el guardado posterior se registra como «restablecido»;
+  - `StudioBrand` lee los ajustes en cada petición (no se queda con valores viejos en colas).
+
 ### PLAN-001 — Temas Capital SAFI (2026-11-15)
 
 - Seis temas SAFI (claro+oscuro a la vez) con lienzo unificado y test de contraste WCAG AA.

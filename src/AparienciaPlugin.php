@@ -4,6 +4,7 @@ namespace CapitalSafi\Apariencia;
 
 use CapitalSafi\Apariencia\Filament\Pages\ManageAppearance;
 use CapitalSafi\Apariencia\Filament\Pages\MyAppearance;
+use CapitalSafi\Apariencia\Support\StudioBrand;
 use CapitalSafi\Apariencia\Support\StudioTheme;
 use Closure;
 use Filament\Actions\Action;
@@ -14,6 +15,7 @@ use Filament\FontProviders\LocalFontProvider;
 use Filament\Panel;
 use Filament\Support\Facades\FilamentAsset;
 use Filament\View\PanelsRenderHook;
+use Illuminate\Contracts\Support\Htmlable;
 
 class AparienciaPlugin implements Plugin
 {
@@ -153,10 +155,22 @@ class AparienciaPlugin implements Plugin
 
     public function boot(Panel $panel): void
     {
-        // El favicon subido en el editor gana; si no hay ninguno se conserva el
-        // que ya tuviera configurado el panel.
-        $fallback = $panel->getFavicon();
+        $fallbackFavicon = $panel->getFavicon();
+        $fallbackLogo = $panel->getBrandLogo();
+        $fallbackDarkLogo = $panel->getDarkModeBrandLogo();
+        $fallbackHeight = $panel->getBrandLogoHeight();
 
-        $panel->favicon(fn (): ?string => StudioTheme::faviconUrl() ?? $fallback);
+        $panel
+            ->favicon(fn (): ?string => StudioBrand::faviconUrl() ?? $fallbackFavicon)
+            ->brandLogo(function () use ($fallbackLogo): string|Htmlable|null {
+                return StudioBrand::logoUrl(dark: false) ?? $fallbackLogo;
+            })
+            ->darkModeBrandLogo(function () use ($fallbackDarkLogo, $fallbackLogo): string|Htmlable|null {
+                return StudioBrand::logoUrl(dark: true)
+                    ?? $fallbackDarkLogo
+                    ?? StudioBrand::logoUrl(dark: false)
+                    ?? $fallbackLogo;
+            })
+            ->brandLogoHeight(fn (): ?string => StudioBrand::logoHeight() ?? $fallbackHeight);
     }
 }
