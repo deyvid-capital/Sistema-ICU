@@ -12,12 +12,12 @@ revision or release before checking whether a problem is already resolved.
 Please report vulnerabilities privately using GitHub's **Report a vulnerability**
 feature in this repository's Security tab:
 
-https://github.com/MohamedAbdallah-MA/apariencia/security/advisories/new
+https://github.com/deyvid-capital/filament-apariencia/security/advisories/new
 
 Do not publish exploit details, credentials, personal data, or production database
 contents in public issues or pull requests. If private reporting is unavailable,
-use a contact method published on the maintainer's GitHub profile to request a
-private reporting channel; do not include exploit details in a public message.
+contact the maintainers through a private channel; do not include exploit details
+in a public message.
 
 Include the affected package revision/version, PHP/Laravel/Filament versions,
 reproduction steps, expected versus actual behavior, and potential impact. Use
@@ -35,10 +35,3 @@ permission to assess. This policy makes no response-time or bounty guarantee.
   against the consuming application's dependency resolution as well as this package.
 - Respect the documented single-identity, integer-user-ID and shared-storage
   limits. The package does not provide tenant or panel data isolation.
-
-CI pins actions to full commit hashes, uses a read-only repository token without
-persisting checkout credentials, and audits resolved dependencies. Dependabot
-checks Composer and Actions updates weekly with a seven-day version-update
-cooldown; GitHub security updates are not delayed by that cooldown. Updates still
-require review and passing checks before merge. These controls reduce risk but do
-not constitute a complete security audit or guarantee.

@@ -3,7 +3,7 @@
 use Spatie\LaravelSettings\Migrations\SettingsMigration;
 
 /**
- * Ajustes propios del fork de Capital SAFI: barra superior, favicon y colores
+ * Ajustes propios de Capital SAFI: barra superior, favicon y colores
  * de íconos / ítem activo del sidebar para cada modo.
  */
 return new class extends SettingsMigration

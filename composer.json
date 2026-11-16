@@ -1,18 +1,17 @@
 {
     "name": "capitalsafi/filament-apariencia",
-    "description": "Personalización de la apariencia de paneles Filament en tiempo de ejecución para Capital SAFI: temas, colores, fuentes (Lato local por defecto), topbar, favicon, densidad, radios y modo oscuro. Fork de filamizer/filamizer.",
+    "description": "Personalización de la apariencia de paneles Filament en tiempo de ejecución para Capital SAFI: temas, colores, fuentes (Lato local por defecto), topbar, favicon, densidad, radios y modo oscuro.",
     "type": "library",
     "license": "MIT",
     "keywords": ["filament", "filament-plugin", "theme", "apariencia", "capitalsafi"],
     "authors": [
         {
             "name": "Capital SAFI S.A.",
-            "role": "Mantenedor del fork"
+            "role": "Maintainer"
         },
         {
             "name": "Mohamed Abdallah",
-            "homepage": "https://github.com/MohamedAbdallah-MA/filamizer",
-            "role": "Autor original (filamizer/filamizer)"
+            "role": "Original author (MIT attribution)"
         }
     ],
     "require": {
@@ -42,7 +41,7 @@
         "format": "@php vendor/bin/pint"
     },
     "archive": {
-        "exclude": ["/artwork", "/vendor", "/tests", "/.github", "/.agente", "/.avance", "/.phpunit.cache", "/composer.lock"]
+        "exclude": ["/vendor", "/tests", "/.github", "/.agente", "/.avance", "/.phpunit.cache", "/composer.lock"]
     },
     "extra": {
         "laravel": {

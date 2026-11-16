@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (fork Capital SAFI)
+## Unreleased
 
 ### PLAN-001 — Temas Capital SAFI (2026-11-15)
 
@@ -12,10 +12,12 @@
 - Badges de ancho natural e ícono en línea; placeholders con color de texto secundario.
 - Sin organizador del sidebar; `user_skins` → `allow_personal`.
 - Traducciones y README al día con el nuevo modelo.
+- Modal Filament al restablecer (sin `confirm()` nativo); ToggleButtons no quedan negros tras reset.
+- Sin CI/Dependabot heredados (`.github` eliminado); docs y remotes sin vínculo a upstream.
 
-### Base del fork
+### Base Capital SAFI
 
-- Fork renombrado a `capitalsafi/filament-apariencia` (namespace
+- Paquete `capitalsafi/filament-apariencia` (namespace
   `CapitalSafi\Apariencia`, plugin `AparienciaPlugin`, rutas `/apariencia` y
   `/mi-apariencia`). Se conservan las tablas `studio_*` y el grupo `studio`.
 - Traducción completa al español (`resources/lang/es.json`).
@@ -33,25 +35,8 @@
 - El editor global aparece en el menú de usuario («Apariencia del panel»).
 - Documentación en español (README y `docs/MANTENIMIENTO.md`).
 
-## Historial del paquete original (filamizer/filamizer)
+## Notas históricas
 
-## Unreleased
-
-- Pin CI actions to verified commit hashes, restrict token permissions and add
-  scheduled dependency auditing, Dependabot updates and a security policy.
-
-- Use `capitalsafi/filament-apariencia` as the Composer package and asset vendor identity.
-
-- License Apariencia under MIT, copyright 2026 Mohamed Abdallah.
-
-- Rename the public package, PHP namespace, installer, configuration, asset and
-  view paths to Apariencia while retaining persisted settings/profile identifiers.
-- Add refreshed Apariencia listing artwork and development-upgrade instructions.
-
-- Establish an independent Apariencia package and PHP namespace.
-- Remove branded presets and warm neutral palette; use Royal Indigo defaults.
-- Include independent light/dark appearance, five skins, backgrounds, typography,
-  sidebar customization, shared profiles and personal profiles.
-- Require explicit authorization for shared editing and use panel authentication
-  for personal appearance ownership.
-- Include a scoped installer, Testbench tests, CI and generic integration docs.
+Registro anterior del paquete (skins, perfiles, instalador, tests). Se conserva
+solo como contexto; el producto actual es el de las secciones Unreleased /
+Capital SAFI arriba.

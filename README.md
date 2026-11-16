@@ -5,15 +5,12 @@ ejecución**, sin compilar un tema: temas Capital SAFI, colores, fuentes, barra
 superior, favicon, colores del sidebar, modo claro/oscuro, estilos Clásico/Suave,
 fondos (sólido o imagen), perfiles guardados y apariencia personal por usuario.
 
-Es un **fork interno de Capital SAFI** de
-[`filamizer/filamizer`](https://github.com/MohamedAbdallah-MA/filamizer)
-(MIT, © Mohamed Abdallah), adaptado para Sistema ICU. Ver
-[Mantenimiento del fork](#mantenimiento-del-fork) para traer mejoras del
-original sin perder los cambios propios.
+Paquete interno de Capital SAFI para Sistema ICU (MIT; atribución al autor
+original en [`LICENSE`](LICENSE)).
 
 ## Índice
 
-- [Qué cambia respecto al original](#qué-cambia-respecto-al-original)
+- [Características](#características)
 - [Requisitos](#requisitos)
 - [Instalación](#instalación)
 - [Registrar el plugin](#registrar-el-plugin)
@@ -23,24 +20,20 @@ original sin perder los cambios propios.
 - [Comandos](#comandos)
 - [Datos que guarda](#datos-que-guarda)
 - [Tests](#tests)
-- [Mantenimiento del fork](#mantenimiento-del-fork)
+- [Mantenimiento](#mantenimiento)
 - [Licencias](#licencias)
 
-## Qué cambia respecto al original
+## Características
 
-| Área | Original (`filamizer`) | Este fork |
-|---|---|---|
-| Idioma | Inglés y árabe | **Español** completo (`resources/lang/es.json`) |
-| Fuente por defecto | Inter, siempre desde Google Fonts | **Lato local**, embebida en el paquete, sin internet. Las fuentes de Google siguen disponibles como opción |
-| Fuente árabe | Se pedía a Google en cada página | **Eliminada**; una sola fuente |
-| IDs de usuario | Solo enteros (UUID/ULID rompía el panel en PostgreSQL) | **Enteros, UUID y ULID** (`user_id` como texto) |
-| Barra superior | La decidía el panel | **Activable** desde el editor; el menú de usuario se mueve con ella |
-| Favicon | No | **Subida de favicon** con respaldo al del panel |
-| Sidebar | Colores del skin | Mismo color que el fondo (lienzo único); **íconos** e **ítem activo** configurables |
-| Imágenes | Quedaban en disco al reemplazarlas | **Se borran** al reemplazar, quitar o restablecer (si nadie más las usa) + comando de limpieza |
-| Temas | Presets genéricos (Royal Indigo, etc.) | **6 temas Capital SAFI** (claro+oscuro a la vez) |
-| Estilos | Cinco skins (vidrio, neón…) | **Clásico** y **Suave** |
-| Acceso al editor | Ítem en el menú lateral | Ítem **«Apariencia del panel»** en el menú de usuario; editor por **pestañas** |
+- **Español** completo (`resources/lang/es.json`) y árabe opcional.
+- **Lato local** embebida (sin internet); fuentes de Google como opción.
+- Usuarios con ID **entero, UUID o ULID** (`user_id` como texto).
+- **Barra superior** activable; el menú de usuario se mueve con ella.
+- **Favicon** subible con respaldo al del panel.
+- Sidebar al color del fondo; **íconos** e **ítem activo** configurables.
+- Imágenes **borradas** al reemplazar, quitar o restablecer si nadie las usa.
+- **6 temas Capital SAFI** (claro+oscuro) y estilos **Clásico** / **Suave**.
+- Editor por **pestañas** desde el menú de usuario («Apariencia del panel»).
 
 ## Requisitos
 
@@ -59,7 +52,7 @@ En el `composer.json` de la aplicación:
 
 ```json
 "repositories": [
-    { "type": "vcs", "url": "git@github.com:capitalsafi/filament-apariencia.git" }
+    { "type": "vcs", "url": "https://github.com/deyvid-capital/filament-apariencia.git" }
 ],
 "require": {
     "capitalsafi/filament-apariencia": "^1.0"
@@ -239,8 +232,8 @@ php artisan apariencia:limpiar [--dry-run]   # borra imágenes que nadie usa
   (solo las diferencias respecto a la global).
 - **`studio_profiles`**: perfiles guardados (`user_id` null = compartido).
 
-Los nombres `studio_*` y el grupo `studio` vienen del paquete original y se
-conservan a propósito para no perder datos.
+Los nombres `studio_*` y el grupo `studio` se conservan a propósito para no
+perder datos ya guardados.
 
 ## Tests
 
@@ -250,23 +243,21 @@ composer test        # PHPUnit + Orchestra Testbench, SQLite en memoria
 composer format      # Laravel Pint
 ```
 
-La suite cubre la instalación, los permisos, las páginas y las funciones del fork:
+La suite cubre la instalación, los permisos, las páginas y las funciones propias:
 Lato local / Google, usuarios UUID y enteros, barra superior, selector de modo,
 favicon con respaldo, borrado de imágenes al reemplazar/restablecer, rutas
 inválidas, comando de limpieza, colores del sidebar y textos en español.
-GitHub Actions la ejecuta en cada push (`.github/workflows/tests.yml`).
 
 En la aplicación, después de actualizar el paquete, corre también sus tests de
 panel antes de desplegar.
 
-## Mantenimiento del fork
+## Mantenimiento
 
-Ver [`docs/MANTENIMIENTO.md`](docs/MANTENIMIENTO.md): cómo traer mejoras del
-original (`upstream`), versionar con tags y actualizar la aplicación sin riesgo.
+Ver [`docs/MANTENIMIENTO.md`](docs/MANTENIMIENTO.md): versionar con tags y
+actualizar la aplicación sin riesgo.
 
 ## Licencias
 
-- Código: MIT. Ver [`LICENSE`](LICENSE) (autor original y modificaciones de
-  Capital SAFI).
+- Código: MIT. Ver [`LICENSE`](LICENSE).
 - Fuente Lato: SIL Open Font License 1.1. Ver
   [`resources/fonts/LATO-OFL.txt`](resources/fonts/LATO-OFL.txt).

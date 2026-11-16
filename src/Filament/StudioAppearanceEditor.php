@@ -39,8 +39,12 @@ class StudioAppearanceEditor
     public static function components(bool $forUser = false): array
     {
         return [
-            View::make('apariencia::components.save-bar')
-                ->viewData(['forUser' => $forUser])
+            Actions::make([
+                static::resetAppearanceAction($forUser),
+                static::saveAppearanceAction(),
+            ])
+                ->alignment(Alignment::Start)
+                ->extraAttributes(['class' => 'fi-studio-save-bar'])
                 ->columnSpanFull(),
 
             View::make('apariencia::live-preview')->columnSpanFull(),
@@ -132,6 +136,8 @@ class StudioAppearanceEditor
                     ->inline()
                     ->live()
                     ->dehydrated(false)
+                    // required → radios+label (no <button>); evita el relleno primario OBS-001.
+                    ->required()
                     ->columnSpanFull(),
 
                 Actions::make([
@@ -404,6 +410,31 @@ class StudioAppearanceEditor
         $global = StudioPreferences::make()->globalValue($key) ?? StudioTheme::default($key);
 
         return array_intersect_key($options, array_flip([...StudioPreferences::allowedSkins(), $global]));
+    }
+
+    protected static function resetAppearanceAction(bool $forUser): Action
+    {
+        return Action::make('resetAppearance')
+            ->label(__('Reset to default'))
+            ->icon('heroicon-m-arrow-uturn-left')
+            ->color('gray')
+            ->requiresConfirmation()
+            ->modalIcon('heroicon-o-arrow-uturn-left')
+            ->modalHeading(__('Reset to default'))
+            ->modalDescription($forUser
+                ? __('Your saved profiles are kept. Nothing changes until you save.')
+                : __('Your saved profiles are kept. Nothing changes until you save. When you save, the favicon and background images that no profile uses are deleted.'))
+            ->modalSubmitActionLabel(__('Reset to default'))
+            ->action(fn ($livewire) => $livewire->resetStudioAppearance());
+    }
+
+    protected static function saveAppearanceAction(): Action
+    {
+        return Action::make('saveAppearance')
+            ->label(__('Save changes'))
+            ->icon('heroicon-m-check')
+            ->color('primary')
+            ->action(fn ($livewire) => $livewire->save());
     }
 
     protected static function saveProfileAction(): Action

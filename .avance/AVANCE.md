@@ -40,6 +40,21 @@ Verificación: (salida de tests, rutas de capturas)
 Notas / dudas:
 ```
 
+### Post-cierre · OBS-008 modal Restablecer · Auto · 2026-11-15
+Estado: hecha (hotfix; sin reabrir plan)
+Archivos tocados: `StudioAppearanceEditor` (Actions reset/save con
+`requiresConfirmation`), `es.json`/`ar.json`, CSS barra; eliminado `save-bar`
+con `wire:confirm`.
+Verificación: Docker/Sail no disponible; probar Restablecer → modal Filament.
+Notas: OBS-008.
+
+### Post-cierre · OBS-007 ToggleButtons tras reset · Auto · 2026-11-15
+Estado: hecha (hotfix CSS/editor; sin reabrir plan)
+Archivos tocados: `apariencia.css`, `StudioAppearanceEditor` (`edit_mode` required),
+`ManagesStudioAppearance` (conserva edit_mode al reset); copia a `public/css/...`.
+Verificación: Docker/Sail no disponible aquí; revisar visualmente Restablecer sin F5.
+Notas: OBS-007 documentada.
+
 ### Post-cierre · tests REV-T6.1 + OBS-006 · Auto · 2026-11-15
 Estado: hecha (sin reabrir plan)
 Archivos tocados: `EditorsTest` (logo_plate + getFormActions); app `UserFactory` (teléfono local).

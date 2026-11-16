@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 /**
- * Funciones propias del fork de Capital SAFI.
+ * Funciones propias de Capital SAFI.
  */
 class CapitalSafiTest extends TestCase
 {

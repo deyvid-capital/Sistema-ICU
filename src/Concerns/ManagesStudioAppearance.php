@@ -138,7 +138,11 @@ trait ManagesStudioAppearance
     {
         abort_unless($this->canManageStudioAppearance(), 403);
 
-        $this->setStudioState($this->studioResetValues());
+        // Conserva edit_mode / pestaña; solo restaura el look guardable.
+        $this->setStudioState([
+            ...$this->studioResetValues(),
+            'edit_mode' => ($this->data['studio']['edit_mode'] ?? null) === 'dark' ? 'dark' : 'light',
+        ]);
 
         Notification::make()->title(__('Default look restored. Save to keep it.'))->success()->send();
     }
