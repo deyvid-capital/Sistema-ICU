@@ -2,6 +2,9 @@
 
 Lo más nuevo arriba. Una línea por cambio: fecha · quién · qué · tarea.
 
+## 2026-11-16
+- Claude Code · T7 aprobada (REV-P2-T7): seguridad (PHP pegado, SVG, bomba de 20000 px, rutas manipuladas), peso (favicon de 137 KB a 1,9 KB), capturas en claro y oscuro, barra superior, guía y PDF. App 795/795, paquete 71/71. **PLAN-002 cerrado.** README y CHANGELOG (`v1.0.0` / `v1.1.0`) al día.
+
 ## 2026-11-15
 - Claude Code · Corrige las observaciones de REV-P2 (suite 71/71) y un fallo nuevo: la placa del logo no se guardaba (enum descartado en `sanitizeValues`). Icono táctil deducido del favicon, PNG comprimido, archivo dañado como error de campo, reset sin evento, `StudioBrand` sin memo estático. En la app: un solo listener de auditoría. T1–T6 hechas.
 - Claude Code · Revisión de PLAN-002 (REV-P2-T1…T4, REV-P2-T5…T6). T5 hecha; el resto con cambios. Altas: suite del paquete en rojo (helpers de test), `favicon_touch` no se guarda, una subida inválida borra la imagen válida, auditoría registrada dos veces. OBS-009 fusionada (había dos archivos).

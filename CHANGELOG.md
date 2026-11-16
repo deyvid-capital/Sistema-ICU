@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.1.0 — 2026-11-16
+
 ### PLAN-002 — Marca centralizada (2026-11-15)
 
 - Ruta segura de imágenes (`StudioImageProcessor`): sin SVG/ICO; recodificación
@@ -19,6 +21,8 @@
   - alto del logo acotado también en `px` y `em`;
   - restablecer sin guardar no lanza el evento, y el guardado posterior se registra como «restablecido»;
   - `StudioBrand` lee los ajustes en cada petición (no se queda con valores viejos en colas).
+
+## v1.0.0 — 2026-11-15
 
 ### PLAN-001 — Temas Capital SAFI (2026-11-15)
 

@@ -165,13 +165,15 @@ vivo antes de guardar.
 
 - **Logo claro / logo oscuro**: se recodifican a WebP (lado mayor ≤ 1024 px).
   Sin logo oscuro, el claro se usa también en modo oscuro.
-- **Alto del logo**: tamaño CSS (p. ej. `2.5rem`, entre 1 y 6 rem).
+- **Alto del logo**: tamaño CSS entre 1 y 6 `rem`/`em` o entre 16 y 96 `px`
+  (p. ej. `2.5rem`).
 - **Placa clara detrás del logo**: Automática (solo en oscuro sin logo oscuro),
   Siempre o Nunca.
 - **Mostrar barra superior**: con ella, el menú de usuario —y el selector de
   modo claro/oscuro— pasa arriba; sin ella, queda al pie del sidebar.
-- **Favicon**: PNG o WebP cuadrado (≥ 180×180). El plugin genera 32×32 y
-  apple-touch 180×180. **Sin SVG ni ICO.**
+- **Favicon**: PNG o WebP cuadrado (≥ 180×180). El plugin genera 32×32 y el
+  icono táctil 180×180 (`<link rel="apple-touch-icon">`), con el mismo
+  identificador; el táctil se deduce del favicon al guardar. **Sin SVG ni ICO.**
 - **Íconos del sidebar** y **resaltado del ítem activo** (fondo, ícono y texto),
   por modo. Vacío = automático (gris del tema / color principal).
 
@@ -191,15 +193,25 @@ usuario puede tener los suyos en «Mi apariencia».
 
 ## Imágenes: validaciones y limpieza
 
-Toda subida pasa por `StudioImageProcessor`: se valida el **contenido** (`finfo` +
-cabecera + `getimagesize`), se **recodifica** con `spatie/image` y se guarda con
-nombre `{perfil}-{ulid}.{ext}`. Nunca se sirve el archivo original del usuario.
+Toda subida pasa por `StudioImageProcessor`:
 
-| Imagen | Entra | Sale | Tamaño máx. | Carpeta |
-|---|---|---|---|---|
-| Logo | PNG, JPEG, WebP | WebP ≤ 1024 px | 2 MB | `apariencia/marca` |
-| Favicon | PNG, WebP cuadrado ≥ 180 | PNG 32 + PNG 180 | 1 MB | `apariencia/marca` |
-| Fondo | PNG, JPEG, WebP | WebP ≤ 2560 px | 4 MB | `apariencia/fondos` |
+1. Tamaño en bytes.
+2. Tipo por **contenido** (`finfo` y firma de PNG, JPEG o WebP). Un SVG, un ICO
+   o un `.php` renombrado se rechazan aunque se llamen `.png`.
+3. Dimensiones y **megapíxeles** con `getimagesize`, **antes** de abrir la
+   imagen (una «bomba» de 20000×20000 se rechaza sin gastar memoria).
+4. **Recodificación** con `spatie/image` (GD o Imagick): elimina metadatos y
+   cualquier contenido pegado al archivo. PNG siempre con compresión máxima.
+5. Nombre `{perfil}-{ulid}.{ext}` generado por el servidor.
+
+Nunca se sirve el archivo original del usuario. Un archivo que pasa los
+controles pero está dañado por dentro da un error en el campo, no un error 500.
+
+| Imagen | Entra | Sale | Tamaño máx. | Megapíxeles máx. | Carpeta |
+|---|---|---|---|---|---|
+| Logo | PNG, JPEG, WebP | WebP ≤ 1024 px | 2 MB | 16 | `apariencia/marca` |
+| Favicon | PNG, WebP cuadrado ≥ 180 | PNG 32 + PNG 180 | 1 MB | 4 | `apariencia/marca` |
+| Fondo | PNG, JPEG, WebP | WebP ≤ 2560 px | 4 MB | 24 | `apariencia/fondos` |
 
 Reglas:
 
@@ -230,10 +242,10 @@ Claves principales de `config/apariencia.php`:
 | `themes` | Paletas iniciales (la primera, `capital_safi`). |
 | `fonts.latin` | Fuentes disponibles. |
 | `local_fonts` | Fuentes que el paquete sirve embebidas (`['Lato']`). |
-| `brand_disk`, `brand_directory` | Disco y carpeta del favicon. |
+| `brand_disk`, `brand_directory` | Disco y carpeta de logos y favicon. |
 | `backdrop_disk`, `backdrop_directory` | Disco y carpeta de las imágenes de fondo. |
-| `favicon.max_kb`, `favicon.mime_types` | Validación del favicon. |
-| `backdrop_image.max_kb` | Validación de las imágenes de fondo. |
+| `images.driver` | `gd`, `imagick` o `null` (autodetecta). |
+| `images.profiles.{logo,favicon,backdrop}` | Tipos, tamaño, dimensiones, megapíxeles, salida y calidad de cada imagen. |
 | `user_keys` | Qué puede personalizar cada usuario en «Mi apariencia». |
 | `defaults` | Valores por defecto (instalación y «Restablecer»). |
 

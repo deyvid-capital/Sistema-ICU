@@ -1,4 +1,4 @@
-# Avance: PLAN-002 (marca centralizada) · **T1–T6 hechas · falta T7**
+# Avance: PLAN-002 (marca centralizada) · **cerrado 2026-11-16** (T8 en producción, plan aparte)
 
 Plan: `../.agente/planes/PLAN-002-marca-centralizada.md`
 
@@ -11,7 +11,7 @@ Plan: `../.agente/planes/PLAN-002-marca-centralizada.md`
 | T4 | Modo solo lectura para otros paneles (docs y test) | hecha | Auto | T2 | REV-P2-T1…T4 (test en verde) |
 | T5 | App: `apariencia:importar-marca` | hecha | Auto | T3 | REV-P2-T5…T6 (16/16; obs. 4 baja) |
 | T6 | App: retirar «Tema y colores» y «Marca e identidad» | hecha (app sin commit) | Auto | T5 | REV-P2-T5…T6 (corregida y aprobada) |
-| T7 | Revisión final (seguridad, peso, visual, datos) | libre | Claude Code | T6 | — |
+| T7 | Revisión final (seguridad, peso, visual, datos) | hecha | Claude Code | T6 | REV-P2-T7-2026-11-16 (aprobada; app 795/795, paquete 71/71) |
 | T8 | Borrar datos antiguos en producción (plan aparte) | bloqueada | Vladimir | T7 + producción | — |
 
 Decisiones D6–D10 aceptadas (2026-11-15): sin SVG, sin ICO (favicon desde un PNG), la guía usa el plugin en solo lectura, la tabla antigua se borra después de producción, y el plugin requiere `spatie/image`.

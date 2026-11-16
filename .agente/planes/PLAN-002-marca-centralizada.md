@@ -1,6 +1,6 @@
 # PLAN-002: Marca centralizada en el plugin y retiro de «Tema y colores» / «Marca e identidad»
 
-- **Estado:** aprobado 2026-11-15 (D6–D10 aceptadas como se recomendaron) · Vladimir lo implementa más adelante.
+- **Estado:** cerrado 2026-11-16 (T1–T7 hechas; T8 en producción, plan aparte). Revisión final: `.avance/revision-observacion/REV-P2-T7-2026-11-16.md`.
 - **Pedido por:** Vladimir · **Revisor:** Claude Code.
 - **Tablero:** `../../.avance/AVANCE.md`.
 
