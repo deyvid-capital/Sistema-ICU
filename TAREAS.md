@@ -99,18 +99,18 @@ T1, T2 y T4 hechas. Sigue T3 (contenido por módulo).
 | # | Capítulo | Módulo del sistema | Estado |
 |---|---|---|---|
 | — | Primeros pasos | Entrar, navegar, mi perfil | [x] |
-| — | Equipos | Equipos | [x] |
-| C1 | Inventario | Modelos, microprocesadores, memorias RAM, tarjetas de video | [x] |
-| C2 | Asignación de equipos | Asignaciones, cargadores, entregas, recepciones, notas de salida y recepción, mantenimiento | [x] |
-| C3 | Celulares | Celulares, cargadores, asignación, entrega y recepción | [x] |
-| C4 | Usuarios | Usuarios, áreas, cargos, movimientos de alta y baja | [ ] |
+| — | Equipos | Equipos, **Recibos de equipos** | [x] |
+| C1 | Inventario | Modelos de laptop, microprocesadores, memorias RAM, tarjetas de video | [x] |
+| C2 | Asignación de equipos | Asig. Equipos, Cargadores, Asig. cargadores, entregas, recepciones, notas de salida, notas de recepción, mantenimiento (+ eliminar/restaurar) | [x] |
+| C3 | Celulares | Celulares, Carg. de celular, Asig. celular, Asig. carg. de celular, entregas, recepciones (+ eliminar/restaurar). Firmantes: mención; detalle en C8 | [x] |
+| C4 | Usuarios | Usuarios, usuarios externos, áreas, cargos, movimientos de alta y baja | [x] |
 | C5 | Accesos | Sistemas, SharePoint, internet, escritorio remoto, VPN, unidades compartidas, Azure AD | [ ] |
-| C6 | Software y licencias | Software, licencias, excepciones | [ ] |
-| C7 | Recursos compartidos | Recursos compartidos | [ ] |
-| C8 | Firma digital | Certificados, firmantes, mi firma, firmar un documento | [ ] |
-| C9 | Documentos PDF | Formularios de equipos, celulares y movimientos | [ ] |
+| C6 | Software y licencias | Software, licencias, excepciones, software por área, software por usuario, licencias por usuario | [ ] |
+| C7 | Recursos compartidos | Recursos compartidos, fondos, VPN, sistemas, sitios SharePoint, escritorios virtuales | [ ] |
+| C8 | Firma digital | Certificados, firmantes, solicitudes de firma, mi firma, firmar un documento | [ ] |
+| C9 | Documentos PDF | PDF de equipos, de celulares y de movimientos | [ ] |
 | C10 | Panel de inicio | Dashboard, panel de usuarios, Matriz de perfiles | [ ] |
-| C11 | Administración | Roles y permisos, registro de actividad, configuración, seguridad | [ ] |
+| C11 | Administración | Roles y permisos, registro de actividad, seguridad (usuarios, sesiones, 2FA); configuración: Archivos, Correo, Firma digital; apariencia (plugin) | [ ] |
 
 C8 es el más difícil de capturar (certificado y lienzo de firma): conviene dejarlo para
 cuando ya haya práctica con las recetas.

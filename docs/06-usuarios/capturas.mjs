@@ -1,0 +1,108 @@
+const USUARIOS = '/admin/gestion-usuarios/users';
+const AREAS = '/admin/gestion-usuarios/areas';
+const CARGOS = '/admin/gestion-usuarios/cargos';
+const MOVIMIENTOS = '/admin/gestion-usuarios/movimientos';
+const EXTERNOS = '/admin/gestion-usuarios/usuario-externos';
+
+export default [
+    { archivo: 'ver-usuarios-01', ir: USUARIOS },
+    { archivo: 'registrar-usuario-01', ir: USUARIOS, resaltar: 'Nuevo usuario' },
+    {
+        archivo: 'registrar-usuario-02',
+        ir: `${USUARIOS}/create`,
+        completa: true,
+        resaltar: 'Crear',
+    },
+    {
+        archivo: 'editar-usuario-01',
+        ir: USUARIOS,
+        // Menú de fila oculto en el DOM: buscar un colaborador y abrir su Editar.
+        pasos: async (page, guia) => {
+            await guia.escribir('.fi-ta-search-field input', 'Lucía');
+            const href = await page.evaluate(() => {
+                const fila = [...document.querySelectorAll('tr, .fi-ta-row')].find((el) =>
+                    /Luc[ií]a/i.test(el.textContent ?? ''),
+                );
+                const link = fila
+                    ? [...fila.querySelectorAll('a[href*="/users/"][href$="/edit"]')].find(
+                        (a) => a.textContent.replace(/\s+/g, ' ').trim() === 'Editar',
+                    )
+                    : null;
+
+                return link?.href ?? null;
+            });
+
+            if (! href) {
+                throw new Error('No se encontró el enlace Editar de Lucía');
+            }
+
+            await page.goto(href, { waitUntil: 'networkidle2', timeout: 30000 });
+            await guia.esperar();
+        },
+        completa: true,
+        resaltar: 'Guardar cambios',
+    },
+    { archivo: 'areas-01', ir: AREAS },
+    {
+        archivo: 'areas-02',
+        ir: `${AREAS}/create`,
+        completa: true,
+        resaltar: 'Crear',
+    },
+    { archivo: 'cargos-01', ir: CARGOS },
+    {
+        archivo: 'cargos-02',
+        ir: CARGOS,
+        pasos: async (page, guia) => guia.clic('Nuevo cargo'),
+        resaltar: 'Crear',
+    },
+    { archivo: 'movimientos-01', ir: MOVIMIENTOS },
+    { archivo: 'movimientos-02', ir: MOVIMIENTOS, resaltar: 'Nuevo movimiento' },
+    {
+        archivo: 'movimientos-03',
+        ir: `${MOVIMIENTOS}/create`,
+        completa: true,
+        resaltar: 'Crear',
+    },
+    { archivo: 'usuarios-externos-01', ir: EXTERNOS },
+    { archivo: 'usuarios-externos-02', ir: EXTERNOS, resaltar: 'Crear usuario externo' },
+    {
+        archivo: 'usuarios-externos-03',
+        ir: `${EXTERNOS}/create`,
+        completa: true,
+        resaltar: 'Crear',
+    },
+    {
+        archivo: 'reasignar-todo-01',
+        ir: USUARIOS,
+        pasos: async (page, guia) => {
+            await guia.escribir('.fi-ta-search-field input', 'Martín');
+            const href = await page.evaluate(() => {
+                const fila = [...document.querySelectorAll('tr, .fi-ta-row')].find((el) =>
+                    /Mart[ií]n/i.test(el.textContent ?? ''),
+                );
+                const edit = fila
+                    ? [...fila.querySelectorAll('a[href*="/users/"][href$="/edit"]')].find(
+                        (a) => a.textContent.replace(/\s+/g, ' ').trim() === 'Editar',
+                    )
+                    : null;
+                const editHref = edit?.href ?? null;
+
+                return editHref ? editHref.replace(/\/edit\/?$/, '') : null;
+            });
+
+            if (! href) {
+                throw new Error('No se encontró la ficha de Martín');
+            }
+
+            await page.goto(href, { waitUntil: 'networkidle2', timeout: 30000 });
+            await guia.esperar();
+        },
+        resaltar: 'Reasignar todo',
+    },
+    {
+        archivo: 'reasignar-todo-02',
+        pasos: async (page, guia) => guia.clic('Reasignar todo'),
+        resaltar: 'Sí, reasignar todo',
+    },
+];
