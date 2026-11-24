@@ -395,6 +395,27 @@ class GuiaUsuarioTest extends TestCase
         $this->artisan('guia:preparar-demo')->assertFailed();
     }
 
+    public function test_el_reloj_fijo_de_capturas_no_se_activa_fuera_de_la_base_demo(): void
+    {
+        \Illuminate\Support\Carbon::setTestNow();
+
+        putenv('GUIA_FECHA_FIJA=2026-06-15 10:00:00');
+        $_ENV['GUIA_FECHA_FIJA'] = '2026-06-15 10:00:00';
+
+        try {
+            $proveedor = app()->getProvider(DocumentacionServiceProvider::class);
+            $metodo = new \ReflectionMethod($proveedor, 'fijarRelojDeDemostracionSiCorresponde');
+            $metodo->invoke($proveedor);
+
+            // La suite usa la base de tests, no guia_demo.
+            $this->assertNull(\Illuminate\Support\Carbon::getTestNow());
+        } finally {
+            putenv('GUIA_FECHA_FIJA');
+            unset($_ENV['GUIA_FECHA_FIJA']);
+            \Illuminate\Support\Carbon::setTestNow();
+        }
+    }
+
     public function test_los_capitulos_salen_por_orden_del_nombre(): void
     {
         $this->assertSame(['general', 'equipos'], app(Guia::class)->capitulos()->keys()->all());

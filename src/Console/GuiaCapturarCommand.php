@@ -128,7 +128,9 @@ class GuiaCapturarCommand extends Command
         $servidor = new Process(
             [PHP_BINARY, '-S', '127.0.0.1:'.self::PUERTO, base_path('vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php')],
             public_path(),
-            [...$this->entornoDemo(), 'PHP_CLI_SERVER_WORKERS' => '4'],
+            // Un solo worker: con varios, las corridas largas de Puppeteer
+            // acaban en timeouts de navegación a mitad del capítulo.
+            [...$this->entornoDemo(), 'PHP_CLI_SERVER_WORKERS' => '1'],
         );
         $servidor->setTimeout(null);
         $servidor->start();
@@ -180,15 +182,27 @@ class GuiaCapturarCommand extends Command
      */
     private function entornoDemo(): array
     {
-        return [
+        $entorno = [
             'APP_ENV' => 'local',
             'APP_URL' => $this->url(),
             'DB_DATABASE' => GuiaPrepararDemoCommand::baseDeDemostracion(),
             'CACHE_STORE' => 'array',
             'SESSION_DRIVER' => 'database',
+            // Sin Expires absoluto: Carbon::setTestNow en el pasado haría
+            // que el navegador deseche la cookie de sesión al instante.
+            'SESSION_EXPIRE_ON_CLOSE' => 'true',
             'QUEUE_CONNECTION' => 'sync',
             'MAIL_MAILER' => 'array',
         ];
+
+        $fecha = config('documentacion-icu.demo.fecha');
+
+        if (filled($fecha)) {
+            // El servidor hijo fija Carbon a esta fecha (DatePickers estables).
+            $entorno['GUIA_FECHA_FIJA'] = (string) $fecha;
+        }
+
+        return $entorno;
     }
 
     private function url(): string

@@ -76,6 +76,9 @@ export default [
   paso, no más de tres elementos.
 - **Texto exacto.** `resaltar: 'Nuevo equipo'` debe coincidir con la pantalla, con
   mayúsculas y acentos. Si hay dos elementos con el mismo texto, usa `{ selector }`.
+- **Buscador de la tabla, no el global.** Para buscar en un listado usa
+  `.fi-ta-search-field input` (y resalta `.fi-ta-search-field`). `input[type="search"]`
+  suele acertar primero el buscador global del panel.
 - **Orden pensado.** Las capturas de un capítulo comparten sesión y página. Aprovecha
   omitir `ir` para seguir un flujo; pon `ir` cuando necesites empezar limpio.
 - **No dejes el sistema a medias.** Si una receta crea o borra algo, las siguientes lo
@@ -84,7 +87,13 @@ export default [
 - **Espera, no adivines.** Tras una acción que carga datos usa `guia.esperar()`; no pongas
   pausas fijas.
 - **Sin datos que cambian solos.** Nada de "hace 3 minutos" ni la fecha de hoy: el seeder
-  usa fechas fijas para que la captura no cambie en cada corrida.
+  usa fechas fijas y `guia:capturar` detiene el reloj (`GUIA_FECHA_FIJA` /
+  `documentacion-icu.demo.fecha`) para que los DatePicker salgan iguales. El servidor de
+  capturas usa `SESSION_EXPIRE_ON_CLOSE` para que una fecha fija en el pasado no
+  invalide la cookie de sesión en el navegador. **No** escribas la fecha a mano en el
+  formulario: abre el calendario y estropea la captura.
+- **Mira cada imagen.** En `.avance/<tarea>.md` anota "Capturas vistas una por una: sí"
+  antes de dar la tarea por hecha.
 - Los flujos difíciles (firma digital, subida de archivos, descargas) se resuelven con
   `pasos` a medida; si uno no se puede automatizar, dilo en el informe en vez de sacar la
   captura a mano.
@@ -120,6 +129,7 @@ varios agentes pueden trabajar a la vez.
 | "No se encontró en pantalla" | El texto de `resaltar` o `clic` no coincide | Copiar el texto exacto o usar `{ selector }` |
 | No se pudo iniciar sesión | La base no se preparó o el usuario de demostración cambió | Correr sin `--sin-preparar` |
 | El servidor de demostración no responde | El puerto 8090 del contenedor está ocupado | Cerrar el proceso que lo usa |
+| Timeouts a mitad de un capítulo largo | Varios workers del `php -S` inestables con Puppeteer | `guia:capturar` usa 1 worker; reintentar el capítulo o las capturas que faltan |
 | Marcos encimados | Dos objetivos contiguos | Resaltar uno solo o separar en dos capturas |
 | La captura sale cortada | El contenido es más alto que la ventana | `completa: true` |
 | Una captura quedó vieja | Cambió la pantalla del sistema | Volver a correr el capítulo |

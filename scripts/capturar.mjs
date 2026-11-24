@@ -164,15 +164,27 @@ async function nuevaPagina(contexto) {
 
 async function iniciarSesion(page) {
     await page.goto(`${config.url}/admin/login`, { waitUntil: 'networkidle2' });
-    await page.type('input[type="email"]', config.email);
-    await page.type('input[type="password"]', config.password);
-    await Promise.all([
-        page.waitForNavigation({ waitUntil: 'networkidle2', timeout: 30000 }),
-        page.click('button[type="submit"]'),
-    ]);
+    await page.waitForSelector('input[type="email"]', { visible: true, timeout: 10000 });
+    await page.click('input[type="email"]', { clickCount: 3 });
+    await page.type('input[type="email"]', config.email, { delay: 15 });
+    await page.click('input[type="password"]', { clickCount: 3 });
+    await page.type('input[type="password"]', config.password, { delay: 15 });
+    await page.click('button[type="submit"]');
 
-    if (page.url().includes('/login')) {
-        throw new Error('No se pudo iniciar sesión con el usuario de demostración.');
+    // Livewire redirige sin full page reload: esperar a salir de /login.
+    try {
+        await page.waitForFunction(
+            () => !window.location.pathname.includes('/login'),
+            { timeout: 30000 },
+        );
+        await page.waitForNetworkIdle({ idleTime: 500, timeout: 15000 }).catch(() => {});
+    } catch {
+        const texto = await page.evaluate(() => document.body?.innerText?.slice(0, 800) ?? '');
+        throw new Error(
+            'No se pudo iniciar sesión con el usuario de demostración.\n'
+            + `URL: ${page.url()}\n`
+            + `Pantalla:\n${texto}`,
+        );
     }
 }
 

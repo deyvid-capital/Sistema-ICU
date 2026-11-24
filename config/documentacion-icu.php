@@ -26,6 +26,8 @@ return [
         'base_de_datos' => 'guia_demo',
         'email' => null,
         'password' => null,
+        // Reloj detenido en el servidor de capturas (misma fecha que el seeder anfitrión).
+        'fecha' => '2026-06-15 10:00:00',
     ],
 
     /*
