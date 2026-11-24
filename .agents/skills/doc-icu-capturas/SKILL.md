@@ -129,8 +129,9 @@ varios agentes pueden trabajar a la vez.
 | "No se encontró en pantalla" | El texto de `resaltar` o `clic` no coincide | Copiar el texto exacto o usar `{ selector }` |
 | No se pudo iniciar sesión | La base no se preparó o el usuario de demostración cambió | Correr sin `--sin-preparar` |
 | El servidor de demostración no responde | El puerto 8090 del contenedor está ocupado | Cerrar el proceso que lo usa |
-| Timeouts a mitad de un capítulo largo | Varios workers del `php -S` inestables con Puppeteer | `guia:capturar` usa 1 worker; reintentar el capítulo o las capturas que faltan |
 | Marcos encimados | Dos objetivos contiguos | Resaltar uno solo o separar en dos capturas |
 | La captura sale cortada | El contenido es más alto que la ventana | `completa: true` |
 | Una captura quedó vieja | Cambió la pantalla del sistema | Volver a correr el capítulo |
+| Cambió el aspecto del sistema (tema, menú, logo) | Las capturas de capítulos distintos se ven como dos sistemas | Regenerar **todas**: `guia:capturar` sin argumentos, y un commit solo de imágenes |
+| Muchas capturas seguidas fallan con "Navigation timeout" | El servidor de demostración quedó bloqueado | `guia:capturar` descarta la salida del servidor a propósito (`disableOutput()`): si se guarda y nadie la lee, el búfer se llena y el servidor se cuelga hacia la captura 12. No quitarlo |
 | Sale el menú lateral descolocado | Se usó `fullPage` de Puppeteer | Usar `completa`, que agranda la ventana |

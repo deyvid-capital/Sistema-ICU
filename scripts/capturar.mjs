@@ -232,7 +232,7 @@ const fallos = [];
 let tomadas = 0;
 
 try {
-    const conSesion = await nuevaPagina(navegador.defaultBrowserContext());
+    let conSesion = await nuevaPagina(navegador.defaultBrowserContext());
     await iniciarSesion(conSesion);
 
     const contextoPublico = await navegador.createBrowserContext();
@@ -243,6 +243,15 @@ try {
         console.log(`\n${capitulo}`);
 
         for (const captura of receta) {
+            // Cada pantalla nueva se abre en una pestaña limpia: así las peticiones que la
+            // anterior dejó en curso (consultas periódicas de Livewire) no interfieren.
+            // La sesión sigue: las cookies son del navegador, no de la pestaña.
+            if (captura.ir && ! captura.sinSesion) {
+                const anterior = conSesion;
+                conSesion = await nuevaPagina(navegador.defaultBrowserContext());
+                await anterior.close();
+            }
+
             try {
                 await tomarCaptura(captura.sinSesion ? sinSesion : conSesion, capitulo, captura);
                 tomadas++;

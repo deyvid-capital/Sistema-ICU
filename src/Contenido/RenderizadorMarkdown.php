@@ -32,7 +32,7 @@ final class RenderizadorMarkdown
         $markdown = str_replace("\r\n", "\n", $markdown);
 
         try {
-            $parseado = (new FrontMatterParser(new SymfonyYamlFrontMatterParser()))->parse($markdown);
+            $parseado = (new FrontMatterParser(new SymfonyYamlFrontMatterParser))->parse($markdown);
         } catch (InvalidFrontMatterException $excepcion) {
             throw $excepcion;
         }

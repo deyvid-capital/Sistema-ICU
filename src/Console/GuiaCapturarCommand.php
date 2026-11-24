@@ -64,7 +64,7 @@ class GuiaCapturarCommand extends Command
 
         try {
             if (! $this->esperarServidor()) {
-                $this->error("El servidor de demostración no respondió.\n".$servidor->getErrorOutput());
+                $this->error('El servidor de demostración no respondió. Revisa que el puerto '.self::PUERTO.' esté libre.');
 
                 return self::FAILURE;
             }
@@ -128,11 +128,14 @@ class GuiaCapturarCommand extends Command
         $servidor = new Process(
             [PHP_BINARY, '-S', '127.0.0.1:'.self::PUERTO, base_path('vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php')],
             public_path(),
-            // Un solo worker: con varios, las corridas largas de Puppeteer
-            // acaban en timeouts de navegación a mitad del capítulo.
-            [...$this->entornoDemo(), 'PHP_CLI_SERVER_WORKERS' => '1'],
+            [...$this->entornoDemo(), 'PHP_CLI_SERVER_WORKERS' => '4'],
         );
         $servidor->setTimeout(null);
+
+        // El servidor escribe una línea por petición y nadie la lee: si se guardara,
+        // al llenarse el búfer el servidor se bloquea y las capturas fallan por
+        // timeout a mitad del capítulo (hacia la captura 12).
+        $servidor->disableOutput();
         $servidor->start();
 
         return $servidor;
