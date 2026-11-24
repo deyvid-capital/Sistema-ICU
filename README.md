@@ -46,9 +46,61 @@ original en [`LICENSE`](LICENSE)).
 
 ## Instalación
 
-### Desde el repositorio de GitHub (recomendado para producción)
+`packages/` está en el `.gitignore` de la aplicación (p. ej. Sistema ICU). Cada
+desarrollador clona este repositorio a mano en la ruta que Composer espera.
 
-En el `composer.json` de la aplicación:
+### Desarrollo en Sistema ICU (path + symlink)
+
+Desde la **raíz de la aplicación** (no desde dentro de este paquete):
+
+```bash
+# 1. Clonar en la carpeta exacta que declara composer.json
+git clone https://github.com/deyvid-capital/filament-apariencia.git \
+  packages/capitalsafi/filament-apariencia
+
+# 2. Enlazar el paquete (Sail)
+vendor/bin/sail composer update capitalsafi/filament-apariencia
+
+# 3. Instalar tablas/config/assets del plugin (primera vez o al actualizar)
+vendor/bin/sail artisan apariencia:install --migrate
+vendor/bin/sail artisan storage:link   # si aún no existe
+vendor/bin/sail artisan filament:assets
+```
+
+Sin Sail, usa `composer update …` y `php artisan …` equivalentes.
+
+La carpeta debe quedar así:
+
+```text
+packages/capitalsafi/filament-apariencia/   ← este repositorio
+```
+
+Composer crea un symlink en `vendor/capitalsafi/filament-apariencia`; los
+cambios en la carpeta se ven al instante.
+
+En el `composer.json` de la app (ya está en Sistema ICU):
+
+```json
+{
+  "repositories": [
+    {
+      "name": "capitalsafi-filament-apariencia",
+      "type": "path",
+      "url": "packages/capitalsafi/filament-apariencia",
+      "options": { "symlink": true }
+    }
+  ],
+  "require": {
+    "capitalsafi/filament-apariencia": "@dev"
+  }
+}
+```
+
+`apariencia:install` solo ejecuta las migraciones del paquete (y la de la tabla
+`settings` si falta); no corre migraciones pendientes de la aplicación. Se puede
+ejecutar varias veces sin perder datos.
+
+### Producción (vcs + tag)
 
 ```json
 "repositories": [
@@ -59,42 +111,18 @@ En el `composer.json` de la aplicación:
 }
 ```
 
-Las versiones salen de los **tags** del repositorio (`v1.0.0`, `v1.1.0`…). Si el
-repositorio es privado, el servidor necesita acceso: una *deploy key* SSH o un
-token en `auth.json` (`composer config --global github-oauth.github.com <token>`).
-`auth.json` nunca se sube al repositorio de la aplicación.
+Las versiones salen de los **tags** (`v1.0.0`, `v1.1.0`…). Si el repositorio es
+privado: *deploy key* SSH o token en `auth.json`
+(`composer config --global github-oauth.github.com <token>`). No subas
+`auth.json` al repositorio de la aplicación.
 
-### Desde una carpeta local (desarrollo)
-
-```json
-"repositories": [
-    {
-        "type": "path",
-        "url": "packages/capitalsafi/filament-apariencia",
-        "options": { "symlink": true }
-    }
-],
-"require": {
-    "capitalsafi/filament-apariencia": "@dev"
-}
-```
-
-Composer crea un enlace en `vendor/capitalsafi/filament-apariencia`, así que los
-cambios en la carpeta se ven al instante. La carpeta `packages/` debe estar en el
-`.gitignore` de la aplicación: el paquete tiene su propio repositorio git.
-
-### Después de instalar
+Después de instalar por Composer en el servidor:
 
 ```sh
-composer require capitalsafi/filament-apariencia
-php artisan apariencia:install --migrate   # publica config, assets y crea las tablas
-php artisan storage:link                   # si aún no existe
+php artisan apariencia:install --migrate
+php artisan storage:link
+php artisan filament:assets
 ```
-
-`apariencia:install` solo ejecuta las migraciones del paquete (y la de la tabla
-`settings` si falta); no corre migraciones pendientes de la aplicación. Se puede
-ejecutar varias veces sin perder datos.
-
 ## Registrar el plugin
 
 ```php
