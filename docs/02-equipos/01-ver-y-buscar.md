@@ -11,7 +11,7 @@ El listado de equipos muestra todas las laptops y computadoras registradas, con 
 
    ![Listado de equipos](img/ver-y-buscar-01.webp)
 
-2. Para encontrar un equipo, escribe en el cuadro de búsqueda su **Service Tag**, nombre, modelo o código de activo.
+2. Para encontrar un equipo, escribe en el cuadro de búsqueda de la tabla (no el de la barra lateral) su **Service Tag**, nombre, modelo o código de activo.
 
    ![Búsqueda de equipos por modelo](img/ver-y-buscar-02.webp)
 

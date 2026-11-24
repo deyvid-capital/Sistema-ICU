@@ -19,5 +19,8 @@ Asigna un celular cuando una persona necesita un teléfono de la organización.
 
    ![Formulario de asignación de celular](img/asignar-celular-02.webp)
 
-> [!NOTA]
-> Deje vacío **Fecha de fin** mientras la asignación esté activa.
+> [!REGLA]
+> Un celular con una asignación activa (sin **Fecha de fin**) no se puede volver a asignar. El sistema avisa **No se puede asignar el celular** con el texto: "El celular tiene una asignación activa sin fecha de fin. Ciérrela antes de crear una nueva."
+
+> [!CONSEJO]
+> Para liberar el celular, cierra la asignación activa con una **Fecha de fin** (página **Cerrar una asignación**) y luego crea la nueva.

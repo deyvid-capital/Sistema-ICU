@@ -1,12 +1,14 @@
 const LISTADO = '/admin/equipos/equipos';
+const RECIBOS = '/admin/equipos/recibo-equipos';
 
 export default [
     { archivo: 'ver-y-buscar-01', ir: LISTADO },
     {
         archivo: 'ver-y-buscar-02',
         ir: LISTADO,
-        pasos: async (page, guia) => guia.escribir('input[type="search"]', 'ThinkPad'),
-        resaltar: { selector: 'input[type="search"]' },
+        // Buscador de la tabla (.fi-ta-search-field), no el buscador global del panel.
+        pasos: async (page, guia) => guia.escribir('.fi-ta-search-field input', 'ThinkPad'),
+        resaltar: { selector: '.fi-ta-search-field' },
     },
     {
         archivo: 'ver-y-buscar-03',
@@ -38,5 +40,13 @@ export default [
         ir: LISTADO,
         pasos: async (page, guia) => guia.clic('Acciones'),
         resaltar: 'Eliminar',
+    },
+    { archivo: 'recibos-01', ir: RECIBOS },
+    { archivo: 'recibos-02', ir: RECIBOS, resaltar: 'Nuevo recibo de equipo' },
+    {
+        archivo: 'recibos-03',
+        ir: `${RECIBOS}/create`,
+        completa: true,
+        resaltar: 'Crear',
     },
 ];
