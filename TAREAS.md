@@ -104,7 +104,7 @@ T1, T2 y T4 hechas. Sigue T3 (contenido por módulo).
 | C2 | Asignación de equipos | Asig. Equipos, Cargadores, Asig. cargadores, entregas, recepciones, notas de salida, notas de recepción, mantenimiento (+ eliminar/restaurar) | [x] |
 | C3 | Celulares | Celulares, Carg. de celular, Asig. celular, Asig. carg. de celular, entregas, recepciones (+ eliminar/restaurar). Firmantes: mención; detalle en C8 | [x] |
 | C4 | Usuarios | Usuarios, usuarios externos, áreas, cargos, movimientos de alta y baja | [x] |
-| C5 | Accesos | Sistemas, SharePoint, internet, escritorio remoto, VPN, unidades compartidas, Azure AD | [ ] |
+| C5 | Accesos | Sistemas, SharePoint, internet, escritorio remoto, VPN, unidades compartidas, Azure AD | [~] hecho; faltan C5-1 (cómo quitar un acceso y la baja), C5-2 («Si tu perfil lo permite»), C5-3 (aviso de recurso inactivo), C5-4 (mensaje de duplicado en accesos virtuales) |
 | C6 | Software y licencias | Software, licencias, excepciones, software por área, software por usuario, licencias por usuario | [ ] |
 | C7 | Recursos compartidos | Recursos compartidos, fondos, VPN, sistemas, sitios SharePoint, escritorios virtuales | [ ] |
 | C8 | Firma digital | Certificados, firmantes, solicitudes de firma, mi firma, firmar un documento | [ ] |

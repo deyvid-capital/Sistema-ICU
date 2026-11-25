@@ -38,6 +38,8 @@ para saber qué hay que hacer y quién hace qué.
 - **`.avance/` es local** (avance y revisión): está ignorada y no se sube.
 - Código y comentarios en español. PHP con llaves siempre, tipos explícitos y PHPDoc.
 - Todo se corre desde la raíz del Sistema ICU con Sail y pnpm (nunca npm).
+- **Antes de cualquier test, `vendor/bin/sail artisan config:clear`.** Con la configuración
+  cacheada los tests borran la base de desarrollo (pasó el 2026-11-25).
 
 ## Al terminar
 

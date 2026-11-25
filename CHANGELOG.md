@@ -11,3 +11,8 @@
 - Menú lateral propio (componente `menu`): mismo patrón para todos los capítulos (grupo →
   capítulo con icono → páginas) y plegable en los dos niveles. Tras actualizar, compilar
   los estilos del sistema (`pnpm run build`).
+- Capítulos de contenido: Inventario, Asignación de equipos, Celulares, Usuarios (con
+  «Reasignar todo») y Accesos; Recibos de equipos; páginas de eliminar y restaurar.
+- Reloj fijo en el servidor de capturas (`demo.fecha` en la configuración) y arreglo del
+  bloqueo de `guia:capturar` en corridas largas.
+- Todas las capturas con el tema actual del sistema.

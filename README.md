@@ -36,17 +36,22 @@ El paquete no usa ninguna clase `App\...`.
 
 ## Desarrollo
 
-El paquete se trabaja dentro del sistema, en `packages/documentacion-sistema-icu/`, con su
-propio repositorio git. Composer lo enlaza desde ahí (`repositories: path packages/*`).
+El paquete se trabaja dentro del sistema, en `packages/capitalsafi/documentacion-sistema-icu/`,
+con su propio repositorio git. Composer lo enlaza desde ahí. En un equipo nuevo, clonar este
+repositorio en esa carpeta **antes** de `composer install` del sistema.
 
 Todos los comandos se corren **desde la raíz del Sistema ICU**, con Sail:
+
+> **Antes de correr tests:** `vendor/bin/sail artisan config:clear`. Con la configuración
+> cacheada (`bootstrap/cache/config.php`) los tests ignoran `phpunit.xml` y borran la base
+> de desarrollo.
 
 ```bash
 # Tests del paquete
 vendor/bin/sail artisan test --compact --testsuite=Documentacion
 
 # Formato del código
-vendor/bin/sail bin pint packages/documentacion-sistema-icu/src packages/documentacion-sistema-icu/tests --format agent
+vendor/bin/sail bin pint packages/capitalsafi/documentacion-sistema-icu/src packages/capitalsafi/documentacion-sistema-icu/tests --format agent
 
 # Capturas (solo en desarrollo; usa la base ficticia guia_demo)
 vendor/bin/sail artisan guia:capturar            # todos los capítulos
@@ -59,8 +64,16 @@ vendor/bin/sail pnpm run build
 vendor/bin/sail artisan queue:restart
 ```
 
-## Estado
+## Estado (2026-11-25)
 
-Versión inicial: la guía que ya funcionaba dentro del sistema, mudada aquí. Lo que sigue
-está en [TAREAS.md](TAREAS.md). Las reglas para trabajar en el paquete están en
-[AGENTS.md](AGENTS.md).
+| Capítulo | Estado |
+|---|---|
+| Primeros pasos, Equipos (con Recibos), Inventario, Asignación de equipos, Celulares, Usuarios | Hechos y revisados |
+| Accesos | Hecho; observaciones C5-1 a C5-4 abiertas |
+| Software y licencias, Recursos compartidos, Firma digital, Documentos PDF, Panel de inicio, Administración | Pendientes |
+
+59 capturas con el tema actual del sistema, más 15 de Accesos. Suite del paquete: 43 tests.
+
+- Lo que falta y cómo se reparte: [TAREAS.md](TAREAS.md).
+- Qué se hizo, dónde y qué se decidió: [HISTORIAL.md](HISTORIAL.md).
+- Reglas para trabajar en el paquete: [AGENTS.md](AGENTS.md).
