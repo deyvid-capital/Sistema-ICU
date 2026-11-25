@@ -2,7 +2,7 @@ const USUARIOS = '/admin/gestion-usuarios/users';
 const AREAS = '/admin/gestion-usuarios/areas';
 const CARGOS = '/admin/gestion-usuarios/cargos';
 const MOVIMIENTOS = '/admin/gestion-usuarios/movimientos';
-const EXTERNOS = '/admin/gestion-usuarios/usuario-externos';
+const EXTERNOS = '/admin/gestion-usuarios/usuario-externo-soporte-equipos';
 
 export default [
     { archivo: 'ver-usuarios-01', ir: USUARIOS },
