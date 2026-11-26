@@ -5,17 +5,17 @@ permiso:
   - Delete:Area
   - Delete:Cargo
   - Delete:Movimiento
-  - Delete:UsuarioExternoSoporteEquipo
+  - Delete:PersonalExternoSoporteTecnico
   - Restore:User
   - Restore:Area
   - Restore:Cargo
   - Restore:Movimiento
-  - Restore:UsuarioExternoSoporteEquipo
+  - Restore:PersonalExternoSoporteTecnico
   - ForceDelete:User
   - ForceDelete:Area
   - ForceDelete:Cargo
   - ForceDelete:Movimiento
-  - ForceDelete:UsuarioExternoSoporteEquipo
+  - ForceDelete:PersonalExternoSoporteTecnico
 resumen: Quitar del listado un usuario, área, cargo, movimiento o externo y recuperarlo.
 ---
 

@@ -1,6 +1,6 @@
 ---
 titulo: Usuarios externos
-permiso: ViewAny:UsuarioExternoSoporteEquipo
+permiso: ViewAny:PersonalExternoSoporteTecnico
 resumen: Personas de fuera de la organización que reciben o entregan equipos.
 ---
 
