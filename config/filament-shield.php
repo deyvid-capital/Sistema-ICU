@@ -251,6 +251,13 @@ return [
         'UploadSigned:PdfMovimiento' => 'Subir PDF de movimiento firmado a mano',
         'UploadSigned:PdfUsuarioExterno' => 'Subir PDF de usuario externo firmado a mano',
 
+        // Software por cargo: se gestiona desde el formulario de Cargo y desde la ficha de Software.
+        'ViewAny:SoftwareCargo' => 'Ver software por cargo',
+        'Create:SoftwareCargo' => 'Agregar software a un cargo',
+        'Update:SoftwareCargo' => 'Editar software por cargo',
+        'Delete:SoftwareCargo' => 'Quitar software de un cargo',
+        'DeleteAny:SoftwareCargo' => 'Quitar software de un cargo (en bloque)',
+
         // Catálogos de hardware: se gestionan desde los selectores del formulario de equipo.
         'Create:ModeloLaptop' => 'Crear modelos de laptop',
         'Update:ModeloLaptop' => 'Editar modelos de laptop',

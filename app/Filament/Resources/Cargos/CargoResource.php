@@ -8,6 +8,8 @@ use App\Filament\Imports\CargoImporter;
 use App\Filament\Resources\Areas\RelationManagers\CargosRelationManager;
 use App\Filament\Resources\Cargos\Pages\ManageCargos;
 use App\Models\Cargo;
+use App\Models\Software;
+use App\Models\SoftwareCargo;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
@@ -25,6 +27,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Gate;
 
 class CargoResource extends Resource
 {
@@ -64,7 +67,46 @@ class CargoResource extends Resource
                 Textarea::make('descripcion')
                     ->label('Descripción')
                     ->columnSpanFull(),
+                static::campoSoftwareDelCargo(),
             ]);
+    }
+
+    /**
+     * Software autorizado para el cargo (tabla software_cargos). Reemplaza al
+     * antiguo resource «Software por cargo»: cada alta o baja se guarda como un
+     * registro SoftwareCargo para que quede en la auditoría.
+     */
+    protected static function campoSoftwareDelCargo(): Select
+    {
+        return Select::make('software_ids')
+            ->label('Software del cargo')
+            ->helperText('Las personas con este cargo lo reciben con «Asignar por cargo».')
+            ->multiple()
+            ->searchable()
+            ->preload()
+            ->options(fn (): array => Software::query()
+                ->orderBy('nombre_software')
+                ->pluck('nombre_software', 'id_software')
+                ->all())
+            ->afterStateHydrated(function (Select $component, ?Cargo $record): void {
+                $component->state($record?->softwareCargos()->pluck('software_id')->map(fn (mixed $id): string => (string) $id)->all() ?? []);
+            })
+            ->dehydrated(false)
+            ->saveRelationshipsUsing(function (Cargo $record, ?array $state): void {
+                $elegidos = collect($state ?? [])->map(fn (mixed $id): int => (int) $id)->unique();
+                $actuales = $record->softwareCargos()->get();
+
+                $actuales
+                    ->reject(fn (SoftwareCargo $relacion): bool => $elegidos->contains((int) $relacion->software_id))
+                    ->each(fn (SoftwareCargo $relacion): ?bool => $relacion->delete());
+
+                $elegidos
+                    ->diff($actuales->pluck('software_id')->map(fn (mixed $id): int => (int) $id))
+                    ->each(fn (int $softwareId): SoftwareCargo => $record->softwareCargos()->create(['software_id' => $softwareId]));
+            })
+            ->visible(fn (): bool => Gate::allows('viewAny', SoftwareCargo::class))
+            ->disabled(fn (): bool => ! (Gate::allows('create', SoftwareCargo::class) && Gate::allows('deleteAny', SoftwareCargo::class)))
+            ->columnSpanFull();
     }
 
     public static function infolist(Schema $schema): Schema
@@ -130,6 +172,12 @@ class CargoResource extends Resource
                     ->counts('users')
                     ->badge()
                     ->color('info'),
+                TextColumn::make('software_cargos_count')
+                    ->label('Software')
+                    ->counts('softwareCargos')
+                    ->badge()
+                    ->color('gray')
+                    ->sortable(),
                 TextColumn::make('created_at')
                     ->label('Registrado')
                     ->since()
