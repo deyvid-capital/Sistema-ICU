@@ -34,7 +34,7 @@ return new class extends Migration
 
         Schema::create('recursos_vpn', function (Blueprint $table) {
             $table->id();
-            $table->string('nombre_vpn', 200);
+            $table->string('nombre_vpn', 200)->unique();
             $table->text('descripcion')->nullable();
             $table->boolean('estado')->default(false);
             $table->timestamps();
@@ -42,7 +42,7 @@ return new class extends Migration
 
         Schema::create('virtuales', function (Blueprint $table) {
             $table->id();
-            $table->string('maquina_virtual', 100);
+            $table->string('maquina_virtual', 100)->unique();
             $table->boolean('estado')->default(false);
             $table->timestamps();
         });

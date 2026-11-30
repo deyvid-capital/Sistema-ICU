@@ -11,25 +11,25 @@ return new class extends Migration
     {
         Schema::create('modelos_laptops', function (Blueprint $table) {
             $table->id();
-            $table->string('nombre', 100);
+            $table->string('nombre', 100)->unique();
             $table->timestamps();
         });
 
         Schema::create('microprocesadores', function (Blueprint $table) {
             $table->id();
-            $table->string('nombre_micro', 100);
+            $table->string('nombre_micro', 100)->unique();
             $table->timestamps();
         });
 
         Schema::create('memorias_ram', function (Blueprint $table) {
             $table->id();
-            $table->string('tipo_ram', 50);
+            $table->string('tipo_ram', 50)->unique();
             $table->timestamps();
         });
 
         Schema::create('tarjetas_video', function (Blueprint $table) {
             $table->id();
-            $table->string('nombre_gpu', 100);
+            $table->string('nombre_gpu', 100)->unique();
             $table->timestamps();
         });
 

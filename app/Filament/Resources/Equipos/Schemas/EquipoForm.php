@@ -9,6 +9,7 @@ use App\Models\MemoriaRam;
 use App\Models\Microprocesador;
 use App\Models\ModeloLaptop;
 use App\Models\TarjetaVideo;
+use App\Rules\NombreUnicoSinMayusculas;
 use App\Services\CambiarEstadoEquipo;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Hidden;
@@ -249,10 +250,12 @@ class EquipoForm
                 ->required()
                 ->minLength(2)
                 ->maxLength($largoMaximo)
-                ->unique(ignoreRecord: true)
-                ->validationMessages([
-                    'unique' => "Ya existe {$articulo} {$singular} con este nombre.",
-                ])
+                ->rule(fn (?Model $record): NombreUnicoSinMayusculas => new NombreUnicoSinMayusculas(
+                    $modelo,
+                    $atributo,
+                    "Ya existe {$articulo} {$singular} con este nombre.",
+                    $record?->getKey(),
+                ))
                 ->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? trim($state) : null)
                 ->autocomplete(false),
         ];

@@ -11,6 +11,7 @@ use App\Models\ModeloLaptop;
 use App\Models\TarjetaVideo;
 use App\Models\User;
 use Filament\Actions\Testing\TestAction;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Livewire;
@@ -80,9 +81,39 @@ class EquipoFormCatalogosTest extends TestCase
             ->callAction(TestAction::make('createOption')->schemaComponent('microprocesador_id'), data: [
                 'nombre_micro' => 'Intel Core i7-1365U',
             ])
-            ->assertHasFormErrors(['nombre_micro' => 'unique']);
+            ->assertHasFormErrors(['nombre_micro']);
 
         $this->assertSame(1, Microprocesador::query()->count());
+    }
+
+    public function test_no_acepta_nombres_repetidos_aunque_cambien_mayusculas_ni_desde_la_edicion_de_un_equipo(): void
+    {
+        $equipo = Equipo::factory()->create();
+        ModeloLaptop::factory()->create(['nombre' => 'Latitude 5540']);
+
+        Livewire::test(EditEquipo::class, ['record' => $equipo->getKey()])
+            ->callAction(TestAction::make('createOption')->schemaComponent('modelo_id'), data: [
+                'nombre' => '  latitude 5540 ',
+            ])
+            ->assertHasFormErrors(['nombre']);
+
+        Livewire::test(EditEquipo::class, ['record' => $equipo->getKey()])
+            ->callAction(TestAction::make('createOption')->schemaComponent('modelo_id'), data: [
+                'nombre' => 'Precision 7680',
+            ])
+            ->assertHasNoFormErrors();
+
+        $this->assertSame(1, ModeloLaptop::query()->whereRaw('lower(nombre) = ?', ['latitude 5540'])->count());
+        $this->assertDatabaseHas(ModeloLaptop::class, ['nombre' => 'Precision 7680']);
+    }
+
+    public function test_la_base_de_datos_rechaza_nombres_repetidos(): void
+    {
+        MemoriaRam::factory()->create(['tipo_ram' => '16GB DDR4']);
+
+        $this->expectException(UniqueConstraintViolationException::class);
+
+        MemoriaRam::query()->create(['tipo_ram' => '16GB DDR4']);
     }
 
     public function test_edita_una_ram_y_permite_conservar_su_propio_nombre(): void

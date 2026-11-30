@@ -9,6 +9,7 @@ use App\Models\AccesoVirtual;
 use App\Models\RecursoVpn;
 use App\Models\User;
 use App\Models\Virtual;
+use App\Rules\NombreUnicoSinMayusculas;
 use App\Rules\NotTrashed;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -111,8 +112,7 @@ class AccesoVirtualForm
                 ->prefixIcon(Heroicon::OutlinedCloud)
                 ->required()
                 ->maxLength(100)
-                ->unique(ignoreRecord: true)
-                ->validationMessages(['unique' => 'Ya existe una máquina virtual con este nombre.'])
+                ->rule(fn (?Model $record): NombreUnicoSinMayusculas => new NombreUnicoSinMayusculas(Virtual::class, 'maquina_virtual', 'Ya existe una máquina virtual con este nombre.', $record?->getKey()))
                 ->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? trim($state) : null)
                 ->autocomplete(false),
             Toggle::make('estado')
@@ -154,8 +154,7 @@ class AccesoVirtualForm
                 ->prefixIcon(Heroicon::OutlinedLockClosed)
                 ->required()
                 ->maxLength(200)
-                ->unique(ignoreRecord: true)
-                ->validationMessages(['unique' => 'Ya existe un recurso VPN con este nombre.'])
+                ->rule(fn (?Model $record): NombreUnicoSinMayusculas => new NombreUnicoSinMayusculas(RecursoVpn::class, 'nombre_vpn', 'Ya existe un recurso VPN con este nombre.', $record?->getKey()))
                 ->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? trim($state) : null)
                 ->autocomplete(false),
             Toggle::make('estado')

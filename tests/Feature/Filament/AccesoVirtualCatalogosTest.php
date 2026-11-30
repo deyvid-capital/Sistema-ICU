@@ -73,9 +73,9 @@ class AccesoVirtualCatalogosTest extends TestCase
 
         Livewire::test(CreateAccesoVirtual::class)
             ->callAction(TestAction::make('createOption')->schemaComponent('vpn_id'), data: [
-                'nombre_vpn' => 'VPN-CONTA',
+                'nombre_vpn' => 'vpn-conta',
             ])
-            ->assertHasFormErrors(['nombre_vpn' => 'unique']);
+            ->assertHasFormErrors(['nombre_vpn']);
 
         $this->assertSame(1, RecursoVpn::query()->count());
     }
