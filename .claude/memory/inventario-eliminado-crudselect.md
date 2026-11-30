@@ -1,6 +1,6 @@
 ---
 name: inventario-eliminado-crudselect
-description: El cluster Inventario (modelo/micro/RAM/GPU) se eliminó el 2026-11-26; esos catálogos se gestionan con CrudSelect en EquipoForm
+description: Limpieza de resources innecesarios — Inventario (2026-11-26) y Software por cargo (2026-11-29) eliminados; plan con los siguientes candidatos
 metadata:
   node_type: memory
   type: project
@@ -14,6 +14,16 @@ El 2026-11-26 el usuario pidió borrar el módulo Inventario (InventarioCluster,
 - Los permisos Create/Update/Delete de esos 4 modelos ya no salen de resources: están en `custom_permissions` de config/filament-shield.php.
 - EquipoImporter crea el catálogo que falte (búsqueda sin distinguir mayúsculas) en vez de exigir que exista.
 - Pendiente que el usuario dejó para después: badge/contador de equipos por opción.
+
+## Software por cargo (2026-11-29)
+Se borró el resource SoftwareCargos. El formulario de Cargo (CargoResource::form, que también usa Áreas → Cargos) tiene «Software del cargo», un multi-select que hace `dehydrated(false)` + `saveRelationshipsUsing` y crea o borra modelos SoftwareCargo uno por uno para que queden en la auditoría. Los permisos de SoftwareCargo están en custom_permissions.
+
+## Siguientes candidatos (orden propuesto al usuario)
+1. Virtuals + RecursoVpns → CrudSelect en el formulario de Acceso virtual (falta decidir si se ocultan los catálogos con estado=false).
+2. CategoriasSoftware → CrudSelect en SoftwareForm (ojo: `codigo` = valor del enum CategoriasSoftware).
+3. Cargos → ya existe el relation manager en Áreas; los campos de cargo en Usuario/Movimiento pasan a CrudSelect; el importador de cargos hay que reubicarlo.
+4. Firmantes (oculto, revisar 6 referencias), CargadorCels + AsigCargadorCels dentro de Celulares.
+5. Grande: las 9 tablas de acceso por usuario → una sola página «Reporte de accesos» (los relation managers del usuario ya las cubren).
 
 **Why:** cargar un equipo obligaba a salir a Inventario para crear un modelo.
 **How to apply:** no reintroducir resources para estos catálogos; mejoras van en el CrudSelect del formulario. Relacionado: [[dashboard-widgets]]
