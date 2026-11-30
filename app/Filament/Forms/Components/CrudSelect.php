@@ -75,6 +75,8 @@ class CrudSelect extends Field
 
     protected ?Closure $modifyOptionsQueryUsing = null;
 
+    protected ?Closure $getOptionLabelFromRecordUsing = null;
+
     /** @var array<Component | Action> | Closure | null */
     protected array|Closure|null $createOptionForm = null;
 
@@ -256,6 +258,18 @@ class CrudSelect extends Field
         return $this;
     }
 
+    /**
+     * Etiqueta calculada desde el registro (solo con optionsFromModel()), como el
+     * método del mismo nombre del Select de Filament. Sirve, por ejemplo, para
+     * marcar las opciones inactivas: `fn (Virtual $record): string => ...`.
+     */
+    public function getOptionLabelFromRecordUsing(?Closure $callback): static
+    {
+        $this->getOptionLabelFromRecordUsing = $callback;
+
+        return $this;
+    }
+
     // ------------------------------------------------------------------
     // Crear, editar y eliminar opciones
     // ------------------------------------------------------------------
@@ -408,6 +422,15 @@ class CrudSelect extends Field
     {
         if ($this->cachedOptions !== null) {
             return $this->cachedOptions;
+        }
+
+        if ($this->optionModel !== null && $this->options === null && $this->getOptionLabelFromRecordUsing) {
+            return $this->cachedOptions = $this->getOptionsQuery()
+                ->get()
+                ->mapWithKeys(fn (Model $record): array => [
+                    (string) $record->getKey() => (string) $this->evaluate($this->getOptionLabelFromRecordUsing, ['record' => $record]),
+                ])
+                ->all();
         }
 
         if ($this->optionModel !== null && $this->options === null) {

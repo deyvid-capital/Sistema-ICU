@@ -1,6 +1,6 @@
 ---
 name: inventario-eliminado-crudselect
-description: Limpieza de resources innecesarios — Inventario (2026-11-26) y Software por cargo (2026-11-29) eliminados; plan con los siguientes candidatos
+description: Limpieza de resources innecesarios — Inventario (2026-11-26), Software por cargo y Virtual/VPN (2026-11-29) eliminados; plan con los siguientes candidatos
 metadata:
   node_type: memory
   type: project
@@ -18,8 +18,10 @@ El 2026-11-26 el usuario pidió borrar el módulo Inventario (InventarioCluster,
 ## Software por cargo (2026-11-29)
 Se borró el resource SoftwareCargos. El formulario de Cargo (CargoResource::form, que también usa Áreas → Cargos) tiene «Software del cargo», un multi-select que hace `dehydrated(false)` + `saveRelationshipsUsing` y crea o borra modelos SoftwareCargo uno por uno para que queden en la auditoría. Los permisos de SoftwareCargo están en custom_permissions.
 
+## Virtual y VPN (2026-11-29, sin commit hasta que el usuario revise)
+Resources Virtuals y RecursoVpns borrados; AccesoVirtualForm usa CrudSelect. Decisión del usuario: los inactivos se muestran marcados «(inactiva)/(inactivo)» con ícono NoSymbol, no se ocultan. Se agregó `getOptionLabelFromRecordUsing()` a CrudSelect. Nombres únicos validados en el modal (la BD no tiene índice único).
+
 ## Siguientes candidatos (orden propuesto al usuario)
-1. Virtuals + RecursoVpns → CrudSelect en el formulario de Acceso virtual (falta decidir si se ocultan los catálogos con estado=false).
 2. CategoriasSoftware → CrudSelect en SoftwareForm (ojo: `codigo` = valor del enum CategoriasSoftware).
 3. Cargos → ya existe el relation manager en Áreas; los campos de cargo en Usuario/Movimiento pasan a CrudSelect; el importador de cargos hay que reubicarlo.
 4. Firmantes (oculto, revisar 6 referencias), CargadorCels + AsigCargadorCels dentro de Celulares.

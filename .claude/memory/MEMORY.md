@@ -17,3 +17,4 @@
 - [Plugin Breezy](plugin-breezy.md) — fork capitalsafi/filament-breezy en packages/capitalsafi; app conectada y fusionada a main (2026-11-23); los 3 paquetes siguen como path (packages/ clonado en ambas compus); más adelante rama develop; T4–T7 por revisar, tareas fáciles para Cursor en .avance
 - [Bitácora 2026-11-25/26](cambios-sistema-2026-11-25-26.md) — commits de software por cargo, usuarios externos, formulario PDF, DAZA, Azure AD, CrudSelect y fin de Inventario; V2 descartada; pendientes de la guía
 - [Limpieza de resources](inventario-eliminado-crudselect.md) — Inventario y Software por cargo eliminados (CrudSelect / campo en Cargo); permisos en custom_permissions; lista de siguientes candidatos
+- [No commitear sin autorización](no-commit-sin-autorizacion.md) — desde 2026-11-29: dejar cambios sin commit hasta que el usuario lo pida

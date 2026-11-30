@@ -258,6 +258,14 @@ return [
         'Delete:SoftwareCargo' => 'Quitar software de un cargo',
         'DeleteAny:SoftwareCargo' => 'Quitar software de un cargo (en bloque)',
 
+        // Máquinas virtuales y recursos VPN: se gestionan desde el formulario de acceso virtual.
+        'Create:Virtual' => 'Crear máquinas virtuales',
+        'Update:Virtual' => 'Editar máquinas virtuales',
+        'Delete:Virtual' => 'Eliminar máquinas virtuales',
+        'Create:RecursoVpn' => 'Crear recursos VPN',
+        'Update:RecursoVpn' => 'Editar recursos VPN',
+        'Delete:RecursoVpn' => 'Eliminar recursos VPN',
+
         // Catálogos de hardware: se gestionan desde los selectores del formulario de equipo.
         'Create:ModeloLaptop' => 'Crear modelos de laptop',
         'Update:ModeloLaptop' => 'Editar modelos de laptop',

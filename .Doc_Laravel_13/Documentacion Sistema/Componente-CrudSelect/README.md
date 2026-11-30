@@ -181,6 +181,7 @@ Acepta cualquier ícono de Filament: el enum `Heroicon` o un nombre de Blade Ico
 | `clearable(bool)` | Botón ✕ (por defecto, solo si el campo no es `required`) |
 | `placeholder()`, `noOptionsMessage()`, `noSearchResultsMessage()` | Textos |
 | `optionIcon()` | Ícono por opción |
+| `getOptionLabelFromRecordUsing(Closure)` | Etiqueta calculada desde el registro (con `optionsFromModel()`), p. ej. «VM-01 (inactiva)» |
 | `required()`, `disabled()`, `helperText()`, `hint()`, `live()`, `afterStateUpdated()` | Los de cualquier `Field` de Filament |
 
 **Validación:** además de las reglas que agregues, el campo solo acepta valores que
