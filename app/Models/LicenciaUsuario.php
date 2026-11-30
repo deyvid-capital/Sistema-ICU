@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\OrigenLicencia;
 use App\Models\Concerns\BelongsToUsuario;
 use App\Models\Concerns\EnforcesLicenciaCupo;
 use App\Models\Concerns\GuardsAgainstTrashedRelations;
@@ -33,6 +34,9 @@ class LicenciaUsuario extends Model
         'licencia_id',
         'fecha',
         'estado',
+        'origen',
+        'planes_deshabilitados',
+        'last_seen_at',
     ];
 
     protected function casts(): array
@@ -40,8 +44,18 @@ class LicenciaUsuario extends Model
         return [
             'fecha' => 'date',
             'estado' => 'boolean',
+            'origen' => OrigenLicencia::class,
+            'planes_deshabilitados' => 'array',
+            'last_seen_at' => 'datetime',
         ];
     }
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'origen' => 'manual',
+    ];
 
     /**
      * Get the license for the assignment.

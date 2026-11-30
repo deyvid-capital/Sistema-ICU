@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Licencias\Tables;
 
+use App\Enums\OrigenLicencia;
 use App\Filament\Resources\Licencias\LicenciaResource;
 use App\Models\Licencia;
 use Filament\Actions\ActionGroup;
@@ -40,6 +41,21 @@ class LicenciasTable
                     ->color('info')
                     ->sortable()
                     ->searchable(),
+                TextColumn::make('origen')
+                    ->label('Origen')
+                    ->badge()
+                    ->sortable(),
+                TextColumn::make('sku_part_number')
+                    ->label('Código técnico')
+                    ->fontFamily('mono')
+                    ->placeholder('—')
+                    ->searchable()
+                    ->toggleable(),
+                TextColumn::make('consumidas')
+                    ->label('Consumidas (Microsoft)')
+                    ->placeholder('—')
+                    ->alignEnd()
+                    ->toggleable(),
                 TextColumn::make('total_licencias')
                     ->label('Total')
                     ->sortable()
@@ -55,6 +71,18 @@ class LicenciasTable
                     ->label('Activa')
                     ->boolean()
                     ->sortable(),
+                TextColumn::make('estado_graph')
+                    ->label('Estado en Microsoft')
+                    ->badge()
+                    ->color(fn (?string $state): string => $state === 'Enabled' ? 'success' : 'warning')
+                    ->placeholder('—')
+                    ->toggleable(),
+                TextColumn::make('last_seen_at')
+                    ->label('Vista en Microsoft')
+                    ->since()
+                    ->placeholder('—')
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('created_at')
                     ->label('Registrado')
                     ->since()
@@ -76,6 +104,9 @@ class LicenciasTable
                         'VPN' => 'VPN',
                         'OTRO' => 'OTRO',
                     ]),
+                SelectFilter::make('origen')
+                    ->label('Origen')
+                    ->options(OrigenLicencia::class),
                 SelectFilter::make('estado')
                     ->label('Estado')
                     ->options([

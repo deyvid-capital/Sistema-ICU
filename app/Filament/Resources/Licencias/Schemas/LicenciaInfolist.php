@@ -31,6 +31,9 @@ class LicenciaInfolist
                             ->icon(Heroicon::OutlinedKey)
                             ->weight(FontWeight::Bold)
                             ->placeholder('—'),
+                        TextEntry::make('origen')
+                            ->label('Origen')
+                            ->badge(),
                         TextEntry::make('categoria')
                             ->label('Categoría')
                             ->badge()
@@ -52,6 +55,41 @@ class LicenciaInfolist
                             ->label('Descripción')
                             ->placeholder('Sin descripción')
                             ->columnSpanFull(),
+                    ]),
+                Section::make('Microsoft 365')
+                    ->description('Datos que informa Microsoft en cada sincronización.')
+                    ->icon(Heroicon::OutlinedCloud)
+                    ->columnSpanFull()
+                    ->columns(['default' => 1, 'md' => 3])
+                    ->visible(fn (Licencia $record): bool => $record->esDeGraph())
+                    ->schema([
+                        TextEntry::make('sku_part_number')
+                            ->label('Código técnico')
+                            ->fontFamily('mono'),
+                        TextEntry::make('consumidas')
+                            ->label('Consumidas / total')
+                            ->state(fn (Licencia $record): string => "{$record->consumidas} / {$record->total_licencias}"),
+                        TextEntry::make('estado_graph')
+                            ->label('Estado en Microsoft')
+                            ->badge()
+                            ->color(fn (?string $state): string => $state === 'Enabled' ? 'success' : 'warning'),
+                        TextEntry::make('suspendidas')
+                            ->label('Suspendidas'),
+                        TextEntry::make('en_advertencia')
+                            ->label('En advertencia'),
+                        TextEntry::make('bloqueadas')
+                            ->label('Bloqueadas'),
+                        TextEntry::make('aplica_a')
+                            ->label('Aplica a')
+                            ->placeholder('—'),
+                        TextEntry::make('last_seen_at')
+                            ->label('Última vez vista')
+                            ->dateTime('d/m/Y H:i', config('app.display_timezone'))
+                            ->placeholder('—'),
+                        TextEntry::make('graph_sku_id')
+                            ->label('skuId')
+                            ->fontFamily('mono')
+                            ->copyable(),
                     ]),
                 static::registroInfolistSection(withDeletedAt: false),
             ]);

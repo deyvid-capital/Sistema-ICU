@@ -26,6 +26,7 @@ enum SeccionConfiguracion: string implements HasLabel
     case Archivos = 'archivos';
     case Correo = 'correo';
     case FirmaDigital = 'firma_digital';
+    case Microsoft365 = 'microsoft_365';
 
     public function getLabel(): string
     {
@@ -36,6 +37,7 @@ enum SeccionConfiguracion: string implements HasLabel
             self::Archivos => 'Archivos y almacenamiento',
             self::Correo => 'Correo SMTP',
             self::FirmaDigital => 'Firma digital',
+            self::Microsoft365 => 'Microsoft 365',
         };
     }
 
@@ -48,6 +50,7 @@ enum SeccionConfiguracion: string implements HasLabel
             self::Archivos => 'Configuración de archivos actualizada',
             self::Correo => 'Configuración de correo actualizada',
             self::FirmaDigital => 'Configuración de firma digital actualizada',
+            self::Microsoft365 => 'Conexión con Microsoft 365 actualizada',
         };
     }
 
@@ -60,6 +63,7 @@ enum SeccionConfiguracion: string implements HasLabel
             self::Archivos => 'Configuración de archivos restaurada',
             self::Correo => 'Configuración de correo restaurada',
             self::FirmaDigital => 'Configuración de firma digital restaurada',
+            self::Microsoft365 => 'Conexión con Microsoft 365 restaurada',
         };
     }
 

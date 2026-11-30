@@ -1,0 +1,522 @@
+<?php
+
+namespace Tests\Feature\MicrosoftGraph;
+
+use App\Enums\EstadoSincronizacionGraph;
+use App\Enums\OrigenLicencia;
+use App\Enums\TipoIncidenciaGraph;
+use App\Enums\TipoSincronizacionGraph;
+use App\Models\GraphSetting;
+use App\Models\GraphSyncRun;
+use App\Models\Licencia;
+use App\Models\LicenciaUsuario;
+use App\Models\User;
+use App\Notifications\CriticalEventNotification;
+use App\Services\MicrosoftGraph\EjecutarSincronizacionGraph;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Sleep;
+use Spatie\Permission\Models\Role;
+use Tests\TestCase;
+
+class SincronizacionLicenciasGraphTest extends TestCase
+{
+    use FalsificaMicrosoftGraph;
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Sleep::fake();
+        Notification::fake();
+        $this->configurarConexion();
+    }
+
+    private function sincronizar(TipoSincronizacionGraph $tipo = TipoSincronizacionGraph::Completa): GraphSyncRun
+    {
+        $servicio = app(EjecutarSincronizacionGraph::class);
+        $corrida = $servicio->iniciar($tipo);
+
+        $this->assertNotNull($corrida);
+
+        return $servicio->ejecutar($corrida)->refresh();
+    }
+
+    public function test_crea_las_licencias_del_catalogo_con_el_nombre_del_mapa_o_el_codigo(): void
+    {
+        $this->falsificarGraph([
+            $this->sku(self::SKU_E3, 'ENTERPRISEPACK', total: 40, consumidas: 35),
+            $this->sku(self::SKU_NUEVO, 'SKU_QUE_ICU_NO_CONOCE', total: 5, consumidas: 1),
+        ]);
+
+        $corrida = $this->sincronizar(TipoSincronizacionGraph::Catalogo);
+
+        $this->assertSame(EstadoSincronizacionGraph::Correcta, $corrida->estado);
+        $this->assertSame(2, $corrida->contador('licencias_creadas'));
+
+        $e3 = Licencia::query()->where('graph_sku_id', self::SKU_E3)->firstOrFail();
+        $this->assertSame('Office 365 E3', $e3->nombre_licencia);
+        $this->assertSame(40, $e3->total_licencias);
+        $this->assertSame(35, $e3->consumidas);
+        $this->assertSame(OrigenLicencia::Graph, $e3->origen);
+        $this->assertSame('MICROSOFT', $e3->categoria);
+        $this->assertSame('EXCHANGE_S_ENTERPRISE', $e3->planes_servicio[0]['nombre']);
+
+        $this->assertDatabaseHas('licencias', ['graph_sku_id' => self::SKU_NUEVO, 'nombre_licencia' => 'SKU_QUE_ICU_NO_CONOCE']);
+        $this->assertSinEscriturasAGraph();
+    }
+
+    public function test_reutiliza_la_licencia_cargada_a_mano_por_nombre_conocido_sin_duplicar(): void
+    {
+        $existente = Licencia::factory()->create(['nombre_licencia' => 'Exchange Online (Plan 1)', 'categoria' => 'MICROSOFT', 'descripcion' => 'Cargada por el seeder', 'total_licencias' => 7]);
+
+        $this->falsificarGraph([$this->sku(self::SKU_EXCHANGE, 'EXCHANGESTANDARD', total: 9)]);
+
+        $this->sincronizar(TipoSincronizacionGraph::Catalogo);
+
+        $this->assertSame(1, Licencia::query()->count());
+        $existente->refresh();
+        $this->assertSame(self::SKU_EXCHANGE, $existente->graph_sku_id);
+        $this->assertSame(OrigenLicencia::Graph, $existente->origen);
+        $this->assertSame(9, $existente->total_licencias);
+        $this->assertSame('Exchange Online (Plan 1)', $existente->nombre_licencia);
+        $this->assertSame('Cargada por el seeder', $existente->descripcion);
+    }
+
+    public function test_segunda_corrida_actualiza_la_misma_fila_y_conserva_el_nombre_editado(): void
+    {
+        $this->falsificarGraph([$this->sku(self::SKU_NUEVO, 'SKU_RARO', total: 5)]);
+        $this->sincronizar(TipoSincronizacionGraph::Catalogo);
+
+        $licencia = Licencia::query()->where('graph_sku_id', self::SKU_NUEVO)->firstOrFail();
+        $licencia->update(['nombre_licencia' => 'Nombre puesto en ICU']);
+        $this->assertTrue($licencia->refresh()->nombre_editado);
+
+        $this->falsificarGraph([$this->sku(self::SKU_NUEVO, 'SKU_RARO', total: 8)]);
+        $corrida = $this->sincronizar(TipoSincronizacionGraph::Catalogo);
+
+        $this->assertSame(0, $corrida->contador('licencias_creadas'));
+        $this->assertSame(1, $corrida->contador('licencias_actualizadas'));
+        $this->assertSame(1, Licencia::query()->count());
+        $this->assertSame('Nombre puesto en ICU', $licencia->refresh()->nombre_licencia);
+        $this->assertSame(8, $licencia->total_licencias);
+    }
+
+    public function test_desactiva_la_licencia_de_microsoft_que_ya_no_viene_y_no_toca_otras_categorias(): void
+    {
+        $retirada = Licencia::factory()->deMicrosoft(self::SKU_EXCHANGE, 'EXCHANGESTANDARD')->create();
+        $adobe = Licencia::factory()->create(['categoria' => 'ADOBE', 'estado' => true]);
+
+        $this->falsificarGraph([$this->sku(self::SKU_E3, 'ENTERPRISEPACK')]);
+        $corrida = $this->sincronizar(TipoSincronizacionGraph::Catalogo);
+
+        $this->assertSame(1, $corrida->contador('licencias_desactivadas'));
+        $this->assertFalse($retirada->refresh()->estado);
+        $this->assertModelExists($retirada);
+        $this->assertTrue($adobe->refresh()->estado);
+    }
+
+    public function test_no_desactiva_licencias_si_el_catalogo_fallo(): void
+    {
+        $licencia = Licencia::factory()->deMicrosoft(self::SKU_EXCHANGE, 'EXCHANGESTANDARD')->create();
+
+        $this->falsificarGraph([], respuestaCatalogo: Http::response(['error' => ['code' => 'InternalServerError']], 500));
+        $corrida = $this->sincronizar();
+
+        $this->assertSame(EstadoSincronizacionGraph::Fallida, $corrida->estado);
+        $this->assertFalse($corrida->catalogo_completo);
+        $this->assertTrue($licencia->refresh()->estado);
+        Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), '/users'));
+    }
+
+    public function test_un_cupo_superado_se_guarda_igual_con_aviso(): void
+    {
+        $this->falsificarGraph([$this->sku(self::SKU_E3, 'ENTERPRISEPACK', total: 2, consumidas: 5)]);
+
+        $corrida = $this->sincronizar(TipoSincronizacionGraph::Catalogo);
+
+        $this->assertSame(EstadoSincronizacionGraph::Correcta, $corrida->estado);
+        $this->assertSame(1, $corrida->contador('licencias_con_aviso'));
+        $this->assertDatabaseHas('graph_sync_incidencias', ['tipo' => TipoIncidenciaGraph::Cupo->value, 'identificador' => 'ENTERPRISEPACK']);
+        $this->assertDatabaseHas('licencias', ['graph_sku_id' => self::SKU_E3, 'total_licencias' => 2, 'consumidas' => 5]);
+    }
+
+    public function test_empareja_por_correo_y_crea_asignaciones_sin_tocar_la_ficha(): void
+    {
+        $usuario = User::factory()->create(['email' => 'Ana.Perez@capitalsafi.com', 'name' => 'Ana en ICU', 'acceso_habilitado' => false]);
+        $sinLicencias = User::factory()->create(['email' => 'luis@capitalsafi.com']);
+
+        $this->falsificarGraph(
+            [$this->sku(self::SKU_E3, 'ENTERPRISEPACK'), $this->sku(self::SKU_EXCHANGE, 'EXCHANGESTANDARD')],
+            [[
+                $this->cuenta('ana.perez@capitalsafi.com', [self::SKU_E3, self::SKU_EXCHANGE], id: '00000000-0000-0000-0000-0000000000a1'),
+                $this->cuenta('luis@capitalsafi.com', []),
+            ]],
+        );
+
+        $corrida = $this->sincronizar();
+
+        $this->assertSame(EstadoSincronizacionGraph::Correcta, $corrida->estado);
+        $this->assertSame(2, $corrida->contador('usuarios_emparejados'));
+        $this->assertSame(2, $corrida->contador('asignaciones_creadas'));
+
+        $usuario->refresh();
+        $this->assertSame('00000000-0000-0000-0000-0000000000a1', $usuario->graph_user_id);
+        $this->assertSame('Ana en ICU', $usuario->name);
+        $this->assertSame('Ana.Perez@capitalsafi.com', $usuario->email);
+        $this->assertFalse($usuario->acceso_habilitado);
+
+        $asignacion = LicenciaUsuario::query()->where('usuario_id', $usuario->id)->firstOrFail();
+        $this->assertSame(OrigenLicencia::Graph, $asignacion->origen);
+        $this->assertTrue($asignacion->estado);
+        $this->assertTrue($asignacion->fecha->isToday());
+        $this->assertSame(0, LicenciaUsuario::query()->where('usuario_id', $sinLicencias->id)->count());
+    }
+
+    public function test_usa_el_upn_si_mail_viene_vacio(): void
+    {
+        $usuario = User::factory()->create(['email' => 'sinmail@capitalsafi.com']);
+
+        $cuenta = $this->cuenta('sinmail@capitalsafi.com', [self::SKU_E3]);
+        $cuenta['mail'] = null;
+
+        $this->falsificarGraph([$this->sku(self::SKU_E3, 'ENTERPRISEPACK')], [[$cuenta]]);
+        $this->sincronizar();
+
+        $this->assertDatabaseHas('licencias_usuarios', ['usuario_id' => $usuario->id, 'origen' => 'graph']);
+    }
+
+    public function test_no_crea_usuarios_y_deja_incidencia_sin_ficha(): void
+    {
+        $this->falsificarGraph(
+            [$this->sku(self::SKU_E3, 'ENTERPRISEPACK')],
+            [[$this->cuenta('nuevo@capitalsafi.com', [self::SKU_E3])]],
+        );
+
+        $antes = User::query()->count();
+        $corrida = $this->sincronizar();
+
+        $this->assertSame($antes, User::query()->count());
+        $this->assertSame(EstadoSincronizacionGraph::Correcta, $corrida->estado);
+        $this->assertSame(1, $corrida->contador('usuarios_sin_ficha'));
+
+        $incidencia = $corrida->incidencias()->where('tipo', TipoIncidenciaGraph::UsuarioSinFicha)->firstOrFail();
+        $this->assertSame('nuevo@capitalsafi.com', $incidencia->identificador);
+        $this->assertSame(['Office 365 E3'], $incidencia->detalle['licencias']);
+    }
+
+    public function test_excluye_invitados_y_otros_dominios(): void
+    {
+        $invitado = User::factory()->create(['email' => 'externo@gmail.com']);
+
+        $this->falsificarGraph(
+            [$this->sku(self::SKU_E3, 'ENTERPRISEPACK')],
+            [[
+                $this->cuenta('externo@gmail.com', [self::SKU_E3], upn: 'externo_gmail.com#EXT#@capitalsafi.com'),
+                $this->cuenta('guest@capitalsafi.com', [self::SKU_E3], tipo: 'Guest'),
+                $this->cuenta('alguien@otrodominio.com', [self::SKU_E3]),
+            ]],
+        );
+
+        $corrida = $this->sincronizar();
+
+        $this->assertSame(0, $corrida->contador('usuarios_leidos'));
+        $this->assertNull($invitado->refresh()->graph_user_id);
+        $this->assertSame(0, LicenciaUsuario::query()->count());
+
+        Http::assertSent(fn (Request $request): bool => str_contains($request->url(), '/users')
+            && str_contains(urldecode($request->url()), "endswith(userPrincipalName,'@capitalsafi.com')")
+            && $request->header('ConsistencyLevel') === ['eventual']);
+    }
+
+    public function test_respeta_la_asignacion_manual_y_apaga_solo_las_de_graph_que_ya_no_vienen(): void
+    {
+        $usuario = User::factory()->create(['email' => 'eva@capitalsafi.com']);
+        $e3 = Licencia::factory()->deMicrosoft(self::SKU_E3, 'ENTERPRISEPACK')->create(['total_licencias' => 10]);
+        $exchange = Licencia::factory()->deMicrosoft(self::SKU_EXCHANGE, 'EXCHANGESTANDARD')->create(['total_licencias' => 10]);
+        $adobe = Licencia::factory()->create(['categoria' => 'ADOBE', 'estado' => true, 'total_licencias' => 10]);
+
+        $manual = LicenciaUsuario::query()->create(['usuario_id' => $usuario->id, 'licencia_id' => $e3->id, 'estado' => true, 'fecha' => '2026-01-10']);
+        $deGraph = LicenciaUsuario::query()->create(['usuario_id' => $usuario->id, 'licencia_id' => $exchange->id, 'estado' => true, 'origen' => 'graph']);
+        $deAdobe = LicenciaUsuario::query()->create(['usuario_id' => $usuario->id, 'licencia_id' => $adobe->id, 'estado' => true]);
+
+        // Microsoft ya no le asigna nada.
+        $this->falsificarGraph(
+            [$this->sku(self::SKU_E3, 'ENTERPRISEPACK'), $this->sku(self::SKU_EXCHANGE, 'EXCHANGESTANDARD')],
+            [[$this->cuenta('eva@capitalsafi.com', [])]],
+        );
+
+        $corrida = $this->sincronizar();
+
+        $this->assertSame(1, $corrida->contador('asignaciones_desactivadas'));
+        $this->assertTrue($manual->refresh()->estado);
+        $this->assertSame(OrigenLicencia::Manual, $manual->origen);
+        $this->assertSame('2026-01-10', $manual->fecha->toDateString());
+        $this->assertFalse($deGraph->refresh()->estado);
+        $this->assertNull($deGraph->deleted_at);
+        $this->assertTrue($deAdobe->refresh()->estado);
+    }
+
+    public function test_reactiva_la_asignacion_de_graph_si_microsoft_vuelve_a_traerla(): void
+    {
+        $usuario = User::factory()->create(['email' => 'eva@capitalsafi.com']);
+        $e3 = Licencia::factory()->deMicrosoft(self::SKU_E3, 'ENTERPRISEPACK')->create(['total_licencias' => 10]);
+        $fila = LicenciaUsuario::query()->create(['usuario_id' => $usuario->id, 'licencia_id' => $e3->id, 'estado' => false, 'origen' => 'graph', 'fecha' => '2026-02-01']);
+
+        $this->falsificarGraph([$this->sku(self::SKU_E3, 'ENTERPRISEPACK')], [[$this->cuenta('eva@capitalsafi.com', [self::SKU_E3])]]);
+        $corrida = $this->sincronizar();
+
+        $this->assertSame(1, $corrida->contador('asignaciones_reactivadas'));
+        $this->assertTrue($fila->refresh()->estado);
+        $this->assertSame('2026-02-01', $fila->fecha->toDateString());
+        $this->assertSame(1, LicenciaUsuario::query()->count());
+    }
+
+    public function test_la_asignacion_no_pasa_por_la_regla_de_cupo_del_formulario(): void
+    {
+        User::factory()->create(['email' => 'a@capitalsafi.com']);
+        User::factory()->create(['email' => 'b@capitalsafi.com']);
+
+        $this->falsificarGraph(
+            [$this->sku(self::SKU_E3, 'ENTERPRISEPACK', total: 1, consumidas: 2)],
+            [[$this->cuenta('a@capitalsafi.com', [self::SKU_E3]), $this->cuenta('b@capitalsafi.com', [self::SKU_E3])]],
+        );
+
+        $corrida = $this->sincronizar();
+
+        $this->assertSame(2, $corrida->contador('asignaciones_creadas'));
+        $this->assertSame(2, LicenciaUsuario::query()->where('estado', true)->count());
+    }
+
+    public function test_segunda_corrida_con_los_mismos_datos_no_duplica(): void
+    {
+        User::factory()->create(['email' => 'ana@capitalsafi.com']);
+        $skus = [$this->sku(self::SKU_E3, 'ENTERPRISEPACK')];
+        $usuarios = [[$this->cuenta('ana@capitalsafi.com', [self::SKU_E3], id: '00000000-0000-0000-0000-0000000000a1')]];
+
+        $this->falsificarGraph($skus, $usuarios);
+        $this->sincronizar();
+
+        $this->falsificarGraph($skus, $usuarios);
+        $segunda = $this->sincronizar();
+
+        $this->assertSame(0, $segunda->contador('licencias_creadas'));
+        $this->assertSame(0, $segunda->contador('asignaciones_creadas'));
+        $this->assertSame(1, $segunda->contador('asignaciones_sin_cambio'));
+        $this->assertSame(1, Licencia::query()->count());
+        $this->assertSame(1, LicenciaUsuario::query()->count());
+    }
+
+    public function test_sigue_todas_las_paginas(): void
+    {
+        User::factory()->create(['email' => 'p1@capitalsafi.com']);
+        User::factory()->create(['email' => 'p2@capitalsafi.com']);
+
+        $this->falsificarGraph(
+            [$this->sku(self::SKU_E3, 'ENTERPRISEPACK')],
+            [[$this->cuenta('p1@capitalsafi.com', [self::SKU_E3])], [$this->cuenta('p2@capitalsafi.com', [self::SKU_E3])]],
+        );
+
+        $corrida = $this->sincronizar();
+
+        $this->assertSame(2, $corrida->contador('usuarios_emparejados'));
+        $this->assertTrue($corrida->usuarios_completos);
+    }
+
+    public function test_una_pagina_fallida_deja_la_corrida_parcial_y_conserva_lo_escrito(): void
+    {
+        $primero = User::factory()->create(['email' => 'p1@capitalsafi.com']);
+        $segundo = User::factory()->create(['email' => 'p2@capitalsafi.com']);
+        $e3 = Licencia::factory()->deMicrosoft(self::SKU_E3, 'ENTERPRISEPACK')->create(['total_licencias' => 10]);
+        $previa = LicenciaUsuario::query()->create(['usuario_id' => $segundo->id, 'licencia_id' => $e3->id, 'estado' => true, 'origen' => 'graph']);
+
+        $this->falsificarGraph(
+            [$this->sku(self::SKU_E3, 'ENTERPRISEPACK')],
+            [[$this->cuenta('p1@capitalsafi.com', [self::SKU_E3])], Http::response(['error' => ['code' => 'BadGateway']], 502)],
+        );
+
+        $corrida = $this->sincronizar();
+
+        $this->assertSame(EstadoSincronizacionGraph::Parcial, $corrida->estado);
+        $this->assertFalse($corrida->usuarios_completos);
+        $this->assertDatabaseHas('licencias_usuarios', ['usuario_id' => $primero->id, 'licencia_id' => $e3->id, 'estado' => true]);
+        $this->assertTrue($previa->refresh()->estado);
+        $this->assertDatabaseHas('graph_sync_incidencias', ['graph_sync_run_id' => $corrida->id, 'tipo' => 'http', 'corrida_continuo' => false]);
+    }
+
+    public function test_reintenta_un_429_respetando_retry_after(): void
+    {
+        User::factory()->create(['email' => 'ana@capitalsafi.com']);
+
+        Http::fake([
+            'login.microsoftonline.com/*' => Http::response(['access_token' => $this->tokenFalso(), 'expires_in' => 3599]),
+            'graph.microsoft.com/v1.0/subscribedSkus*' => Http::sequence()
+                ->push(['error' => ['code' => 'TooManyRequests']], 429, ['Retry-After' => '7'])
+                ->push(['value' => [$this->sku(self::SKU_E3, 'ENTERPRISEPACK')]]),
+            'graph.microsoft.com/v1.0/users*' => Http::response(['value' => [$this->cuenta('ana@capitalsafi.com', [self::SKU_E3])]]),
+        ]);
+
+        $corrida = $this->sincronizar();
+
+        $this->assertSame(EstadoSincronizacionGraph::Correcta, $corrida->estado);
+        Sleep::assertSlept(fn ($duracion): bool => (int) $duracion->totalSeconds === 7);
+    }
+
+    public function test_los_reintentos_tienen_tope(): void
+    {
+        config(['services.msgraph.reintentos' => 2]);
+
+        $this->falsificarGraph([], respuestaCatalogo: Http::response(['error' => ['code' => 'TooManyRequests']], 429));
+
+        $corrida = $this->sincronizar(TipoSincronizacionGraph::Catalogo);
+
+        $this->assertSame(EstadoSincronizacionGraph::Fallida, $corrida->estado);
+        Http::assertSentCount(1 + 3);
+        $this->assertDatabaseHas('graph_sync_incidencias', ['graph_sync_run_id' => $corrida->id, 'tipo' => 'throttling']);
+    }
+
+    public function test_un_401_renueva_el_token_una_vez(): void
+    {
+        Http::fake([
+            'login.microsoftonline.com/*' => Http::response(['access_token' => $this->tokenFalso(), 'expires_in' => 3599]),
+            'graph.microsoft.com/v1.0/subscribedSkus*' => Http::sequence()
+                ->push(['error' => ['code' => 'InvalidAuthenticationToken']], 401)
+                ->push(['value' => [$this->sku(self::SKU_E3, 'ENTERPRISEPACK')]]),
+        ]);
+
+        $corrida = $this->sincronizar(TipoSincronizacionGraph::Catalogo);
+
+        $this->assertSame(EstadoSincronizacionGraph::Correcta, $corrida->estado);
+        Http::assertSentCount(4);
+    }
+
+    public function test_un_401_repetido_hace_fallar_la_corrida(): void
+    {
+        Http::fake([
+            'login.microsoftonline.com/*' => Http::response(['access_token' => $this->tokenFalso(), 'expires_in' => 3599]),
+            'graph.microsoft.com/*' => Http::response(['error' => ['code' => 'InvalidAuthenticationToken']], 401),
+        ]);
+
+        $corrida = $this->sincronizar();
+
+        $this->assertSame(EstadoSincronizacionGraph::Fallida, $corrida->estado);
+        $this->assertSame('http_401', $corrida->error_codigo);
+    }
+
+    public function test_un_403_detiene_la_corrida_y_explica_el_permiso(): void
+    {
+        Http::fake([
+            'login.microsoftonline.com/*' => Http::response(['access_token' => $this->tokenFalso(), 'expires_in' => 3599]),
+            'graph.microsoft.com/*' => Http::response(['error' => ['code' => 'Authorization_RequestDenied']], 403, ['request-id' => 'req-123']),
+        ]);
+
+        $corrida = $this->sincronizar();
+
+        $this->assertSame(EstadoSincronizacionGraph::Fallida, $corrida->estado);
+        $this->assertSame('http_403', $corrida->error_codigo);
+        $this->assertSame('req-123', $corrida->request_id);
+        $this->assertStringContainsString('permiso', $corrida->error_resumen);
+    }
+
+    public function test_un_fallo_de_token_hace_fallar_la_corrida_sin_secretos_en_el_registro(): void
+    {
+        Http::fake([
+            'login.microsoftonline.com/*' => Http::response([
+                'error' => 'invalid_client',
+                'error_description' => "AADSTS7000215: Invalid client secret provided.\r\nTrace ID: abc",
+            ], 401),
+        ]);
+
+        $corrida = $this->sincronizar();
+
+        $this->assertSame(EstadoSincronizacionGraph::Fallida, $corrida->estado);
+        $this->assertSame('AADSTS7000215: Invalid client secret provided.', $corrida->error_resumen);
+        $this->assertStringNotContainsString('Secreto-De-Prueba', json_encode($corrida->toArray()));
+        Http::assertNotSent(fn (Request $request): bool => str_contains($request->url(), 'graph.microsoft.com'));
+    }
+
+    public function test_asignaciones_solas_exigen_un_catalogo_previo(): void
+    {
+        $this->falsificarGraph([]);
+
+        $corrida = $this->sincronizar(TipoSincronizacionGraph::Asignaciones);
+
+        $this->assertSame(EstadoSincronizacionGraph::Fallida, $corrida->estado);
+        $this->assertSame('sin_catalogo', $corrida->error_codigo);
+    }
+
+    public function test_no_arranca_si_ya_hay_una_corrida_en_curso_ni_si_esta_inactiva(): void
+    {
+        GraphSyncRun::factory()->enCurso()->create();
+
+        $this->assertNull(app(EjecutarSincronizacionGraph::class)->iniciar(TipoSincronizacionGraph::Completa));
+
+        GraphSyncRun::query()->delete();
+        config(['services.msgraph.activo' => false]);
+        GraphSetting::query()->update(['activo' => false]);
+
+        $this->assertNull(app(EjecutarSincronizacionGraph::class)->iniciar(TipoSincronizacionGraph::Completa));
+    }
+
+    public function test_una_corrida_huerfana_no_bloquea_para_siempre(): void
+    {
+        $huerfana = GraphSyncRun::factory()->enCurso()->create(['created_at' => now()->subHours(3)]);
+
+        $nueva = app(EjecutarSincronizacionGraph::class)->iniciar(TipoSincronizacionGraph::Catalogo);
+
+        $this->assertNotNull($nueva);
+        $this->assertSame(EstadoSincronizacionGraph::Fallida, $huerfana->refresh()->estado);
+    }
+
+    public function test_un_alta_manual_simultanea_se_respeta(): void
+    {
+        $usuario = User::factory()->create(['email' => 'ana@capitalsafi.com']);
+        $e3 = Licencia::factory()->deMicrosoft(self::SKU_E3, 'ENTERPRISEPACK')->create(['total_licencias' => 10]);
+
+        // El panel guarda la misma asignación mientras la corrida está en marcha.
+        LicenciaUsuario::query()->create(['usuario_id' => $usuario->id, 'licencia_id' => $e3->id, 'estado' => true]);
+
+        $this->falsificarGraph([$this->sku(self::SKU_E3, 'ENTERPRISEPACK')], [[$this->cuenta('ana@capitalsafi.com', [self::SKU_E3])]]);
+        $this->sincronizar();
+
+        $this->assertSame(1, LicenciaUsuario::query()->count());
+        $fila = LicenciaUsuario::query()->firstOrFail();
+        $this->assertSame(OrigenLicencia::Manual, $fila->origen);
+        $this->assertNotNull($fila->last_seen_at);
+    }
+
+    public function test_un_conflicto_de_cuenta_no_reasigna_el_graph_id(): void
+    {
+        $usuario = User::factory()->create(['email' => 'ana@capitalsafi.com']);
+        DB::table('users')->where('id', $usuario->id)->update(['graph_user_id' => '00000000-0000-0000-0000-00000000aaaa']);
+
+        $this->falsificarGraph(
+            [$this->sku(self::SKU_E3, 'ENTERPRISEPACK')],
+            [[$this->cuenta('ana@capitalsafi.com', [self::SKU_E3], id: '00000000-0000-0000-0000-00000000bbbb')]],
+        );
+
+        $corrida = $this->sincronizar();
+
+        $this->assertSame(EstadoSincronizacionGraph::Parcial, $corrida->estado);
+        $this->assertSame('00000000-0000-0000-0000-00000000aaaa', $usuario->refresh()->graph_user_id);
+        $this->assertSame(0, LicenciaUsuario::query()->count());
+        $this->assertDatabaseHas('graph_sync_incidencias', ['tipo' => TipoIncidenciaGraph::ConflictoGraphId->value]);
+    }
+
+    public function test_avisa_tras_dos_corridas_fallidas_seguidas(): void
+    {
+        $admin = User::factory()->create();
+        $admin->assignRole(Role::firstOrCreate(['name' => 'super_admin', 'guard_name' => 'web']));
+
+        GraphSyncRun::factory()->fallida()->create();
+
+        Http::fake(['login.microsoftonline.com/*' => Http::response(['error' => 'invalid_client'], 401)]);
+        $this->sincronizar();
+
+        Notification::assertSentTo($admin, CriticalEventNotification::class);
+    }
+}

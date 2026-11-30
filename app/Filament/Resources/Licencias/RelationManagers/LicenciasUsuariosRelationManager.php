@@ -89,6 +89,13 @@ class LicenciasUsuariosRelationManager extends RelationManager
                     ->date('d/m/Y')
                     ->placeholder('—')
                     ->sortable(),
+                TextColumn::make('origen')
+                    ->label('Origen')
+                    ->badge()
+                    ->tooltip(fn (LicenciaUsuario $record): ?string => $record->last_seen_at
+                        ? 'Vista en Microsoft: '.$record->last_seen_at->timezone(config('app.display_timezone'))->format('d/m/Y H:i')
+                        : null)
+                    ->sortable(),
                 IconColumn::make('estado')
                     ->label('Activa')
                     ->boolean()

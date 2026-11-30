@@ -21,3 +21,10 @@ Schedule::command('firmas:avisar-vencimientos')->dailyAt('08:00')->timezone('Ame
 | también cubra los accesos registrados el mismo día de su fecha fin.
 */
 Schedule::command('usuarios-externos:recordar-fin')->hourly()->between('08:00', '18:00')->timezone('America/La_Paz')->withoutOverlapping();
+
+/*
+| Microsoft 365: lectura diaria de licencias, fuera de horario. Si la integración
+| está desactivada el comando no hace nada. Ver
+| Docs/Integracion-MicrosoftTenant/plan-integracion-microsoft-tenant.md.
+*/
+Schedule::command('microsoft:sincronizar-licencias')->dailyAt('02:30')->timezone('America/La_Paz')->withoutOverlapping();

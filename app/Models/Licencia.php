@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\OrigenLicencia;
 use App\Models\Concerns\LogsIcuActivity;
 use App\Models\Concerns\PreventsForceDeleteWithDependents;
 use App\Services\Licencias\GestionarCupoLicencia;
@@ -27,6 +28,18 @@ class Licencia extends Model
         'descripcion',
         'estado',
         'total_licencias',
+        'graph_sku_id',
+        'sku_part_number',
+        'consumidas',
+        'suspendidas',
+        'en_advertencia',
+        'bloqueadas',
+        'estado_graph',
+        'aplica_a',
+        'planes_servicio',
+        'origen',
+        'nombre_editado',
+        'last_seen_at',
     ];
 
     protected function casts(): array
@@ -34,11 +47,37 @@ class Licencia extends Model
         return [
             'estado' => 'boolean',
             'total_licencias' => 'integer',
+            'consumidas' => 'integer',
+            'suspendidas' => 'integer',
+            'en_advertencia' => 'integer',
+            'bloqueadas' => 'integer',
+            'planes_servicio' => 'array',
+            'origen' => OrigenLicencia::class,
+            'nombre_editado' => 'boolean',
+            'last_seen_at' => 'datetime',
         ];
+    }
+
+    /**
+     * La sincronización con Microsoft no registra cada corrida en la auditoría:
+     * escribe con el query builder. Aquí solo se ven los cambios del panel.
+     *
+     * @return list<string>
+     */
+    protected function activityLogExcept(): array
+    {
+        return ['planes_servicio', 'last_seen_at'];
     }
 
     protected static function booted(): void
     {
+        // Un nombre corregido en ICU ya no lo vuelve a escribir la sincronización.
+        static::updating(function (Licencia $licencia): void {
+            if ($licencia->esDeGraph() && $licencia->isDirty('nombre_licencia')) {
+                $licencia->nombre_editado = true;
+            }
+        });
+
         static::updating(function (Licencia $licencia): void {
             if (! $licencia->isDirty('total_licencias')) {
                 return;
@@ -60,6 +99,11 @@ class Licencia extends Model
                 throw new Halt;
             }
         });
+    }
+
+    public function esDeGraph(): bool
+    {
+        return $this->origen === OrigenLicencia::Graph;
     }
 
     /**

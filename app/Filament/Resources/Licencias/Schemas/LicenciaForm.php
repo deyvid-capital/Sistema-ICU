@@ -31,7 +31,10 @@ class LicenciaForm
                                     ->label('Nombre de la licencia')
                                     ->required()
                                     ->maxLength(150)
-                                    ->unique(ignoreRecord: true),
+                                    ->unique(ignoreRecord: true)
+                                    ->helperText(fn (?Licencia $record): ?string => $record?->esDeGraph()
+                                        ? "Código en Microsoft: {$record->sku_part_number}. El nombre lo controla ICU; la sincronización no lo cambia."
+                                        : null),
                                 Select::make('categoria')
                                     ->label('Categoria')
                                     ->required()
@@ -50,7 +53,14 @@ class LicenciaForm
                                     ->minValue(0)
                                     ->required()
                                     ->default(0)
+                                    // El total de una licencia de Microsoft es dato de Graph: se muestra y no se edita.
+                                    ->disabled(fn (?Licencia $record): bool => (bool) $record?->esDeGraph())
+                                    ->dehydrated(fn (?Licencia $record): bool => ! $record?->esDeGraph())
                                     ->helperText(function (?Licencia $record): string {
+                                        if ($record?->esDeGraph()) {
+                                            return "Lo informa Microsoft 365 (consumidas: {$record->consumidas}). Se actualiza en cada sincronización.";
+                                        }
+
                                         if ($record === null) {
                                             return 'Cantidad de asientos adquiridos. Las asignadas no pueden superar este número.';
                                         }
@@ -59,7 +69,7 @@ class LicenciaForm
                                     })
                                     ->rule(function (?Licencia $record): Closure {
                                         return function (string $attribute, mixed $value, Closure $fail) use ($record): void {
-                                            if ($record === null) {
+                                            if ($record === null || $record->esDeGraph()) {
                                                 return;
                                             }
 

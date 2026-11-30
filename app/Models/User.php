@@ -467,6 +467,8 @@ class User extends Authenticatable implements FilamentUser, TwoFactorAuthenticat
             'requiere_2fa' => 'boolean',
             'acceso_expira_at' => 'datetime',
             'bloqueado_at' => 'datetime',
+            'graph_cuenta_activa' => 'boolean',
+            'graph_sincronizado_at' => 'datetime',
         ];
     }
 }
