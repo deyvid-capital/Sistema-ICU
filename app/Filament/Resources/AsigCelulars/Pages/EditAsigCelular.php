@@ -3,12 +3,9 @@
 namespace App\Filament\Resources\AsigCelulars\Pages;
 
 use App\Filament\Resources\AsigCelulars\AsigCelularResource;
-use App\Models\AsigCelular;
 use App\Rules\CelularDisponibleParaAsignacion;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
-use Filament\Actions\ForceDeleteAction;
-use Filament\Actions\RestoreAction;
 use Filament\Actions\ViewAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
@@ -26,16 +23,7 @@ class EditAsigCelular extends EditRecord
                 ViewAction::make()->label('Ver'),
                 DeleteAction::make()
                     ->label('Eliminar')
-                    ->visible(fn (AsigCelular $record): bool => ! $record->trashed())
                     ->successNotificationTitle('Asignación de celular eliminada correctamente'),
-                ForceDeleteAction::make()
-                    ->label('Eliminar permanentemente')
-                    ->visible(fn (AsigCelular $record): bool => $record->trashed())
-                    ->successNotificationTitle('Asignación de celular eliminada permanentemente'),
-                RestoreAction::make()
-                    ->label('Restaurar')
-                    ->visible(fn (AsigCelular $record): bool => $record->trashed())
-                    ->successNotificationTitle('Asignación de celular restaurada correctamente'),
             ])
                 ->label('Acciones')
                 ->icon(Heroicon::OutlinedEllipsisVertical)

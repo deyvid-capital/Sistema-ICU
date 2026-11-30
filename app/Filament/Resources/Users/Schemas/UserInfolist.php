@@ -586,8 +586,10 @@ class UserInfolist
                                                         TextEntry::make('celular.modelo')
                                                             ->label('Modelo')
                                                             ->placeholder('—'),
-                                                        TextEntry::make('celular.imei')
+                                                        TextEntry::make('celular.imeis')
                                                             ->label('IMEI')
+                                                            ->badge()
+                                                            ->color('gray')
                                                             ->copyable()
                                                             ->placeholder('—'),
                                                         TextEntry::make('estado_asignacion')

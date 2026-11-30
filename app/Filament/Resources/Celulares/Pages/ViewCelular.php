@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\Celulares\Pages;
 
 use App\Filament\Resources\Celulares\CelularResource;
-use App\Models\Celular;
 use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 
@@ -15,8 +14,7 @@ class ViewCelular extends ViewRecord
     {
         return [
             EditAction::make()
-                ->label('Editar celular')
-                ->visible(fn (Celular $record): bool => ! $record->trashed()),
+                ->label('Editar celular'),
         ];
     }
 }

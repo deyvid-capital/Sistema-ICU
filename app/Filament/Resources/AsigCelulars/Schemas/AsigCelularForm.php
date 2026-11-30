@@ -30,19 +30,11 @@ class AsigCelularForm
                             ->schema([
                                 Select::make('celular_id')
                                     ->label('Celular')
-                                    ->relationship('celular', 'id')
-                                    ->getOptionLabelFromRecordUsing(
-                                        fn (Celular $record): string => trim(sprintf(
-                                            '%s — %s %s',
-                                            $record->id,
-                                            $record->marca ?? '',
-                                            $record->modelo ?? '',
-                                        ))
-                                    )
-                                    ->searchable(['id', 'marca', 'modelo'])
+                                    ->relationship('celular', 'modelo')
+                                    ->getOptionLabelFromRecordUsing(fn (Celular $record): string => $record->etiqueta)
+                                    ->searchable(['marca', 'modelo'])
                                     ->preload()
                                     ->required()
-                                    ->rule(new NotTrashed(Celular::class))
                                     // Solo estorba otra asignación activa si esta también lo va a estar.
                                     ->rules(fn (Get $get, ?AsigCelular $record): array => blank($get('fecha_fin'))
                                         ? [new CelularDisponibleParaAsignacion($record)]

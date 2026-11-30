@@ -31,8 +31,10 @@ class CelularInfolist
                         TextEntry::make('modelo')
                             ->label('Modelo')
                             ->placeholder('—'),
-                        TextEntry::make('imei')
+                        TextEntry::make('imeis')
                             ->label('IMEI')
+                            ->badge()
+                            ->color('gray')
                             ->icon(Heroicon::OutlinedHashtag)
                             ->copyable()
                             ->placeholder('—'),

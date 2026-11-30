@@ -18,9 +18,6 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class CelularResource extends Resource
 {
@@ -38,7 +35,7 @@ class CelularResource extends Resource
 
     protected static ?string $pluralModelLabel = 'celulares';
 
-    protected static ?string $recordTitleAttribute = 'id';
+    protected static ?string $recordTitleAttribute = 'etiqueta';
 
     public static function form(Schema $schema): Schema
     {
@@ -68,7 +65,7 @@ class CelularResource extends Resource
      */
     public static function getGloballySearchableAttributes(): array
     {
-        return ['id', 'marca', 'modelo', 'imei'];
+        return ['marca', 'modelo'];
     }
 
     public static function getPages(): array
@@ -79,18 +76,5 @@ class CelularResource extends Resource
             'view' => ViewCelular::route('/{record}'),
             'edit' => EditCelular::route('/{record}/edit'),
         ];
-    }
-
-    public static function getRecordRouteBindingEloquentQuery(): Builder
-    {
-        return parent::getRecordRouteBindingEloquentQuery()
-            ->withoutGlobalScopes([
-                SoftDeletingScope::class,
-            ]);
-    }
-
-    public static function canEdit(Model $record): bool
-    {
-        return parent::canEdit($record) && ! $record->trashed();
     }
 }

@@ -10,32 +10,28 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Actions\ForceDeleteAction;
-use Filament\Actions\ForceDeleteBulkAction;
-use Filament\Actions\RestoreAction;
-use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class AsigCelularsTable
 {
     public static function configure(Table $table): Table
     {
         return $table
-            ->recordUrl(fn (AsigCelular $record): string => $record->trashed()
-                ? AsigCelularResource::getUrl('view', ['record' => $record])
-                : AsigCelularResource::getUrl('edit', ['record' => $record]))
+            ->recordUrl(fn (AsigCelular $record): string => AsigCelularResource::getUrl('edit', ['record' => $record]))
             ->defaultSort('fecha_ini', 'desc')
             ->striped()
             ->paginated([10, 25, 50])
             ->columns([
-                TextColumn::make('celular.id')
+                TextColumn::make('celular.etiqueta')
                     ->label('Celular')
-                    ->searchable()
-                    ->sortable()
+                    ->searchable(query: fn (Builder $query, string $search): Builder => $query->whereHas('celular', fn (Builder $celular): Builder => $celular
+                        ->where('marca', 'ilike', "%{$search}%")
+                        ->orWhere('modelo', 'ilike', "%{$search}%")
+                        ->orWhereRaw('imeis::text ilike ?', ["%{$search}%"])))
                     ->weight('medium')
                     ->icon(Heroicon::OutlinedDevicePhoneMobile)
                     ->placeholder('—'),
@@ -58,36 +54,16 @@ class AsigCelularsTable
                     ->since()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('deleted_at')
-                    ->label('Eliminado')
-                    ->dateTime('d/m/Y H:i')
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true)
-                    ->placeholder('—'),
-            ])
-            ->filters([
-                TrashedFilter::make()
-                    ->label('Estado del registro'),
             ])
             ->recordActions([
                 ActionGroup::make([
                     ViewAction::make()->label('Ver'),
                     ActivityTimelineAction::make(),
                     EditAction::make()
-                        ->label('Editar')
-                        ->visible(fn (AsigCelular $record): bool => ! $record->trashed()),
+                        ->label('Editar'),
                     DeleteAction::make()
                         ->label('Eliminar')
-                        ->visible(fn (AsigCelular $record): bool => ! $record->trashed())
                         ->successNotificationTitle('Asignación de celular eliminada correctamente'),
-                    ForceDeleteAction::make()
-                        ->label('Eliminar permanentemente')
-                        ->visible(fn (AsigCelular $record): bool => $record->trashed())
-                        ->successNotificationTitle('Asignación de celular eliminada permanentemente'),
-                    RestoreAction::make()
-                        ->label('Restaurar')
-                        ->visible(fn (AsigCelular $record): bool => $record->trashed())
-                        ->successNotificationTitle('Asignación de celular restaurada correctamente'),
                 ])
                     ->label('Acciones')
                     ->icon(Heroicon::OutlinedEllipsisVertical)
@@ -100,12 +76,6 @@ class AsigCelularsTable
                     DeleteBulkAction::make()
                         ->label('Eliminar seleccionados')
                         ->successNotificationTitle('Asignaciones de celular eliminadas correctamente'),
-                    ForceDeleteBulkAction::make()
-                        ->label('Eliminar permanentemente')
-                        ->successNotificationTitle('Asignaciones de celular eliminadas permanentemente'),
-                    RestoreBulkAction::make()
-                        ->label('Restaurar seleccionados')
-                        ->successNotificationTitle('Asignaciones de celular restauradas correctamente'),
                 ])
                     ->label('Acciones masivas'),
             ]);

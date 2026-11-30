@@ -9,19 +9,19 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('celulares', function (Blueprint $table) {
-            $table->string('id', 50)->primary();
+            $table->uuid('id')->primary();
             $table->date('fecha_compra')->nullable();
             $table->integer('precio')->nullable();
             $table->string('marca', 100)->nullable();
             $table->string('modelo', 100)->nullable();
-            $table->string('imei', 20)->nullable()->unique();
+            // Uno o dos IMEI (dual SIM), guardados ordenados para que el índice único los compare igual.
+            $table->jsonb('imeis')->nullable()->unique();
             $table->string('procesador', 100)->nullable();
             $table->string('disco', 50)->nullable();
             $table->string('ram', 50)->nullable();
             $table->string('bateria', 50)->nullable();
             $table->string('color', 50)->nullable();
             $table->timestamps();
-            $table->softDeletes();
         });
 
         Schema::create('cargadores_celulares', function (Blueprint $table) {
@@ -29,17 +29,15 @@ return new class extends Migration
             $table->string('modelo', 100)->nullable();
             $table->text('observacion')->nullable();
             $table->timestamps();
-            $table->softDeletes();
         });
 
         Schema::create('asignaciones_cargadores_celulares', function (Blueprint $table) {
             $table->id();
-            $table->string('celulares_id', 50);
+            $table->uuid('celulares_id');
             $table->string('cargador_serial', 50);
             $table->text('motivo')->nullable();
             $table->date('fecha')->nullable();
             $table->timestamps();
-            $table->softDeletes();
 
             $table->unique(['celulares_id', 'cargador_serial'], 'asignaciones_cargadores_celulares_par_unique');
             $table->foreign('celulares_id')->references('id')->on('celulares')->restrictOnDelete();

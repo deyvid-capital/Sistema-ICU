@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\AsigCelulars\Schemas;
 
 use App\Filament\Resources\Concerns\HasRegistroInfolistSection;
-use App\Models\AsigCelular;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -28,21 +27,8 @@ class AsigCelularInfolist
                             ->label('Usuario')
                             ->icon(Heroicon::OutlinedUser)
                             ->placeholder('—'),
-                        TextEntry::make('celular.imei')
+                        TextEntry::make('celular.etiqueta')
                             ->label('Celular')
-                            ->formatStateUsing(function (?string $state, AsigCelular $record): string {
-                                $celular = $record->celular;
-
-                                if ($celular === null) {
-                                    return '—';
-                                }
-
-                                $etiqueta = trim(($celular->marca ?? '').' '.($celular->modelo ?? ''));
-
-                                return filled($etiqueta)
-                                    ? $etiqueta.(filled($state) ? " · IMEI {$state}" : '')
-                                    : (filled($state) ? "IMEI {$state}" : '#'.$celular->id);
-                            })
                             ->icon(Heroicon::OutlinedDevicePhoneMobile)
                             ->placeholder('—'),
                         TextEntry::make('fecha_ini')

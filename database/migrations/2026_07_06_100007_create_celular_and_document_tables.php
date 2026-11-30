@@ -11,35 +11,30 @@ return new class extends Migration
     {
         Schema::create('asignaciones_celulares', function (Blueprint $table) {
             $table->id();
-            $table->string('celular_id', 50);
+            $table->foreignUuid('celular_id')->constrained('celulares')->restrictOnDelete();
             $table->foreignUuid('usuario_id')->constrained('users')->restrictOnDelete();
             $table->date('fecha_ini')->nullable();
             $table->date('fecha_fin')->nullable();
             $table->timestamps();
-            $table->softDeletes();
-
-            $table->foreign('celular_id')->references('id')->on('celulares')->restrictOnDelete();
         });
 
         Schema::create('entregas_celulares', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('asignacion_cel_id')->constrained('asignaciones_celulares')->cascadeOnDelete();
+            $table->foreignId('asignacion_cel_id')->constrained('asignaciones_celulares')->restrictOnDelete();
             $table->string('numero', 50);
             $table->date('fecha');
             $table->text('nota')->nullable();
             $table->text('observaciones')->nullable();
             $table->timestamps();
-            $table->softDeletes();
         });
 
         Schema::create('recepciones_celulares', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('asignacion_cel_id')->constrained('asignaciones_celulares')->cascadeOnDelete();
+            $table->foreignId('asignacion_cel_id')->constrained('asignaciones_celulares')->restrictOnDelete();
             $table->string('numero', 50);
             $table->date('fecha')->nullable();
             $table->text('nota')->nullable();
             $table->timestamps();
-            $table->softDeletes();
         });
 
         Schema::create('pdf_celulares', function (Blueprint $table) {

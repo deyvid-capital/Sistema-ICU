@@ -3,6 +3,7 @@
 namespace App\Services\Formularios;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use InvalidArgumentException;
 
 class FormularioEquipoNumeroGenerator
@@ -20,8 +21,13 @@ class FormularioEquipoNumeroGenerator
 
         $suffix = '-'.$year;
 
+        // Los eliminados de la papelera también cuentan, para no repetir números;
+        // los documentos de celulares no tienen papelera.
         $maxSequence = $modelClass::query()
-            ->withTrashed()
+            ->when(
+                in_array(SoftDeletes::class, class_uses_recursive($modelClass), true),
+                fn ($query) => $query->withTrashed(),
+            )
             ->where('numero', 'like', '%'.$suffix)
             ->pluck('numero')
             ->reduce(function (int $max, mixed $numero) use ($suffix): int {

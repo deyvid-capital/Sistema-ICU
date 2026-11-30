@@ -7,8 +7,6 @@ use App\Filament\Resources\Concerns\CelularFormularioPdfActions;
 use App\Filament\Resources\RecepcionCelulars\RecepcionCelularResource;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
-use Filament\Actions\ForceDeleteAction;
-use Filament\Actions\RestoreAction;
 use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Icons\Heroicon;
@@ -24,8 +22,6 @@ class EditRecepcionCelular extends EditRecord
                 ...CelularFormularioPdfActions::make(CelularFormularioPdfTipo::Recepcion),
                 ViewAction::make(),
                 DeleteAction::make(),
-                ForceDeleteAction::make(),
-                RestoreAction::make(),
             ])
                 ->label('Acciones')
                 ->icon(Heroicon::OutlinedEllipsisVertical)

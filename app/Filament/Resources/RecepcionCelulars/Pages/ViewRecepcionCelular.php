@@ -5,7 +5,6 @@ namespace App\Filament\Resources\RecepcionCelulars\Pages;
 use App\Enums\CelularFormularioPdfTipo;
 use App\Filament\Resources\Concerns\CelularFormularioPdfActions;
 use App\Filament\Resources\RecepcionCelulars\RecepcionCelularResource;
-use App\Models\RecepcionCelular;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
@@ -21,8 +20,7 @@ class ViewRecepcionCelular extends ViewRecord
             ActionGroup::make([
                 ...CelularFormularioPdfActions::make(CelularFormularioPdfTipo::Recepcion),
                 EditAction::make()
-                    ->label('Editar')
-                    ->visible(fn (RecepcionCelular $record): bool => ! $record->trashed()),
+                    ->label('Editar'),
             ])
                 ->label('Acciones')
                 ->icon(Heroicon::OutlinedEllipsisVertical)

@@ -13,13 +13,23 @@ trait HasDocumentoOficialCelularPdf
 
     abstract public function pdfs(): MorphMany;
 
+    abstract public function firmantes(): MorphMany;
+
     protected static function bootHasDocumentoOficialCelularPdf(): void
     {
-        static::forceDeleting(function (Model $model): void {
+        // Los documentos de celulares no tienen papelera: al eliminarlos se van
+        // también sus PDF y sus firmantes (definitivamente).
+        static::deleting(function (Model $model): void {
             $model->pdfs()
                 ->get()
                 ->each
                 ->delete();
+
+            $model->firmantes()
+                ->withTrashed()
+                ->get()
+                ->each
+                ->forceDelete();
         });
     }
 

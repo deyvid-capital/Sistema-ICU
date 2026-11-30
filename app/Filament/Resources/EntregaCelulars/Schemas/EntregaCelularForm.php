@@ -5,7 +5,6 @@ namespace App\Filament\Resources\EntregaCelulars\Schemas;
 use App\Filament\Resources\Concerns\ConfiguresFormularioEquipoNumeroField;
 use App\Models\AsigCelular;
 use App\Models\EntregaCelular;
-use App\Rules\NotTrashed;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -14,7 +13,6 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Validation\Rules\Unique;
 
 class EntregaCelularForm
 {
@@ -41,7 +39,7 @@ class EntregaCelularForm
                                     ->getOptionLabelFromRecordUsing(
                                         fn (AsigCelular $record): string => trim(sprintf(
                                             '%s — %s (%s)',
-                                            $record->celular?->id ?? 'sin celular',
+                                            $record->celular?->etiqueta ?? 'sin celular',
                                             $record->usuario?->name ?? 'sin usuario',
                                             $record->fecha_ini?->format('d/m/Y') ?? '—',
                                         ))
@@ -49,12 +47,10 @@ class EntregaCelularForm
                                     ->searchable()
                                     ->preload()
                                     ->required()
-                                    ->rule(new NotTrashed(AsigCelular::class))
                                     ->unique(
                                         table: 'entregas_celulares',
                                         column: 'asignacion_cel_id',
                                         ignoreRecord: true,
-                                        modifyRuleUsing: fn (Unique $rule): Unique => $rule->whereNull('deleted_at'),
                                     )
                                     ->columnSpanFull(),
                                 static::formularioEquipoNumeroField(EntregaCelular::class, 'entregas_celulares'),

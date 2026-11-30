@@ -118,7 +118,6 @@ class User extends Authenticatable implements FilamentUser, TwoFactorAuthenticat
             'azureAd',
             'unidadesCompartidas',
             'asignacionesEquipos',
-            'asignacionesCelulares',
         ];
     }
 

@@ -12,6 +12,7 @@ use App\Models\EntregaCelular;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -31,7 +32,6 @@ class CelularResourcesSmokeTest extends TestCase
     public function test_can_list_and_create_celular(): void
     {
         $celular = Celular::factory()->create([
-            'id' => 'CEL-TEST-01',
             'marca' => 'Samsung',
             'modelo' => 'A54',
         ]);
@@ -40,11 +40,11 @@ class CelularResourcesSmokeTest extends TestCase
             ->assertCanSeeTableRecords([$celular]);
 
         Livewire::test(CreateCelular::class)
+            ->assertFormFieldDoesNotExist('id')
             ->fillForm([
-                'id' => 'CEL-NEW-01',
                 'marca' => 'Apple',
                 'modelo' => 'iPhone 15',
-                'imei' => '356789101234599',
+                'imeis' => ['356789101234599', '356789101234581'],
                 'procesador' => 'A16',
                 'disco' => '128 GB',
                 'ram' => '6 GB',
@@ -54,10 +54,10 @@ class CelularResourcesSmokeTest extends TestCase
             ->call('create')
             ->assertHasNoFormErrors();
 
-        $this->assertDatabaseHas('celulares', [
-            'id' => 'CEL-NEW-01',
-            'marca' => 'Apple',
-        ]);
+        $nuevo = Celular::query()->where('modelo', 'iPhone 15')->firstOrFail();
+
+        $this->assertTrue(Str::isUuid($nuevo->getKey()));
+        $this->assertSame(['356789101234581', '356789101234599'], $nuevo->imeis);
     }
 
     public function test_can_list_and_create_entrega_celular(): void

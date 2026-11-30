@@ -17,9 +17,8 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class AsigCelularResource extends Resource
 {
@@ -36,8 +35,6 @@ class AsigCelularResource extends Resource
     protected static ?string $modelLabel = 'asignación de celular';
 
     protected static ?string $pluralModelLabel = 'asignaciones de celular';
-
-    protected static ?string $recordTitleAttribute = 'celular_id';
 
     public static function form(Schema $schema): Schema
     {
@@ -64,9 +61,21 @@ class AsigCelularResource extends Resource
     /**
      * @return array<int, string>
      */
+    /**
+     * Título legible (no el uuid del celular): «Samsung A54 · IMEI … — Ana Pérez».
+     */
+    public static function getRecordTitle(?Model $record): string|Htmlable|null
+    {
+        if (! $record instanceof AsigCelular) {
+            return null;
+        }
+
+        return trim(($record->celular?->etiqueta ?? 'Celular').' — '.($record->usuario?->name ?? ''), ' —');
+    }
+
     public static function getGloballySearchableAttributes(): array
     {
-        return ['celular.id', 'usuario.name'];
+        return ['celular.marca', 'celular.modelo', 'usuario.name'];
     }
 
     public static function getPages(): array
@@ -77,18 +86,5 @@ class AsigCelularResource extends Resource
             'view' => ViewAsigCelular::route('/{record}'),
             'edit' => EditAsigCelular::route('/{record}/edit'),
         ];
-    }
-
-    public static function getRecordRouteBindingEloquentQuery(): Builder
-    {
-        return parent::getRecordRouteBindingEloquentQuery()
-            ->withoutGlobalScopes([
-                SoftDeletingScope::class,
-            ]);
-    }
-
-    public static function canEdit(Model $record): bool
-    {
-        return parent::canEdit($record) && ! $record->trashed();
     }
 }

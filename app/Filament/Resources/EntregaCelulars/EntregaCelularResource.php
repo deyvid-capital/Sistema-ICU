@@ -18,9 +18,6 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class EntregaCelularResource extends Resource
 {
@@ -79,18 +76,5 @@ class EntregaCelularResource extends Resource
             'view' => ViewEntregaCelular::route('/{record}'),
             'edit' => EditEntregaCelular::route('/{record}/edit'),
         ];
-    }
-
-    public static function getRecordRouteBindingEloquentQuery(): Builder
-    {
-        return parent::getRecordRouteBindingEloquentQuery()
-            ->withoutGlobalScopes([
-                SoftDeletingScope::class,
-            ]);
-    }
-
-    public static function canEdit(Model $record): bool
-    {
-        return parent::canEdit($record) && ! $record->trashed();
     }
 }

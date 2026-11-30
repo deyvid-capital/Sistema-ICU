@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 class CargadorCel extends Model
 {
@@ -18,7 +17,6 @@ class CargadorCel extends Model
 
     use LogsIcuActivity;
     use PreventsForceDeleteWithDependents;
-    use SoftDeletes;
 
     protected static array $forceDeleteGuardedRelations = ['celulares', 'asignaciones'];
 

@@ -190,10 +190,7 @@ class BajaColaboradorCascadaTest extends TestCase
 
         $this->servicio()->ejecutar($user->id, Carbon::parse('2026-08-12'));
 
-        $this->assertDatabaseHas('asignaciones_cargadores_celulares', [
-            'id' => $asignacionCargadorCel->id,
-            'deleted_at' => null,
-        ]);
+        $this->assertModelExists($asignacionCargadorCel);
     }
 
     public function test_la_baja_usa_la_fecha_del_movimiento_y_no_la_de_hoy(): void

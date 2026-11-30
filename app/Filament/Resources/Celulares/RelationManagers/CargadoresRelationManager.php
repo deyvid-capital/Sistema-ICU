@@ -7,17 +7,12 @@ use App\Filament\Resources\Users\RelationManagers\Concerns\HasOwnerRecordCountBa
 use App\Models\AsigCargadorCel;
 use App\Models\CargadorCel;
 use App\Rules\CargadorCelSinAsignar;
-use App\Rules\NotTrashed;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Actions\ForceDeleteAction;
-use Filament\Actions\ForceDeleteBulkAction;
-use Filament\Actions\RestoreAction;
-use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\RichEditor;
@@ -28,7 +23,6 @@ use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -95,15 +89,6 @@ class CargadoresRelationManager extends RelationManager
                     ->label('Motivo')
                     ->limit(50)
                     ->placeholder('—'),
-                TextColumn::make('deleted_at')
-                    ->label('Eliminada')
-                    ->dateTime('d/m/Y H:i')
-                    ->toggleable(isToggledHiddenByDefault: true)
-                    ->placeholder('—'),
-            ])
-            ->filters([
-                TrashedFilter::make()
-                    ->label('Estado del registro'),
             ])
             ->headerActions([
                 CreateAction::make()
@@ -114,21 +99,11 @@ class CargadoresRelationManager extends RelationManager
                 ActionGroup::make([
                     ViewAction::make()->label('Ver'),
                     EditAction::make()
-                        ->label('Editar')
-                        ->visible(fn (AsigCargadorCel $record): bool => ! $record->trashed()),
+                        ->label('Editar'),
                     DeleteAction::make()
                         ->label('Quitar')
                         ->modalHeading('Quitar cargador del celular')
-                        ->visible(fn (AsigCargadorCel $record): bool => ! $record->trashed())
                         ->successNotificationTitle('Cargador quitado correctamente'),
-                    ForceDeleteAction::make()
-                        ->label('Eliminar permanentemente')
-                        ->visible(fn (AsigCargadorCel $record): bool => $record->trashed())
-                        ->successNotificationTitle('Asignación eliminada permanentemente'),
-                    RestoreAction::make()
-                        ->label('Restaurar')
-                        ->visible(fn (AsigCargadorCel $record): bool => $record->trashed())
-                        ->successNotificationTitle('Asignación restaurada correctamente'),
                 ])
                     ->label('Acciones')
                     ->icon(Heroicon::OutlinedEllipsisVertical)
@@ -139,8 +114,6 @@ class CargadoresRelationManager extends RelationManager
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make()->label('Quitar seleccionados'),
-                    ForceDeleteBulkAction::make()->label('Eliminar permanentemente'),
-                    RestoreBulkAction::make()->label('Restaurar seleccionados'),
                 ])->label('Acciones masivas'),
             ]);
     }
@@ -172,7 +145,7 @@ class CargadoresRelationManager extends RelationManager
                 CargadorCel::class,
                 'serial',
                 fn (Builder $query, ?AsigCargadorCel $record): Builder => $query
-                    ->withCount(['asignaciones' => fn (Builder $asignaciones): Builder => $asignaciones->withTrashed()])
+                    ->withCount('asignaciones')
                     ->whereDoesntHave(
                         'asignaciones',
                         fn (Builder $asignaciones): Builder => $asignaciones->when(
@@ -193,9 +166,8 @@ class CargadoresRelationManager extends RelationManager
                     ->prefixIcon(Heroicon::OutlinedBolt)
                     ->required()
                     ->maxLength(50)
-                    // Incluye los eliminados: el serial es la llave primaria.
                     ->unique(table: 'cargadores_celulares', column: 'serial')
-                    ->validationMessages(['unique' => 'Ya existe un cargador con este serial (puede estar eliminado).'])
+                    ->validationMessages(['unique' => 'Ya existe un cargador con este serial.'])
                     ->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? trim($state) : null)
                     ->autocomplete(false),
                 ...$datosDelCargador(),
@@ -208,7 +180,6 @@ class CargadoresRelationManager extends RelationManager
                 && Gate::allows('delete', $record))
             ->helperText('Solo se listan cargadores que no están asignados a otro celular.')
             ->required()
-            ->rule(new NotTrashed(CargadorCel::class))
             ->rules(fn (?AsigCargadorCel $record): array => [new CargadorCelSinAsignar($record)])
             ->columnSpanFull();
     }

@@ -8,6 +8,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rules\Unique;
 
@@ -34,7 +35,9 @@ trait ConfiguresFormularioEquipoNumeroField
                 table: $table,
                 column: 'numero',
                 ignoreRecord: true,
-                modifyRuleUsing: fn (Unique $rule): Unique => $rule->whereNull('deleted_at'),
+                modifyRuleUsing: fn (Unique $rule): Unique => in_array(SoftDeletes::class, class_uses_recursive($modelClass), true)
+                    ? $rule->whereNull('deleted_at')
+                    : $rule,
             );
     }
 

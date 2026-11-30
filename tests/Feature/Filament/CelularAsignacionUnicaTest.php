@@ -204,10 +204,9 @@ class CelularAsignacionUnicaTest extends TestCase
         $this->assertDatabaseHas(CargadorCel::class, ['serial' => 'CEL-NUEVO-01', 'modelo' => 'Samsung 25W']);
     }
 
-    public function test_no_registra_un_serial_que_existe_aunque_este_eliminado(): void
+    public function test_no_registra_un_serial_que_ya_existe(): void
     {
-        $eliminado = CargadorCel::factory()->create(['serial' => 'CEL-VIEJO']);
-        $eliminado->delete();
+        CargadorCel::factory()->create(['serial' => 'CEL-VIEJO']);
 
         $this->cargadoresDe(Celular::factory()->create())
             ->mountAction(TestAction::make(CreateAction::class)->table())

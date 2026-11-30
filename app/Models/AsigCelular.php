@@ -5,12 +5,12 @@ namespace App\Models;
 use App\Models\Concerns\BelongsToUsuario;
 use App\Models\Concerns\GuardsAgainstTrashedRelations;
 use App\Models\Concerns\LogsIcuActivity;
+use App\Models\Concerns\PreventsForceDeleteWithDependents;
 use Database\Factories\AsigCelularFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 class AsigCelular extends Model
 {
@@ -20,9 +20,15 @@ class AsigCelular extends Model
     use GuardsAgainstTrashedRelations;
     use HasFactory;
     use LogsIcuActivity;
-    use SoftDeletes;
+    use PreventsForceDeleteWithDependents;
 
-    protected static array $trashGuardedRelations = ['usuario', 'celular'];
+    protected static array $trashGuardedRelations = ['usuario'];
+
+    /**
+     * Sin papelera: una asignación con entregas o recepciones no se elimina,
+     * para no perder sus formularios ni sus PDF.
+     */
+    protected static array $forceDeleteGuardedRelations = ['entregas', 'recepciones'];
 
     protected $table = 'asignaciones_celulares';
 
@@ -46,7 +52,7 @@ class AsigCelular extends Model
      */
     public function celular(): BelongsTo
     {
-        return $this->belongsTo(Celular::class, 'celular_id', 'id')->withTrashed();
+        return $this->belongsTo(Celular::class, 'celular_id', 'id');
     }
 
     /**

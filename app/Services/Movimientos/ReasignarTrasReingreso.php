@@ -219,12 +219,11 @@ class ReasignarTrasReingreso
 
         foreach ($cerradas as $asignacion) {
             $libre = $asignacion->celular !== null
-                && ! $asignacion->celular->trashed()
                 && ! in_array($asignacion->celular_id, $devueltos, true)
                 && ! AsigCelular::query()->where('celular_id', $asignacion->celular_id)->whereNull('fecha_fin')->exists();
 
             if (! $libre) {
-                $omitidos[] = "celular {$asignacion->celular_id}";
+                $omitidos[] = "celular {$asignacion->celular?->etiqueta}";
 
                 continue;
             }

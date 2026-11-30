@@ -27,21 +27,8 @@ class RecepcionCelularInfolist
                             ->label('Usuario')
                             ->icon(Heroicon::OutlinedUser)
                             ->placeholder('—'),
-                        TextEntry::make('asignacion.celular.imei')
+                        TextEntry::make('asignacion.celular.etiqueta')
                             ->label('Celular')
-                            ->formatStateUsing(function (?string $state, $record): string {
-                                $celular = $record->asignacion?->celular;
-
-                                if ($celular === null) {
-                                    return '—';
-                                }
-
-                                $etiqueta = trim(($celular->marca ?? '').' '.($celular->modelo ?? ''));
-
-                                return filled($etiqueta)
-                                    ? $etiqueta.(filled($state) ? " · IMEI {$state}" : '')
-                                    : (filled($state) ? "IMEI {$state}" : '#'.$celular->id);
-                            })
                             ->icon(Heroicon::OutlinedDevicePhoneMobile)
                             ->placeholder('—'),
                         TextEntry::make('numero')

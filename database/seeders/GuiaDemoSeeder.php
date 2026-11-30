@@ -517,12 +517,14 @@ class GuiaDemoSeeder extends Seeder
             ['CEL-DEMO-04', 'Apple', 'iPhone 13', '356789012345004'],
         ];
 
-        foreach ($celulares as [$id, $marca, $modelo, $imei]) {
-            Celular::query()->create([
-                'id' => $id,
+        // El id es un uuid automático: se guarda cada celular por su código de demo.
+        $ids = [];
+
+        foreach ($celulares as [$codigo, $marca, $modelo, $imei]) {
+            $ids[$codigo] = Celular::query()->create([
                 'marca' => $marca,
                 'modelo' => $modelo,
-                'imei' => $imei,
+                'imeis' => [$imei],
                 'fecha_compra' => $hoy->copy()->subYears(1),
                 'precio' => 2500,
                 'procesador' => 'Octa-core',
@@ -530,7 +532,7 @@ class GuiaDemoSeeder extends Seeder
                 'ram' => '6 GB',
                 'bateria' => '5000 mAh',
                 'color' => 'Negro',
-            ]);
+            ])->getKey();
         }
 
         foreach ([
@@ -546,28 +548,28 @@ class GuiaDemoSeeder extends Seeder
         }
 
         $asignacionLucia = AsigCelular::query()->create([
-            'celular_id' => 'CEL-DEMO-01',
+            'celular_id' => $ids['CEL-DEMO-01'],
             'usuario_id' => $usuarios['Lucía Fernández Rojas']->getKey(),
             'fecha_ini' => $hoy->copy()->subMonths(4),
             'fecha_fin' => null,
         ]);
 
         AsigCelular::query()->create([
-            'celular_id' => 'CEL-DEMO-02',
+            'celular_id' => $ids['CEL-DEMO-02'],
             'usuario_id' => $usuarios['Martín Quiroga Paz']->getKey(),
             'fecha_ini' => $hoy->copy()->subMonths(3),
             'fecha_fin' => null,
         ]);
 
         $asignacionCerrada = AsigCelular::query()->create([
-            'celular_id' => 'CEL-DEMO-03',
+            'celular_id' => $ids['CEL-DEMO-03'],
             'usuario_id' => $usuarios['Camila Arce Villarroel']->getKey(),
             'fecha_ini' => $hoy->copy()->subMonths(8),
             'fecha_fin' => $hoy->copy()->subMonths(1),
         ]);
 
         AsigCargadorCel::query()->create([
-            'celulares_id' => 'CEL-DEMO-01',
+            'celulares_id' => $ids['CEL-DEMO-01'],
             'cargador_serial' => 'CHG-CEL-001',
             'fecha' => $hoy->copy()->subMonths(4),
             'motivo' => 'Entrega junto con el celular',
