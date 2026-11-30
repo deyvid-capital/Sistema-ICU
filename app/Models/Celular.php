@@ -14,7 +14,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Celular de la empresa. El id es un uuid que se genera solo; el equipo se
- * identifica ante las personas por marca, modelo e IMEI (uno o dos, dual SIM).
+ * identifica ante las personas por marca, modelo e IMEI (texto libre: uno o
+ * dos, dual SIM).
  * No tiene papelera: se elimina de verdad, y no se puede eliminar mientras
  * tenga asignaciones o cargadores.
  */
@@ -36,7 +37,7 @@ class Celular extends Model
         'precio',
         'marca',
         'modelo',
-        'imeis',
+        'imei',
         'procesador',
         'disco',
         'ram',
@@ -52,40 +53,13 @@ class Celular extends Model
     }
 
     /**
-     * Los IMEI se guardan sin espacios, sin repetir y ordenados, para que el
-     * índice único de la base los compare igual sin importar el orden.
-     *
-     * @return Attribute<list<string>, list<string>|null>
-     */
-    protected function imeis(): Attribute
-    {
-        return Attribute::make(
-            get: fn (?string $value): array => $value === null ? [] : (array) json_decode($value, true),
-            set: function (mixed $value): ?string {
-                $imeis = collect(is_array($value) ? $value : [$value])
-                    ->map(fn (mixed $imei): string => preg_replace('/\s+/', '', (string) $imei))
-                    ->filter()
-                    ->unique()
-                    ->sort()
-                    ->values()
-                    ->all();
-
-                return $imeis === [] ? null : json_encode($imeis);
-            },
-        );
-    }
-
-    /**
-     * Nombre para mostrar en selectores y tablas: «Samsung A54 · IMEI 3567…».
+     * Nombre para mostrar en selectores y tablas: «Samsung A54».
      */
     protected function etiqueta(): Attribute
     {
-        return Attribute::get(function (): string {
-            $nombre = trim(($this->marca ?? '').' '.($this->modelo ?? '')) ?: 'Celular';
-            $imeis = $this->imeis;
-
-            return $imeis === [] ? $nombre : $nombre.' · IMEI '.implode(' / ', $imeis);
-        });
+        return Attribute::get(
+            fn (): string => trim(($this->marca ?? '').' '.($this->modelo ?? '')) ?: 'Celular',
+        );
     }
 
     /**

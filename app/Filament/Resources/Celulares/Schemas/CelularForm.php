@@ -2,10 +2,7 @@
 
 namespace App\Filament\Resources\Celulares\Schemas;
 
-use App\Models\Celular;
-use App\Rules\ImeisValidos;
 use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
@@ -30,13 +27,10 @@ class CelularForm
                             TextInput::make('modelo')
                                 ->label('Modelo')
                                 ->maxLength(100),
-                            TagsInput::make('imeis')
+                            TextInput::make('imei')
                                 ->label('IMEI')
-                                ->placeholder('Escribe el IMEI y presiona Enter')
-                                ->helperText('Hasta 2 IMEI (dual SIM), de 15 dígitos cada uno. Lo ves marcando *#06#.')
-                                ->splitKeys(['Tab', ',', ' '])
-                                ->reorderable(false)
-                                ->rules(fn (?Celular $record): array => ['array', new ImeisValidos($record)])
+                                ->maxLength(100)
+                                ->helperText('Si tiene dos (dual SIM), sepáralos con «/». Lo ves marcando *#06#.')
                                 ->columnSpanFull(),
                             DatePicker::make('fecha_compra')
                                 ->label('Fecha de compra'),

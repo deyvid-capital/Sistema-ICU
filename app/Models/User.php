@@ -75,6 +75,31 @@ class User extends Authenticatable implements FilamentUser, TwoFactorAuthenticat
                 $user->email = $user->getOriginal('email');
             }
         });
+
+        static::deleting(function (User $user): void {
+            if ($user->isForceDeleting()) {
+                return;
+            }
+
+            $user->cerrarAsignacionesCelularAbiertas();
+        });
+    }
+
+    /**
+     * Las asignaciones de celular no tienen papelera: al mandar al usuario a la
+     * papelera se cierran con fecha de hoy (o la de inicio, si es posterior),
+     * para que el celular quede libre y el historial se conserve.
+     */
+    protected function cerrarAsignacionesCelularAbiertas(): void
+    {
+        $hoy = today();
+
+        $this->asignacionesCelulares()
+            ->whereNull('fecha_fin')
+            ->get()
+            ->each(fn (AsigCelular $asignacion): bool => $asignacion->update([
+                'fecha_fin' => $asignacion->fecha_ini?->greaterThan($hoy) ? $asignacion->fecha_ini : $hoy,
+            ]));
     }
 
     /**

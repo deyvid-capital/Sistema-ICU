@@ -22,7 +22,7 @@ class CelularFactory extends Factory
             'precio' => fake()->optional()->numberBetween(500, 5000),
             'marca' => fake()->randomElement(['Apple', 'Samsung', 'Xiaomi', 'Motorola']),
             'modelo' => fake()->words(2, true),
-            'imeis' => [fake()->unique()->numerify('35#############')],
+            'imei' => fake()->numerify('35#############'),
             'procesador' => fake()->randomElement(['A16 Bionic', 'Snapdragon 8 Gen 2', 'Dimensity 9200']),
             'disco' => fake()->randomElement(['128 GB', '256 GB', '512 GB']),
             'ram' => fake()->randomElement(['6 GB', '8 GB', '12 GB']),

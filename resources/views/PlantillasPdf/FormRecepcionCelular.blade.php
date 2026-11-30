@@ -152,7 +152,7 @@
                     <table class="inner-table">
                         <tr>
                             <td class="inner-value-container" colspan="2">
-                                <div class="inner-input centered-text">{!! $observaciones !!}</div>
+                                <div class="inner-input centered-text">{!! nl2br(e($observaciones)) !!}</div>
                             </td>
                         </tr>
                     </table>

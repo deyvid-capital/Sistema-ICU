@@ -14,8 +14,8 @@ return new class extends Migration
             $table->integer('precio')->nullable();
             $table->string('marca', 100)->nullable();
             $table->string('modelo', 100)->nullable();
-            // Uno o dos IMEI (dual SIM), guardados ordenados para que el índice único los compare igual.
-            $table->jsonb('imeis')->nullable()->unique();
+            // Uno o dos IMEI (dual SIM) en texto libre, por ejemplo «356789… / 356789…».
+            $table->string('imei', 100)->nullable();
             $table->string('procesador', 100)->nullable();
             $table->string('disco', 50)->nullable();
             $table->string('ram', 50)->nullable();

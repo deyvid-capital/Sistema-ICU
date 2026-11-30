@@ -3,7 +3,6 @@
 namespace Tests\Feature\Filament;
 
 use App\Filament\Resources\Celulares\Pages\CreateCelular;
-use App\Filament\Resources\Celulares\Pages\EditCelular;
 use App\Models\AsigCelular;
 use App\Models\Celular;
 use App\Models\EntregaCelular;
@@ -11,7 +10,6 @@ use App\Models\Firmante;
 use App\Models\PdfCelular;
 use App\Models\User;
 use Filament\Support\Exceptions\Halt;
-use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
@@ -20,7 +18,7 @@ use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
- * Celulares: id uuid automático, uno o dos IMEI únicos y sin papelera.
+ * Celulares: id uuid automático, IMEI en texto libre y sin papelera.
  */
 class CelularImeisYSinPapeleraTest extends TestCase
 {
@@ -46,61 +44,42 @@ class CelularImeisYSinPapeleraTest extends TestCase
     {
         Livewire::test(CreateCelular::class)
             ->assertFormFieldDoesNotExist('id')
-            ->fillForm(['marca' => 'Samsung', 'modelo' => 'A54', 'imeis' => ['356789101234599']])
+            ->fillForm(['marca' => 'Samsung', 'modelo' => 'A54', 'imei' => '356789101234599'])
             ->call('create')
             ->assertHasNoFormErrors();
 
         $this->assertTrue(Str::isUuid(Celular::query()->where('modelo', 'A54')->value('id')));
     }
 
-    public function test_acepta_dos_imei_y_los_guarda_ordenados(): void
+    public function test_el_imei_es_texto_libre_y_puede_llevar_dos(): void
     {
-        $celular = Celular::factory()->create(['imeis' => ['356789101234599', ' 356789101234581 ']]);
+        Livewire::test(CreateCelular::class)
+            ->fillForm(['marca' => 'Apple', 'modelo' => 'iPhone 13', 'imei' => '356789101234581 / 356789101234599'])
+            ->call('create')
+            ->assertHasNoFormErrors();
 
-        $this->assertSame(['356789101234581', '356789101234599'], $celular->fresh()->imeis);
-        $this->assertSame("{$celular->marca} {$celular->modelo} · IMEI 356789101234581 / 356789101234599", $celular->fresh()->etiqueta);
+        $celular = Celular::query()->where('modelo', 'iPhone 13')->firstOrFail();
+
+        $this->assertSame('356789101234581 / 356789101234599', $celular->imei);
+        $this->assertSame('Apple iPhone 13', $celular->etiqueta);
     }
 
-    public function test_rechaza_mas_de_dos_imei_formato_invalido_y_repetidos(): void
+    public function test_el_imei_no_puede_pasar_de_100_caracteres(): void
     {
-        foreach ([
-            ['356789101234599', '356789101234581', '356789101234573'],
-            ['12345'],
-            ['356789101234599', '356789101234599'],
-        ] as $imeis) {
-            Livewire::test(CreateCelular::class)
-                ->fillForm(['marca' => 'Apple', 'imeis' => $imeis])
-                ->call('create')
-                ->assertHasFormErrors(['imeis']);
-        }
+        Livewire::test(CreateCelular::class)
+            ->fillForm(['marca' => 'Apple', 'imei' => str_repeat('1', 101)])
+            ->call('create')
+            ->assertHasFormErrors(['imei' => 'max']);
 
         $this->assertSame(0, Celular::query()->count());
     }
 
-    public function test_un_imei_no_puede_estar_en_otro_celular_pero_si_en_el_propio_al_editar(): void
+    public function test_la_etiqueta_usa_marca_y_modelo_o_celular_si_no_hay_datos(): void
     {
-        $existente = Celular::factory()->create(['imeis' => ['356789101234581', '356789101234599']]);
-
-        Livewire::test(CreateCelular::class)
-            ->fillForm(['marca' => 'Xiaomi', 'imeis' => ['356789101234599']])
-            ->call('create')
-            ->assertHasFormErrors(['imeis']);
-
-        Livewire::test(EditCelular::class, ['record' => $existente->getKey()])
-            ->fillForm(['modelo' => 'Editado'])
-            ->call('save')
-            ->assertHasNoFormErrors();
-
-        $this->assertSame('Editado', $existente->fresh()->modelo);
-    }
-
-    public function test_la_base_de_datos_no_admite_la_misma_lista_de_imei_en_otro_orden(): void
-    {
-        Celular::factory()->create(['imeis' => ['356789101234581', '356789101234599']]);
-
-        $this->expectException(UniqueConstraintViolationException::class);
-
-        Celular::factory()->create(['imeis' => ['356789101234599', '356789101234581']]);
+        $this->assertSame('Samsung A54', Celular::factory()->make(['marca' => 'Samsung', 'modelo' => 'A54'])->etiqueta);
+        $this->assertSame('Samsung', Celular::factory()->make(['marca' => 'Samsung', 'modelo' => null])->etiqueta);
+        $this->assertSame('A54', Celular::factory()->make(['marca' => null, 'modelo' => 'A54'])->etiqueta);
+        $this->assertSame('Celular', Celular::factory()->make(['marca' => null, 'modelo' => null])->etiqueta);
     }
 
     public function test_eliminar_un_celular_sin_historial_lo_borra_de_verdad(): void
@@ -153,12 +132,28 @@ class CelularImeisYSinPapeleraTest extends TestCase
         $this->assertDatabaseMissing('firmantes', ['id' => $firmante->getKey()]);
     }
 
-    public function test_eliminar_un_usuario_no_borra_sus_asignaciones_de_celular(): void
+    public function test_eliminar_un_usuario_cierra_sus_asignaciones_de_celular_sin_borrarlas(): void
     {
-        $asignacion = AsigCelular::factory()->create();
+        $abierta = AsigCelular::factory()->create(['fecha_ini' => today()->subMonth(), 'fecha_fin' => null]);
+        $cerrada = AsigCelular::factory()->create([
+            'usuario_id' => $abierta->usuario_id,
+            'fecha_ini' => today()->subYear(),
+            'fecha_fin' => today()->subMonths(6),
+        ]);
+
+        $abierta->usuario->delete();
+
+        $this->assertModelExists($abierta);
+        $this->assertTrue($abierta->fresh()->fecha_fin->isToday());
+        $this->assertTrue($cerrada->fresh()->fecha_fin->equalTo(today()->subMonths(6)));
+    }
+
+    public function test_si_la_asignacion_empieza_en_el_futuro_se_cierra_en_su_fecha_de_inicio(): void
+    {
+        $asignacion = AsigCelular::factory()->create(['fecha_ini' => today()->addWeek(), 'fecha_fin' => null]);
 
         $asignacion->usuario->delete();
 
-        $this->assertModelExists($asignacion);
+        $this->assertTrue($asignacion->fresh()->fecha_fin->equalTo(today()->addWeek()));
     }
 }

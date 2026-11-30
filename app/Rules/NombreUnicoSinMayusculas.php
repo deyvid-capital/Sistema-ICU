@@ -8,8 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * El nombre no puede repetirse en el catálogo aunque cambien mayúsculas o
- * espacios a los lados («VM-01» y « vm-01 » son el mismo). Acompaña a los
- * índices únicos sobre lower(columna) de la base de datos.
+ * espacios a los lados («VM-01» y « vm-01 » son el mismo). El índice único de
+ * la base solo rechaza el nombre idéntico; la comparación sin mayúsculas es
+ * de esta regla.
  */
 class NombreUnicoSinMayusculas implements ValidationRule
 {

@@ -44,7 +44,7 @@ class CelularResourcesSmokeTest extends TestCase
             ->fillForm([
                 'marca' => 'Apple',
                 'modelo' => 'iPhone 15',
-                'imeis' => ['356789101234599', '356789101234581'],
+                'imei' => '356789101234599 / 356789101234581',
                 'procesador' => 'A16',
                 'disco' => '128 GB',
                 'ram' => '6 GB',
@@ -57,7 +57,7 @@ class CelularResourcesSmokeTest extends TestCase
         $nuevo = Celular::query()->where('modelo', 'iPhone 15')->firstOrFail();
 
         $this->assertTrue(Str::isUuid($nuevo->getKey()));
-        $this->assertSame(['356789101234581', '356789101234599'], $nuevo->imeis);
+        $this->assertSame('356789101234599 / 356789101234581', $nuevo->imei);
     }
 
     public function test_can_list_and_create_entrega_celular(): void

@@ -524,7 +524,7 @@ class GuiaDemoSeeder extends Seeder
             $ids[$codigo] = Celular::query()->create([
                 'marca' => $marca,
                 'modelo' => $modelo,
-                'imeis' => [$imei],
+                'imei' => $imei,
                 'fecha_compra' => $hoy->copy()->subYears(1),
                 'precio' => 2500,
                 'procesador' => 'Octa-core',

@@ -31,7 +31,7 @@ class AsigCelularsTable
                     ->searchable(query: fn (Builder $query, string $search): Builder => $query->whereHas('celular', fn (Builder $celular): Builder => $celular
                         ->where('marca', 'ilike', "%{$search}%")
                         ->orWhere('modelo', 'ilike', "%{$search}%")
-                        ->orWhereRaw('imeis::text ilike ?', ["%{$search}%"])))
+                        ->orWhere('imei', 'ilike', "%{$search}%")))
                     ->weight('medium')
                     ->icon(Heroicon::OutlinedDevicePhoneMobile)
                     ->placeholder('—'),

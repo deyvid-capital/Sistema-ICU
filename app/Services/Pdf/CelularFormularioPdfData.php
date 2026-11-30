@@ -114,7 +114,7 @@ class CelularFormularioPdfData
             'procesador' => $celular?->procesador ?? '—',
             'disco' => $celular?->disco ?? '—',
             'ram' => $celular?->ram ?? '—',
-            'imei' => $celular?->imeis ? implode(' / ', $celular->imeis) : '—',
+            'imei' => filled($celular?->imei) ? $celular->imei : '—',
             'capacidad_bateria' => $celular?->bateria ?? '—',
             'color' => $celular?->color ?? '—',
         ];

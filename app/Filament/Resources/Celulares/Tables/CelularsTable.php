@@ -14,7 +14,6 @@ use Filament\Actions\ViewAction;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
 
 class CelularsTable
 {
@@ -34,11 +33,9 @@ class CelularsTable
                     ->icon(Heroicon::OutlinedDevicePhoneMobile)
                     ->placeholder('—'),
                 TextColumn::make('modelo')->label('Modelo')->searchable()->sortable()->placeholder('—'),
-                TextColumn::make('imeis')
+                TextColumn::make('imei')
                     ->label('IMEI')
-                    ->badge()
-                    ->color('gray')
-                    ->searchable(query: fn (Builder $query, string $search): Builder => $query->whereRaw('imeis::text ilike ?', ["%{$search}%"]))
+                    ->searchable()
                     ->placeholder('—'),
                 TextColumn::make('fecha_compra')
                     ->label('Fecha de compra')
