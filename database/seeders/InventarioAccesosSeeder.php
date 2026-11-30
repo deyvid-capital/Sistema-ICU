@@ -39,7 +39,10 @@ class InventarioAccesosSeeder extends Seeder
             $usuarios = User::query()->pluck('id', 'email');
 
             $this->seedSoftware($rows, $usuarios);
-            $this->seedLicencias($rows, $usuarios);
+            // Licencias: las tablas `licencias` y `licencias_usuarios` quedan vacías y se
+            // llenan con la sincronización de Microsoft 365 (Configuración → Sincronización
+            // de licencias). Descomentar solo para volver a cargarlas desde el CSV.
+            // $this->seedLicencias($rows, $usuarios);
             $this->seedSistemas($rows, $usuarios);
             $this->seedSharepoint($rows, $usuarios);
             $this->seedUnidades($rows, $usuarios);

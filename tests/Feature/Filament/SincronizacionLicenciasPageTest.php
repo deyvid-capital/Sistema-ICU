@@ -8,6 +8,7 @@ use App\Enums\TipoIncidenciaGraph;
 use App\Enums\TipoSincronizacionGraph;
 use App\Filament\Clusters\Configuracion\Pages\SincronizacionLicencias;
 use App\Filament\Resources\Licencias\Pages\EditLicencia;
+use App\Filament\Resources\Licencias\Pages\ListLicencias;
 use App\Filament\Widgets\SincronizacionLicencias\HistorialTab;
 use App\Filament\Widgets\SincronizacionLicencias\IncidenciasTab;
 use App\Filament\Widgets\SincronizacionLicencias\LicenciasNuevasTab;
@@ -187,5 +188,24 @@ class SincronizacionLicenciasPageTest extends TestCase
         $this->assertSame('Office 365 E3 (Capital)', $licencia->nombre_licencia);
         $this->assertSame(40, $licencia->total_licencias);
         $this->assertTrue($licencia->nombre_editado);
+    }
+
+    public function test_la_tabla_de_licencias_muestra_las_cantidades_de_microsoft(): void
+    {
+        $intune = Licencia::factory()->deMicrosoft(partNumber: 'INTUNE_A')->create([
+            'nombre_licencia' => 'Intune',
+            'total_licencias' => 1,
+            'consumidas' => 2,
+            'en_advertencia' => 39,
+        ]);
+        $manual = Licencia::factory()->create(['nombre_licencia' => 'Adobe Acrobat', 'categoria' => 'ADOBE', 'total_licencias' => 5]);
+
+        Livewire::test(ListLicencias::class)
+            ->assertCanSeeTableRecords([$intune, $manual])
+            ->assertTableColumnStateSet('asignadas_mostradas', 2, $intune)
+            ->assertTableColumnStateSet('disponibles_mostradas', 0, $intune)
+            ->assertTableColumnStateSet('en_advertencia', 39, $intune)
+            ->assertTableColumnStateSet('asignadas_mostradas', 0, $manual)
+            ->assertTableColumnStateSet('disponibles_mostradas', 5, $manual);
     }
 }

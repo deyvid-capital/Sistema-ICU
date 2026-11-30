@@ -519,4 +519,79 @@ class SincronizacionLicenciasGraphTest extends TestCase
 
         Notification::assertSentTo($admin, CriticalEventNotification::class);
     }
+
+    /**
+     * Salida real de Get-MgSubscribedSku del tenant (2026-11-30):
+     * [skuPartNumber, total (enabled), asignadas (consumed), suspendidas, advertencia].
+     *
+     * @return list<array{0: string, 1: int, 2: int, 3: int, 4: int}>
+     */
+    private function catalogoDelTenant(): array
+    {
+        return [
+            ['VISIOCLIENT', 1, 1, 0, 0],
+            ['STREAM', 1000000, 1, 0, 0],
+            ['CPC_E_4C_16GB_128GB', 6, 6, 0, 6],
+            ['Office_365_E3_(no_Teams)', 38, 0, 38, 0],
+            ['POWER_BI_PRO', 15, 5, 0, 0],
+            ['Microsoft_365_Copilot', 36, 36, 0, 0],
+            ['DYN365_AI_SERVICE_INSIGHTS', 10000, 1, 0, 0],
+            ['WINDOWS_STORE', 0, 0, 0, 0],
+            ['ENTERPRISEPACK', 1, 1, 1, 0],
+            ['Microsoft_365_E3_(no_Teams)', 1, 1, 0, 0],
+            ['FLOW_FREE', 10000, 37, 0, 0],
+            ['SHAREPOINTSTORAGE', 200, 0, 250, 0],
+            ['SPE_E5_NOPSTNCONF', 40, 40, 0, 0],
+            ['EXCHANGESTANDARD', 7, 7, 0, 0],
+            ['DYN365_ENTERPRISE_P1_IW', 10000, 1, 0, 0],
+            ['POWER_BI_STANDARD', 1000000, 24, 0, 0],
+            ['INTUNE_A', 1, 2, 0, 39],
+            ['Power_Automate_per_process', 1, 0, 0, 0],
+            ['AX7_USER_TRIAL', 10000, 0, 0, 0],
+            ['TEAMS_ESSENTIALS_AAD', 1, 1, 38, 0],
+            ['AAD_PREMIUM', 1, 2, 0, 39],
+            ['CPC_B_4C_16RAM_128GB', 0, 0, 6, 0],
+            ['POWERAUTOMATE_ATTENDED_RPA', 2, 2, 0, 0],
+            ['POWERAPPS_DEV', 10000, 3, 0, 0],
+        ];
+    }
+
+    public function test_el_catalogo_real_del_tenant_entra_completo_con_nombres_y_cantidades(): void
+    {
+        $skus = array_map(function (array $fila): array {
+            [$codigo, $total, $asignadas, $suspendidas, $advertencia] = $fila;
+            $sku = $this->sku((string) str()->uuid(), $codigo, total: $total, consumidas: $asignadas);
+            $sku['prepaidUnits']['suspended'] = $suspendidas;
+            $sku['prepaidUnits']['warning'] = $advertencia;
+
+            return $sku;
+        }, $this->catalogoDelTenant());
+
+        $this->falsificarGraph($skus);
+        $corrida = $this->sincronizar(TipoSincronizacionGraph::Catalogo);
+
+        $this->assertSame(24, $corrida->contador('licencias_creadas'));
+        $this->assertSame(24, Licencia::query()->count());
+
+        // Ninguna queda con el código técnico como nombre: todas están en el mapa.
+        $this->assertSame(0, Licencia::query()->whereColumn('nombre_licencia', 'sku_part_number')->count());
+
+        $intune = Licencia::query()->where('sku_part_number', 'INTUNE_A')->firstOrFail();
+        $this->assertSame('Intune', $intune->nombre_licencia);
+        $this->assertSame(1, $intune->total_licencias);
+        $this->assertSame(2, $intune->asignadasParaMostrar());
+        $this->assertSame(0, $intune->disponiblesParaMostrar());
+        $this->assertSame(39, $intune->en_advertencia);
+
+        $copilot = Licencia::query()->where('sku_part_number', 'Microsoft_365_Copilot')->firstOrFail();
+        $this->assertSame(36, $copilot->total_licencias);
+        $this->assertSame(36, $copilot->asignadasParaMostrar());
+
+        $sinTeams = Licencia::query()->where('sku_part_number', 'Office_365_E3_(no_Teams)')->firstOrFail();
+        $this->assertSame(38, $sinTeams->suspendidas);
+        $this->assertSame(38, $sinTeams->disponiblesParaMostrar());
+
+        // Cupo superado en Microsoft (INTUNE_A y AAD_PREMIUM): se guardan igual con aviso.
+        $this->assertSame(2, $corrida->incidencias()->where('tipo', TipoIncidenciaGraph::Cupo)->count());
+    }
 }

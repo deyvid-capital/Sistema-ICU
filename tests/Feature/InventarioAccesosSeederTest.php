@@ -34,8 +34,9 @@ class InventarioAccesosSeederTest extends TestCase
 
         $this->assertSame(28, Software::query()->count());
         $this->assertSame(521, SoftwareUsuario::query()->count());
-        $this->assertSame(18, Licencia::query()->count());
-        $this->assertSame(187, LicenciaUsuario::query()->count());
+        // Las licencias ya no se siembran: llegan desde la sincronización con Microsoft 365.
+        $this->assertSame(0, Licencia::query()->count());
+        $this->assertSame(0, LicenciaUsuario::query()->count());
         $this->assertSame(20, Sistema::query()->count());
         $this->assertSame(169, AccesoSistema::query()->count());
         $this->assertSame(9, SitioSharepoint::query()->count());
@@ -68,18 +69,10 @@ class InventarioAccesosSeederTest extends TestCase
             $intranet?->url,
         );
 
-        $exchange = Licencia::query()->where('nombre_licencia', 'Exchange Online (Plan 1)')->first();
         $web = User::query()->where('email', 'web@capitalsafi.com')->first();
         $this->assertNotNull($web);
         $this->assertFalse($web->acceso_habilitado);
         $this->assertSame('Marketing', $web->area?->area);
-        $this->assertTrue(
-            LicenciaUsuario::query()
-                ->where('usuario_id', $web->id)
-                ->where('licencia_id', $exchange?->id)
-                ->exists(),
-        );
-        $this->assertSame(7, $exchange?->total_licencias);
 
         $wolfram = User::query()->where('email', 'wolfram@capitalsafi.com')->first();
         $tenant = Sistema::query()->where('nombre_sistema', 'Tenant')->first();
@@ -103,7 +96,7 @@ class InventarioAccesosSeederTest extends TestCase
 
         $this->assertSame(28, Software::query()->count());
         $this->assertSame(521, SoftwareUsuario::query()->count());
-        $this->assertSame(187, LicenciaUsuario::query()->count());
+        $this->assertSame(0, LicenciaUsuario::query()->count());
         $this->assertSame(169, AccesoSistema::query()->count());
         $this->assertSame(20, AccesoVirtual::query()->count());
         $this->assertSame(1, User::query()->where('email', 'web@capitalsafi.com')->count());

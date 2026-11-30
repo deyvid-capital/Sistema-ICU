@@ -51,22 +51,39 @@ class LicenciasTable
                     ->placeholder('—')
                     ->searchable()
                     ->toggleable(),
-                TextColumn::make('consumidas')
-                    ->label('Consumidas (Microsoft)')
-                    ->placeholder('—')
-                    ->alignEnd()
-                    ->toggleable(),
                 TextColumn::make('total_licencias')
                     ->label('Total')
                     ->sortable()
                     ->alignEnd(),
-                TextColumn::make('licencias_usuarios_activas_count')
+                TextColumn::make('asignadas_mostradas')
                     ->label('Asignadas')
-                    ->counts('licenciasUsuariosActivas')
+                    ->state(fn (Licencia $record): int => $record->asignadasParaMostrar())
+                    ->tooltip(fn (Licencia $record): ?string => $record->esDeGraph()
+                        ? "Según Microsoft. Asignaciones en ICU: {$record->asignadas}"
+                        : null)
                     ->alignEnd()
-                    ->color(fn (Licencia $record): string => $record->asignadas >= $record->total_licencias
+                    ->color(fn (Licencia $record): string => $record->asignadasParaMostrar() >= $record->total_licencias
                         ? 'danger'
                         : 'success'),
+                TextColumn::make('disponibles_mostradas')
+                    ->label('Disponibles')
+                    ->state(fn (Licencia $record): int => $record->disponiblesParaMostrar())
+                    ->alignEnd(),
+                TextColumn::make('suspendidas')
+                    ->label('Suspendidas')
+                    ->placeholder('—')
+                    ->alignEnd()
+                    ->toggleable(),
+                TextColumn::make('en_advertencia')
+                    ->label('Advertencia')
+                    ->placeholder('—')
+                    ->alignEnd()
+                    ->toggleable(),
+                TextColumn::make('licencias_usuarios_activas_count')
+                    ->label('Asignadas en ICU')
+                    ->counts('licenciasUsuariosActivas')
+                    ->alignEnd()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 IconColumn::make('estado')
                     ->label('Activa')
                     ->boolean()

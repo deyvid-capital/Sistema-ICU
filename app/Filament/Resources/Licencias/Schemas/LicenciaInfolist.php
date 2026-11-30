@@ -44,10 +44,16 @@ class LicenciaInfolist
                             ->numeric(),
                         TextEntry::make('asignadas')
                             ->label('Asignadas')
-                            ->state(fn (Licencia $record): int => $record->asignadas)
-                            ->color(fn (Licencia $record): string => $record->asignadas >= $record->total_licencias
+                            ->state(fn (Licencia $record): int => $record->asignadasParaMostrar())
+                            ->helperText(fn (Licencia $record): ?string => $record->esDeGraph()
+                                ? "Según Microsoft. Asignaciones en ICU: {$record->asignadas}"
+                                : null)
+                            ->color(fn (Licencia $record): string => $record->asignadasParaMostrar() >= $record->total_licencias
                                 ? 'danger'
                                 : 'success'),
+                        TextEntry::make('disponibles')
+                            ->label('Disponibles')
+                            ->state(fn (Licencia $record): int => $record->disponiblesParaMostrar()),
                         IconEntry::make('estado')
                             ->label('Activa')
                             ->boolean(),

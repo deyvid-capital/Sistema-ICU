@@ -167,6 +167,23 @@ class Licencia extends Model
         return $this->contarAsignadas();
     }
 
+    /**
+     * Asignadas para mostrar: en una licencia de Microsoft, las consumidas que
+     * informa Microsoft (`consumedUnits`); en una manual, las asignaciones de ICU.
+     */
+    public function asignadasParaMostrar(): int
+    {
+        return $this->esDeGraph() ? (int) $this->consumidas : $this->asignadas;
+    }
+
+    /**
+     * Disponibles para mostrar, con el mismo criterio: total menos asignadas, nunca negativo.
+     */
+    public function disponiblesParaMostrar(): int
+    {
+        return max((int) $this->total_licencias - $this->asignadasParaMostrar(), 0);
+    }
+
     public function getDisponiblesAttribute(): int
     {
         return max((int) $this->total_licencias - $this->asignadas, 0);
