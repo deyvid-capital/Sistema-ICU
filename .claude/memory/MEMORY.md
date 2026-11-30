@@ -18,3 +18,4 @@
 - [Bitácora 2026-11-25/26](cambios-sistema-2026-11-25-26.md) — commits de software por cargo, usuarios externos, formulario PDF, DAZA, Azure AD, CrudSelect y fin de Inventario; V2 descartada; pendientes de la guía
 - [Limpieza de resources](inventario-eliminado-crudselect.md) — Inventario y Software por cargo eliminados (CrudSelect / campo en Cargo); permisos en custom_permissions; lista de siguientes candidatos
 - [No commitear sin autorización](no-commit-sin-autorizacion.md) — desde 2026-11-29: dejar cambios sin commit hasta que el usuario lo pida
+- [Celulares: uuid, IMEIs y sin papelera](celulares-uuid-imeis-sin-papelera.md) — 2026-11-30: id uuid automático, imeis jsonb (máx. 2), sin softDeletes y reglas de borrado

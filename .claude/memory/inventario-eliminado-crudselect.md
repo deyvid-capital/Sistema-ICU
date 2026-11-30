@@ -21,12 +21,12 @@ Se borró el resource SoftwareCargos. El formulario de Cargo (CargoResource::for
 ## Virtual y VPN (2026-11-29, sin commit hasta que el usuario revise)
 Resources Virtuals y RecursoVpns borrados; AccesoVirtualForm usa CrudSelect. Decisión del usuario: los inactivos se muestran marcados «(inactiva)/(inactivo)» con ícono NoSymbol, no se ocultan. Se agregó `getOptionLabelFromRecordUsing()` a CrudSelect. Nombres únicos validados en el modal (la BD no tiene índice único).
 
-## Tanda del 2026-11-29 (sin commit; el usuario revisa antes)
-- Índices únicos lower(nombre) en modelos_laptops, microprocesadores, memorias_ram, tarjetas_video, virtuales y recursos_vpn (migración 2026_11_30_024335) + regla App\Rules\NombreUnicoSinMayusculas en los formularios.
+## Tanda del 2026-11-29 (commits 0d35df4 y 4898fe6)
+- Nombres únicos: `->unique()` en las migraciones ORIGINALES (modelos_laptops, microprocesadores, memorias_ram, tarjetas_video, virtuales, recursos_vpn); la comparación sin mayúsculas la hace el backend con App\Rules\NombreUnicoSinMayusculas. Decisión del usuario: nada de migraciones nuevas de índices; él hace migrate:fresh --seed.
 - CategoriasSoftware → CrudSelect en SoftwareForm; el código se genera del nombre (con sufijo si choca) y no cambia; no se eliminan categorías del enum ni con software.
 - Cargos → todo en Áreas → Cargos (RM con formulario, tabla, infolist y «Software del cargo»); «Importar cargos» en el listado de Áreas. Se pierde la búsqueda global de cargos.
 - Firmantes → trait App\Filament\Resources\Concerns\GestionaFirmantesDelDocumento; los 6 RM quedan de 2 líneas.
-- CargadorCels + AsigCargadorCels → Celulares → Cargadores (RM nuevo) con CrudSelect de cargadores libres; el serial (PK) se valida contra eliminados también.
+- CargadorCels + AsigCargadorCels → Celulares → Cargadores (RM nuevo) con CrudSelect de cargadores libres; el serial (PK) se valida único.
 - Todos sus permisos van en custom_permissions.
 
 ## Pendiente grande
