@@ -11,7 +11,6 @@ use App\Filament\Resources\Cargadors\CargadorResource;
 use App\Filament\Resources\EntregaEquipos\EntregaEquipoResource;
 use App\Filament\Resources\Equipos\EquipoResource;
 use App\Filament\Resources\Equipos\Pages\ListEquipos;
-use App\Filament\Resources\Firmantes\FirmanteResource;
 use App\Filament\Resources\MantenimientoEquipos\MantenimientoEquipoResource;
 use App\Filament\Resources\NotaRecepcionEquipos\NotaRecepcionEquipoResource;
 use App\Filament\Resources\NotaSalidaEquipos\NotaSalidaEquipoResource;
@@ -74,6 +73,6 @@ class EquiposNavigationClustersTest extends TestCase
     {
         $this->assertFalse(PdfEquipoResource::shouldRegisterNavigation());
         $this->assertFalse(PdfCelularResource::shouldRegisterNavigation());
-        $this->assertFalse(FirmanteResource::shouldRegisterNavigation());
+        $this->assertFalse(class_exists('App\\Filament\\Resources\\Firmantes\\FirmanteResource'));
     }
 }

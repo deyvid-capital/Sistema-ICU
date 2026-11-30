@@ -4,7 +4,6 @@ namespace Tests\Feature\Filament;
 
 use App\Filament\Resources\Areas\Pages\EditArea;
 use App\Filament\Resources\Areas\RelationManagers\CargosRelationManager;
-use App\Filament\Resources\Cargos\Pages\ManageCargos;
 use App\Models\Area;
 use App\Models\Cargo;
 use App\Models\Software;
@@ -15,12 +14,13 @@ use Filament\Actions\EditAction;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
  * El software autorizado de un cargo se gestiona desde el formulario del cargo
- * (Cargos y Áreas → Cargos); ya no existe el resource «Software por cargo».
+ * en Áreas → Cargos; ya no existen los resources de cargos ni de software por cargo.
  */
 class CargoSoftwareDelCargoTest extends TestCase
 {
@@ -40,6 +40,7 @@ class CargoSoftwareDelCargoTest extends TestCase
     public function test_el_resource_software_por_cargo_ya_no_existe(): void
     {
         $this->assertFalse(class_exists('App\Filament\Resources\SoftwareCargos\SoftwareCargoResource'));
+        $this->assertFalse(class_exists('App\Filament\Resources\Cargos\CargoResource'));
     }
 
     public function test_crea_un_cargo_con_varios_software_en_un_solo_envio(): void
@@ -47,9 +48,8 @@ class CargoSoftwareDelCargoTest extends TestCase
         $area = Area::factory()->create();
         $software = Software::factory()->count(3)->create();
 
-        Livewire::test(ManageCargos::class)
-            ->callAction(CreateAction::class, data: [
-                'area_id' => $area->getKey(),
+        $this->cargosDelArea($area)
+            ->callAction(TestAction::make(CreateAction::class)->table(), data: [
                 'cargo' => 'Analista de riesgos',
                 'software_ids' => $software->pluck('id_software')->map(fn (int $id): string => (string) $id)->all(),
             ])
@@ -71,7 +71,7 @@ class CargoSoftwareDelCargoTest extends TestCase
         $relacionQueQueda = SoftwareCargo::factory()->create(['cargo_id' => $cargo->id_cargo, 'software_id' => $queda->id_software]);
         SoftwareCargo::factory()->create(['cargo_id' => $cargo->id_cargo, 'software_id' => $sale->id_software]);
 
-        Livewire::test(ManageCargos::class)
+        $this->cargosDelArea($cargo->area)
             ->mountAction(TestAction::make(EditAction::class)->table($cargo))
             ->assertActionDataSet(['software_ids' => [(string) $queda->id_software, (string) $sale->id_software]])
             ->setActionData(['software_ids' => [(string) $queda->id_software, (string) $entra->id_software]])
@@ -93,7 +93,7 @@ class CargoSoftwareDelCargoTest extends TestCase
 
         SoftwareCargo::factory()->create(['cargo_id' => $cargo->id_cargo, 'software_id' => $software->id_software]);
 
-        Livewire::test(ManageCargos::class)
+        $this->cargosDelArea($otroCargo->area)
             ->callAction(TestAction::make(EditAction::class)->table($otroCargo), data: [
                 'software_ids' => [(string) $software->id_software],
             ])
@@ -124,8 +124,13 @@ class CargoSoftwareDelCargoTest extends TestCase
     {
         $this->denegarSoftwareCargo = true;
 
-        Livewire::test(ManageCargos::class)
-            ->mountAction(CreateAction::class)
+        $this->cargosDelArea(Area::factory()->create())
+            ->mountAction(TestAction::make(CreateAction::class)->table())
             ->assertFormFieldDoesNotExist('software_ids');
+    }
+
+    private function cargosDelArea(Area $area): Testable
+    {
+        return Livewire::test(CargosRelationManager::class, ['ownerRecord' => $area, 'pageClass' => EditArea::class]);
     }
 }

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Areas\Tables;
 
 use App\Filament\Actions\GuiaImportAction;
 use App\Filament\Imports\AreaImporter;
+use App\Filament\Imports\CargoImporter;
 use App\Filament\Resources\Areas\AreaResource;
 use App\Models\Area;
 use Filament\Actions\ActionGroup;
@@ -32,6 +33,11 @@ class AreasTable
                     ->maxRows(200)
                     ->label('Importar')
                     ->modalHeading('Importar áreas'),
+                GuiaImportAction::make('importarCargos')
+                    ->importer(CargoImporter::class)
+                    ->maxRows(200)
+                    ->label('Importar cargos')
+                    ->modalHeading('Importar cargos'),
             ])
             ->columns([
                 TextColumn::make('area')

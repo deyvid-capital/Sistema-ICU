@@ -1,16 +1,14 @@
 <?php
 
-namespace App\Filament\Resources\Firmantes\Tables;
+namespace App\Filament\Resources\Concerns;
 
-use App\Filament\Resources\EntregaCelulars\RelationManagers\FirmantesRelationManager as EntregaCelularFirmantesRelationManager;
-use App\Filament\Resources\EntregaEquipos\RelationManagers\FirmantesRelationManager as EntregaFirmantesRelationManager;
-use App\Filament\Resources\NotaRecepcionEquipos\RelationManagers\FirmantesRelationManager as NotaRecepcionFirmantesRelationManager;
-use App\Filament\Resources\NotaSalidaEquipos\RelationManagers\FirmantesRelationManager as NotaSalidaFirmantesRelationManager;
-use App\Filament\Resources\RecepcionCelulars\RelationManagers\FirmantesRelationManager as RecepcionCelularFirmantesRelationManager;
-use App\Filament\Resources\RecepcionEquipos\RelationManagers\FirmantesRelationManager as RecepcionFirmantesRelationManager;
 use App\Models\Firmante;
+use App\Models\User;
+use App\Rules\NotTrashed;
+use App\Support\FirmanteDocumentoConfig;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
+use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -19,26 +17,65 @@ use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 
-class FirmantesTable
+/**
+ * Formulario y tabla de los firmantes de un documento (entregas, recepciones y
+ * notas de equipos y celulares). Reemplaza al antiguo FirmanteResource, que solo
+ * servía para guardar este esquema: los firmantes se gestionan siempre desde su
+ * documento, que define el tipo y las posiciones disponibles.
+ *
+ * Se usa en un RelationManager de la relación polimórfica «firmantes».
+ */
+trait GestionaFirmantesDelDocumento
 {
-    /**
-     * @var list<class-string>
-     */
-    private const OWNER_RELATION_MANAGERS = [
-        EntregaFirmantesRelationManager::class,
-        RecepcionFirmantesRelationManager::class,
-        NotaSalidaFirmantesRelationManager::class,
-        NotaRecepcionFirmantesRelationManager::class,
-        EntregaCelularFirmantesRelationManager::class,
-        RecepcionCelularFirmantesRelationManager::class,
-    ];
+    public function form(Schema $schema): Schema
+    {
+        $tipoDeDocumento = $this->getOwnerRecord()::class;
 
-    public static function configure(Table $table): Table
+        return $schema
+            ->components([
+                Section::make('Firmante')
+                    ->description('Usuario interno que firma el documento. La posición depende del tipo de formulario PDF.')
+                    ->icon(Heroicon::OutlinedPencilSquare)
+                    ->columnSpanFull()
+                    ->schema([
+                        Grid::make(2)
+                            ->schema([
+                                Select::make('usuario_id')
+                                    ->label('Usuario')
+                                    ->relationship('usuario', 'name')
+                                    ->searchable()
+                                    ->preload()
+                                    ->required()
+                                    ->rule(new NotTrashed(User::class)),
+                                DatePicker::make('fecha')
+                                    ->label('Fecha de firma')
+                                    ->default(now())
+                                    ->required(),
+                                Select::make('posicion')
+                                    ->label('Posición')
+                                    ->options(FirmanteDocumentoConfig::optionsFor($tipoDeDocumento))
+                                    ->required()
+                                    ->native(false)
+                                    ->helperText(sprintf(
+                                        'Máximo %d firmante(s) según el documento.',
+                                        FirmanteDocumentoConfig::maxFirmantes($tipoDeDocumento),
+                                    )),
+                            ]),
+                    ]),
+            ]);
+    }
+
+    public function table(Table $table): Table
     {
         return $table
             ->defaultSort('fecha', 'desc')
@@ -58,16 +95,6 @@ class FirmantesTable
                     ->label('Posición')
                     ->badge()
                     ->sortable(),
-                TextColumn::make('documento_type')
-                    ->label('Tipo')
-                    ->formatStateUsing(fn (?string $state): string => class_basename((string) $state))
-                    ->searchable()
-                    ->hiddenOn(self::OWNER_RELATION_MANAGERS),
-                TextColumn::make('documento_id')
-                    ->label('Documento')
-                    ->numeric()
-                    ->sortable()
-                    ->hiddenOn(self::OWNER_RELATION_MANAGERS),
                 TextColumn::make('deleted_at')
                     ->label('Eliminado')
                     ->dateTime('d/m/Y H:i')
@@ -78,6 +105,11 @@ class FirmantesTable
             ->filters([
                 TrashedFilter::make()
                     ->label('Estado del registro'),
+            ])
+            ->headerActions([
+                CreateAction::make()
+                    ->label('Agregar firmante')
+                    ->successNotificationTitle('Firmante registrado correctamente'),
             ])
             ->recordActions([
                 ActionGroup::make([

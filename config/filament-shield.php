@@ -251,12 +251,52 @@ return [
         'UploadSigned:PdfMovimiento' => 'Subir PDF de movimiento firmado a mano',
         'UploadSigned:PdfUsuarioExterno' => 'Subir PDF de usuario externo firmado a mano',
 
+        // Cargadores de celular: se gestionan desde la pestaña Cargadores del celular.
+        'ViewAny:AsigCargadorCel' => 'Ver cargadores asignados a celulares',
+        'View:AsigCargadorCel' => 'Ver detalle de la asignación de cargador de celular',
+        'Create:AsigCargadorCel' => 'Asignar cargadores a celulares',
+        'Update:AsigCargadorCel' => 'Editar asignaciones de cargador de celular',
+        'Delete:AsigCargadorCel' => 'Quitar cargadores de celulares',
+        'DeleteAny:AsigCargadorCel' => 'Quitar cargadores de celulares (en bloque)',
+        'Restore:AsigCargadorCel' => 'Restaurar asignaciones de cargador de celular',
+        'RestoreAny:AsigCargadorCel' => 'Restaurar asignaciones de cargador de celular (en bloque)',
+        'ForceDelete:AsigCargadorCel' => 'Eliminar permanentemente asignaciones de cargador de celular',
+        'ForceDeleteAny:AsigCargadorCel' => 'Eliminar permanentemente asignaciones de cargador de celular (en bloque)',
+        'Create:CargadorCel' => 'Registrar cargadores de celular',
+        'Update:CargadorCel' => 'Editar cargadores de celular',
+        'Delete:CargadorCel' => 'Eliminar cargadores de celular',
+
+        // Firmantes: se gestionan desde la pestaña Firmantes de cada documento.
+        'ViewAny:Firmante' => 'Ver firmantes',
+        'View:Firmante' => 'Ver detalle de firmantes',
+        'Create:Firmante' => 'Agregar firmantes',
+        'Update:Firmante' => 'Editar firmantes',
+        'Delete:Firmante' => 'Eliminar firmantes',
+        'DeleteAny:Firmante' => 'Eliminar firmantes (en bloque)',
+        'Restore:Firmante' => 'Restaurar firmantes',
+        'RestoreAny:Firmante' => 'Restaurar firmantes (en bloque)',
+        'ForceDelete:Firmante' => 'Eliminar firmantes permanentemente',
+        'ForceDeleteAny:Firmante' => 'Eliminar firmantes permanentemente (en bloque)',
+
+        // Cargos: se gestionan desde Áreas → Cargos.
+        'ViewAny:Cargo' => 'Ver cargos',
+        'View:Cargo' => 'Ver detalle de cargos',
+        'Create:Cargo' => 'Crear cargos',
+        'Update:Cargo' => 'Editar cargos',
+        'Delete:Cargo' => 'Eliminar cargos',
+        'DeleteAny:Cargo' => 'Eliminar cargos (en bloque)',
+
         // Software por cargo: se gestiona desde el formulario de Cargo y desde la ficha de Software.
         'ViewAny:SoftwareCargo' => 'Ver software por cargo',
         'Create:SoftwareCargo' => 'Agregar software a un cargo',
         'Update:SoftwareCargo' => 'Editar software por cargo',
         'Delete:SoftwareCargo' => 'Quitar software de un cargo',
         'DeleteAny:SoftwareCargo' => 'Quitar software de un cargo (en bloque)',
+
+        // Categorías de software: se gestionan desde el formulario de software.
+        'Create:CategoriaSoftware' => 'Crear categorías de software',
+        'Update:CategoriaSoftware' => 'Editar categorías de software',
+        'Delete:CategoriaSoftware' => 'Eliminar categorías de software',
 
         // Máquinas virtuales y recursos VPN: se gestionan desde el formulario de acceso virtual.
         'Create:Virtual' => 'Crear máquinas virtuales',

@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Filament;
 
-use App\Filament\Resources\AsigCargadorCels\Pages\CreateAsigCargadorCel;
-use App\Filament\Resources\AsigCargadorCels\Pages\EditAsigCargadorCel;
 use App\Filament\Resources\AsigCelulars\Pages\CreateAsigCelular;
 use App\Filament\Resources\AsigCelulars\Pages\EditAsigCelular;
+use App\Filament\Resources\Celulares\Pages\EditCelular;
+use App\Filament\Resources\Celulares\RelationManagers\CargadoresRelationManager;
 use App\Models\AsigCargadorCel;
 use App\Models\AsigCelular;
 use App\Models\CargadorCel;
@@ -13,8 +13,12 @@ use App\Models\Celular;
 use App\Models\User;
 use App\Rules\CargadorCelSinAsignar;
 use App\Rules\CelularDisponibleParaAsignacion;
+use Filament\Actions\CreateAction;
+use Filament\Actions\EditAction;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -124,8 +128,9 @@ class CelularAsignacionUnicaTest extends TestCase
         $liberado = AsigCargadorCel::factory()->create();
         $liberado->delete();
 
-        Livewire::test(CreateAsigCargadorCel::class)
-            ->assertFormFieldExists('cargador_serial', function ($campo) use ($ocupado, $libre, $liberado): bool {
+        $this->cargadoresDe(Celular::factory()->create())
+            ->mountAction(TestAction::make(CreateAction::class)->table())
+            ->assertFormFieldExists('cargador_serial', 'mountedActionSchema0', function ($campo) use ($ocupado, $libre, $liberado): bool {
                 $opciones = array_keys($campo->getOptions());
 
                 return in_array($libre->serial, $opciones, true)
@@ -134,17 +139,35 @@ class CelularAsignacionUnicaTest extends TestCase
             });
     }
 
+    public function test_asigna_un_cargador_libre_al_celular(): void
+    {
+        $celular = Celular::factory()->create();
+        $libre = CargadorCel::factory()->create();
+
+        $this->cargadoresDe($celular)
+            ->callAction(TestAction::make(CreateAction::class)->table(), data: [
+                'cargador_serial' => $libre->serial,
+                'fecha' => '2026-06-15',
+                'motivo' => 'Entrega inicial',
+            ])
+            ->assertHasNoFormErrors();
+
+        $this->assertDatabaseHas(AsigCargadorCel::class, [
+            'celulares_id' => $celular->getKey(),
+            'cargador_serial' => $libre->serial,
+            'motivo' => 'Entrega inicial',
+        ]);
+    }
+
     public function test_no_se_asigna_un_cargador_de_celular_que_ya_esta_en_otro_celular(): void
     {
         $ocupado = AsigCargadorCel::factory()->create();
 
-        Livewire::test(CreateAsigCargadorCel::class)
-            ->fillForm([
-                'celulares_id' => Celular::factory()->create()->getKey(),
+        $this->cargadoresDe(Celular::factory()->create())
+            ->callAction(TestAction::make(CreateAction::class)->table(), data: [
                 'cargador_serial' => $ocupado->cargador_serial,
                 'fecha' => '2026-06-15',
             ])
-            ->call('create')
             ->assertHasFormErrors(['cargador_serial']);
 
         $this->assertSame(1, AsigCargadorCel::query()->where('cargador_serial', $ocupado->cargador_serial)->count());
@@ -154,21 +177,60 @@ class CelularAsignacionUnicaTest extends TestCase
     {
         $asignacion = AsigCargadorCel::factory()->create(['motivo' => 'Original']);
 
-        Livewire::test(EditAsigCargadorCel::class, ['record' => $asignacion->getKey()])
+        $this->cargadoresDe($asignacion->celular)
+            ->mountAction(TestAction::make(EditAction::class)->table($asignacion))
             ->assertFormFieldExists(
                 'cargador_serial',
+                'mountedActionSchema0',
                 fn ($campo): bool => array_key_exists($asignacion->cargador_serial, $campo->getOptions()),
             )
-            ->fillForm(['motivo' => 'Corregido'])
-            ->call('save')
+            ->setActionData(['motivo' => 'Corregido'])
+            ->callMountedAction()
             ->assertHasNoFormErrors();
 
         $this->assertSame('Corregido', $asignacion->fresh()->motivo);
+    }
+
+    public function test_registra_un_cargador_nuevo_desde_el_selector(): void
+    {
+        $this->cargadoresDe(Celular::factory()->create())
+            ->mountAction(TestAction::make(CreateAction::class)->table())
+            ->callAction(TestAction::make('createOption')->schemaComponent('cargador_serial'), data: [
+                'serial' => 'CEL-NUEVO-01',
+                'modelo' => 'Samsung 25W',
+            ])
+            ->assertHasNoFormErrors();
+
+        $this->assertDatabaseHas(CargadorCel::class, ['serial' => 'CEL-NUEVO-01', 'modelo' => 'Samsung 25W']);
+    }
+
+    public function test_no_registra_un_serial_que_existe_aunque_este_eliminado(): void
+    {
+        $eliminado = CargadorCel::factory()->create(['serial' => 'CEL-VIEJO']);
+        $eliminado->delete();
+
+        $this->cargadoresDe(Celular::factory()->create())
+            ->mountAction(TestAction::make(CreateAction::class)->table())
+            ->callAction(TestAction::make('createOption')->schemaComponent('cargador_serial'), data: [
+                'serial' => 'CEL-VIEJO',
+            ])
+            ->assertHasFormErrors(['serial' => 'unique']);
+    }
+
+    public function test_los_resources_de_cargadores_de_celular_ya_no_existen(): void
+    {
+        $this->assertFalse(class_exists('App\Filament\Resources\CargadorCels\CargadorCelResource'));
+        $this->assertFalse(class_exists('App\Filament\Resources\AsigCargadorCels\AsigCargadorCelResource'));
     }
 
     public function test_los_mensajes_dicen_que_hacer(): void
     {
         $this->assertStringContainsString('Ciérrela antes de crear una nueva', CelularDisponibleParaAsignacion::MENSAJE);
         $this->assertStringContainsString('ya está asignado', CargadorCelSinAsignar::MENSAJE);
+    }
+
+    private function cargadoresDe(Celular $celular): Testable
+    {
+        return Livewire::test(CargadoresRelationManager::class, ['ownerRecord' => $celular, 'pageClass' => EditCelular::class]);
     }
 }

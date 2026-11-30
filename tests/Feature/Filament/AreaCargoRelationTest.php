@@ -3,12 +3,15 @@
 namespace Tests\Feature\Filament;
 
 use App\Filament\Resources\Areas\AreaResource;
-use App\Filament\Resources\Cargos\CargoResource;
+use App\Filament\Resources\Areas\Pages\ListAreas;
 use App\Models\Area;
 use App\Models\Cargo;
 use App\Models\User;
+use Filament\Actions\ImportAction;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class AreaCargoRelationTest extends TestCase
@@ -48,10 +51,12 @@ class AreaCargoRelationTest extends TestCase
         $response->assertSuccessful();
     }
 
-    public function test_cargo_index_page_loads(): void
+    public function test_los_cargos_ya_no_tienen_resource_propio_y_se_importan_desde_areas(): void
     {
-        $response = $this->get(CargoResource::getUrl('index'));
+        $this->assertFalse(class_exists('App\Filament\Resources\Cargos\CargoResource'));
 
-        $response->assertSuccessful();
+        Livewire::test(ListAreas::class)
+            ->assertActionExists(TestAction::make('importarCargos')->table())
+            ->assertActionExists(TestAction::make(ImportAction::class)->table());
     }
 }
