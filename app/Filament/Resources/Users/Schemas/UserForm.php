@@ -2,12 +2,13 @@
 
 namespace App\Filament\Resources\Users\Schemas;
 
+use App\Filament\Forms\Components\CrudSelect;
 use App\Models\Area;
 use App\Models\Cargo;
 use App\Models\User;
+use App\Rules\NombreUnicoSinMayusculas;
 use Closure;
 use Filament\Forms\Components\Hidden;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Pages\CreateRecord;
@@ -17,6 +18,9 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 
 class UserForm
@@ -71,61 +75,8 @@ class UserForm
                             'default' => 1,
                             'md' => 2,
                         ])->schema([
-                            Select::make('id_area')
-                                ->label('Área')
-                                ->required()
-                                ->live()
-                                ->options(fn () => Area::query()->orderBy('area')->pluck('area', 'id_area'))
-                                ->createOptionForm([
-                                    TextInput::make('area')
-                                        ->label('Nombre del área')
-                                        ->required()
-                                        ->maxLength(100),
-                                ])
-                                ->createOptionUsing(function (array $data): int {
-                                    return Area::create(['area' => $data['area']])->id_area;
-                                })
-                                ->afterStateUpdated(fn (Set $set) => $set('id_cargo', null))
-                                ->native(false)
-                                ->placeholder('Selecciona un área')
-                                ->searchable()
-                                ->preload(),
-                            Select::make('id_cargo')
-                                ->label('Cargo')
-                                ->required()
-                                ->options(fn (Get $get) => Cargo::query()
-                                    ->where('area_id', $get('id_area'))
-                                    ->orderBy('cargo')
-                                    ->pluck('cargo', 'id_cargo'))
-                                ->createOptionForm([
-                                    TextInput::make('cargo')
-                                        ->label('Nombre del cargo')
-                                        ->required()
-                                        ->maxLength(150),
-                                ])
-                                ->createOptionUsing(function (array $data, Get $get): int {
-                                    return Cargo::create([
-                                        'cargo' => $data['cargo'],
-                                        'area_id' => $get('id_area'),
-                                    ])->id_cargo;
-                                })
-                                ->rule(function (Get $get): Closure {
-                                    return function (string $attribute, $value, Closure $fail) use ($get): void {
-                                        if (blank($value)) {
-                                            return;
-                                        }
-
-                                        if (! Cargo::query()->where('id_cargo', $value)->where('area_id', $get('id_area'))->exists()) {
-                                            $fail('El cargo seleccionado no pertenece al área elegida.');
-                                        }
-                                    };
-                                })
-                                ->native(false)
-                                ->disabled(fn (Get $get): bool => blank($get('id_area')))
-                                ->placeholder('Selecciona primero un área')
-                                ->helperText('Selecciona primero un área para ver sus cargos.')
-                                ->searchable()
-                                ->preload(),
+                            static::campoArea(),
+                            static::campoCargo(),
                         ]),
                         Grid::make([
                             'default' => 1,
@@ -180,5 +131,119 @@ class UserForm
             [$nombres, $apellidos],
             fn (?string $value): bool => filled($value),
         )));
+    }
+
+    /**
+     * Área con «+ Crear» y menú ⋮ (Editar / Eliminar). Al cambiar de área se
+     * limpia el cargo, porque los cargos dependen del área.
+     */
+    protected static function campoArea(): CrudSelect
+    {
+        $formulario = [
+            TextInput::make('area')
+                ->label('Nombre del área')
+                ->placeholder('Ej. Tecnología de la Información')
+                ->prefixIcon(Heroicon::OutlinedBuildingOffice2)
+                ->required()
+                ->maxLength(100)
+                ->rule(fn (?Model $record): NombreUnicoSinMayusculas => new NombreUnicoSinMayusculas(
+                    Area::class,
+                    'area',
+                    'Ya existe un área con este nombre.',
+                    $record?->getKey(),
+                ))
+                ->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? trim($state) : null)
+                ->autocomplete(false),
+        ];
+
+        return CrudSelect::make('id_area')
+            ->label('Área')
+            ->optionsFromModel(
+                Area::class,
+                'area',
+                fn (Builder $query): Builder => $query->withCount([
+                    'users' => fn (Builder $usuarios): Builder => $usuarios->withTrashed(),
+                    'cargos',
+                ]),
+            )
+            ->optionIcon(Heroicon::OutlinedBuildingOffice2)
+            ->placeholder('Selecciona un área')
+            ->noOptionsMessage('Aún no hay áreas. Usa «+ Crear» para agregar la primera.')
+            ->createOptionForm($formulario)
+            ->editOptionForm($formulario)
+            ->createOptionModalHeading('Nueva área')
+            ->editOptionModalHeading('Editar área')
+            ->canDeleteOption(fn (?Model $record): bool => $record !== null
+                && (int) $record->getAttribute('users_count') === 0
+                && (int) $record->getAttribute('cargos_count') === 0
+                && Gate::allows('delete', $record))
+            ->required()
+            ->live()
+            ->afterStateUpdated(fn (Set $set) => $set('id_cargo', null));
+    }
+
+    /**
+     * Cargo del área elegida, con «+ Crear» (queda en esa área) y menú ⋮.
+     */
+    protected static function campoCargo(): CrudSelect
+    {
+        $formulario = [
+            TextInput::make('cargo')
+                ->label('Nombre del cargo')
+                ->placeholder('Ej. Analista de Sistemas')
+                ->prefixIcon(Heroicon::OutlinedBriefcase)
+                ->required()
+                ->maxLength(150)
+                ->rule(fn (?Model $record): NombreUnicoSinMayusculas => new NombreUnicoSinMayusculas(
+                    Cargo::class,
+                    'cargo',
+                    'Ya existe un cargo con este nombre.',
+                    $record?->getKey(),
+                ))
+                ->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? trim($state) : null)
+                ->autocomplete(false),
+        ];
+
+        return CrudSelect::make('id_cargo')
+            ->label('Cargo')
+            ->optionsFromModel(
+                Cargo::class,
+                'cargo',
+                fn (Builder $query, Get $get): Builder => $query
+                    ->where('area_id', $get('id_area'))
+                    ->withCount([
+                        'users' => fn (Builder $usuarios): Builder => $usuarios->withTrashed(),
+                        'movimientos' => fn (Builder $movimientos): Builder => $movimientos->withTrashed(),
+                        'softwareCargos',
+                    ]),
+            )
+            ->optionIcon(Heroicon::OutlinedBriefcase)
+            ->placeholder(fn (Get $get): string => blank($get('id_area')) ? 'Selecciona primero un área' : 'Selecciona un cargo')
+            ->noOptionsMessage('El área aún no tiene cargos. Usa «+ Crear» para agregar el primero.')
+            ->helperText('Se muestran los cargos del área elegida.')
+            ->createOptionForm($formulario)
+            ->editOptionForm($formulario)
+            ->createOptionModalHeading('Nuevo cargo')
+            ->editOptionModalHeading('Editar cargo')
+            ->createOptionUsing(fn (array $data, Get $get): string => (string) Cargo::query()->create([
+                ...$data,
+                'area_id' => $get('id_area'),
+            ])->getKey())
+            ->canDeleteOption(fn (?Model $record): bool => $record !== null
+                && (int) $record->getAttribute('users_count') === 0
+                && (int) $record->getAttribute('movimientos_count') === 0
+                && (int) $record->getAttribute('software_cargos_count') === 0
+                && Gate::allows('delete', $record))
+            ->rule(fn (Get $get): Closure => function (string $attribute, mixed $value, Closure $fail) use ($get): void {
+                if (blank($value)) {
+                    return;
+                }
+
+                if (! Cargo::query()->whereKey($value)->where('area_id', $get('id_area'))->exists()) {
+                    $fail('El cargo seleccionado no pertenece al área elegida.');
+                }
+            })
+            ->disabled(fn (Get $get): bool => blank($get('id_area')))
+            ->required();
     }
 }
