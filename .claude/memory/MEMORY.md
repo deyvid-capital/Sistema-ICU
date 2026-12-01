@@ -19,3 +19,6 @@
 - [Limpieza de resources](inventario-eliminado-crudselect.md) — Inventario y Software por cargo eliminados (CrudSelect / campo en Cargo); permisos en custom_permissions; lista de siguientes candidatos
 - [No commitear sin autorización](no-commit-sin-autorizacion.md) — desde 2026-11-29: dejar cambios sin commit hasta que el usuario lo pida
 - [Celulares: uuid, IMEIs y sin papelera](celulares-uuid-imeis-sin-papelera.md) — 2026-11-30: id uuid automático, imeis jsonb (máx. 2), sin softDeletes y reglas de borrado
+- [Integración Microsoft 365](integracion-microsoft-365.md) — 2026-11-30: sync solo lectura de licencias M365 vía Graph; decisiones propias y trampas (nextLink, #[Scoped], Http::fake)
+- [CrudSelect](crudselect-componente.md) — select propio con crear/editar/eliminar; dónde se usa, patrón de integración (withCount + canDeleteOption, dependientes con Get) y trampas de tests
+- [Bitácora 2026-11-27/12-01](cambios-sistema-2026-11-27-12-01.md) — limpieza de resources, celulares uuid, Microsoft 365, área/cargo y fondo DAZA con CrudSelect; commits

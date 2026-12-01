@@ -31,4 +31,8 @@ Relacionado: [[suite-completa-verde]], [[control-acceso-seguridad-usuarios]]
 
 **Factories con valores de enum escritos a mano:** `CargadorFactory` usaba `'danado'` y el enum es `'dañado'`; fallaba 1 de cada 6 corridas. Usar `Enum::cases()` en las factories (arreglado el 2026-11-25).
 
+**`User::factory()` crea su propia área y su propio cargo:** en los tests no hay que contar el total de áreas o cargos; filtrar por nombre (pasó el 2026-12-01).
+
+**`pint --dirty` formatea también los archivos que el usuario tiene a medio editar:** revisar `git diff` de los archivos ajenos después de correrlo y avisarle.
+
 **Modelo nuevo con `LogsIcuActivity`:** hay que agregarlo a `DominioActividad::mapaDeModelos()`; si no, falla `tests/Unit/Enums/DominioActividadTest` (solo se ve en la suite completa). Pasó con `GuiaEdicion` el 2026-11-11 (quedó en Documentos).

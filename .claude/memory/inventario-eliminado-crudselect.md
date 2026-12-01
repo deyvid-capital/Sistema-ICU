@@ -29,6 +29,11 @@ Resources Virtuals y RecursoVpns borrados; AccesoVirtualForm usa CrudSelect. Dec
 - CargadorCels + AsigCargadorCels → Celulares → Cargadores (RM nuevo) con CrudSelect de cargadores libres; el serial (PK) se valida único.
 - Todos sus permisos van en custom_permissions.
 
+## Área y cargo del usuario y fondo DAZA (2026-12-01)
+- `0b23097`: en UserForm, área y cargo pasaron a CrudSelect (`campoArea()` y `campoCargo()`). El cargo filtra por el área y se crea dentro de ella.
+- `d985ae7` (del usuario): el fondo del acceso DAZA pasó a CrudSelect.
+- Patrón y trampas: [[crudselect-componente]].
+
 ## Pendiente grande
 Las 9 tablas de acceso por usuario (AccUdCompartidas, AccesoDazas, AccesoInternets, AccesoSharepoints, AccesoSistemas, AccesoVirtuals, AzureAds, SoftwareUsuarios, LicenciasUsuarios) → una página «Reporte de accesos». Sus Schemas/Tables los reutilizan los RM del usuario y de los catálogos; requiere decisiones del usuario antes de empezar.
 

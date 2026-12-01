@@ -15,7 +15,7 @@ class AccesosInternetRelationManager extends RelationManager
 
     protected static string $relationship = 'accesosInternet';
 
-    protected static ?string $title = 'Accesos a Internet';
+    protected static ?string $title = 'Accesos a Wifi';
 
     public function form(Schema $schema): Schema
     {
