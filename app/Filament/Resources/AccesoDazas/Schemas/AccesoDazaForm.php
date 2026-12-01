@@ -3,13 +3,16 @@
 namespace App\Filament\Resources\AccesoDazas\Schemas;
 
 use App\Enums\AmbienteDaza;
+use App\Filament\Forms\Components\CrudSelect;
 use App\Filament\Resources\Users\RelationManagers\AccesosDazaRelationManager;
 use App\Models\AccesoDaza;
 use App\Models\Fondo;
 use App\Models\User;
+use App\Rules\NombreUnicoSinMayusculas;
 use App\Rules\NotTrashed;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\RelationManagers\RelationManager;
@@ -18,6 +21,9 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rules\Unique;
 use Livewire\Component;
 
@@ -55,12 +61,7 @@ class AccesoDazaForm
                                         'Usuario de Administración' => 'Usuario de Administración',
                                     ])
                                     ->required(),
-                                Select::make('fondo_id')
-                                    ->label('Fondo')
-                                    ->relationship('fondo', 'nombre_completo')
-                                    ->getOptionLabelFromRecordUsing(fn (Fondo $record): string => $record->nombre_completo ?? $record->codigo)
-                                    ->searchable()
-                                    ->preload()
+                                static::selectorDeFondo()
                                     ->required()
                                     ->live()
                                     ->unique(
@@ -97,5 +98,62 @@ class AccesoDazaForm
                             ]),
                     ]),
             ]);
+    }
+
+    /**
+     * Fondos DAZA: se crean, editan y eliminan desde el desplegable. Solo se
+     * ofrece «Eliminar» cuando ningún acceso (ni eliminado) usa el fondo.
+     */
+    protected static function selectorDeFondo(): CrudSelect
+    {
+        $formulario = [
+            TextInput::make('codigo')
+                ->label('Abreviatura del fondo')
+                ->placeholder('Ej. FC')
+                ->prefixIcon(Heroicon::OutlinedBanknotes)
+                ->required()
+                ->maxLength(20)
+                ->rule(fn (?Model $record): NombreUnicoSinMayusculas => new NombreUnicoSinMayusculas(
+                    Fondo::class,
+                    'codigo',
+                    'Ya existe un fondo con esta abreviatura.',
+                    $record?->getKey(),
+                ))
+                ->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? trim($state) : null)
+                ->autocomplete(false),
+            TextInput::make('nombre_completo')
+                ->label('Nombre del fondo')
+                ->placeholder('Ej. Fondo de Caja')
+                ->required()
+                ->maxLength(200)
+                ->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? trim($state) : null)
+                ->autocomplete(false),
+            Textarea::make('descripcion')
+                ->label('Descripción')
+                ->rows(3),
+        ];
+
+        return CrudSelect::make('fondo_id')
+            ->label('Fondo')
+            ->optionsFromModel(
+                Fondo::class,
+                'codigo',
+                fn (Builder $query): Builder => $query->withCount([
+                    'accesosDaza' => fn (Builder $accesos): Builder => $accesos->withTrashed(),
+                ]),
+            )
+            ->getOptionLabelFromRecordUsing(fn (Fondo $record): string => filled($record->nombre_completo)
+                ? "{$record->codigo} — {$record->nombre_completo}"
+                : $record->codigo)
+            ->optionIcon(Heroicon::OutlinedBanknotes)
+            ->placeholder('Elige un fondo')
+            ->noOptionsMessage('Aún no hay fondos. Usa «+ Crear» para agregar el primero.')
+            ->createOptionForm($formulario)
+            ->editOptionForm($formulario)
+            ->createOptionModalHeading('Nuevo fondo')
+            ->editOptionModalHeading('Editar fondo')
+            ->canDeleteOption(fn (?Model $record): bool => $record !== null
+                && (int) $record->getAttribute('accesos_daza_count') === 0
+                && Gate::allows('delete', $record));
     }
 }
