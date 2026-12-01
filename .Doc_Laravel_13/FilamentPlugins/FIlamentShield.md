@@ -10,10 +10,11 @@ El acceso más rápido e intuitivo para manejar **políticas** y **permisos** en
 Filament Panels, Autorización de Panel, Integración con Spatie
 
 **Versiones compatibles:**  
+
 - 5.x  
 - 4.x  
 - 3.x  
-- 2.x  
+- 2.x
 
 [Visítanos en GitHub](https://github.com/bezhansalleh/filament-shield)  
 ⭐ 1,677  
@@ -215,12 +216,27 @@ Páginas y widgets usan por defecto el prefijo `view:` para los permisos, pero p
 
 Para permisos ad-hoc:
 
+La mayoría de las veces, tendrá algunos permisos ad hoc que no encajan en las categorías , , o es posible que no desee un método de política para ellos. Puedes definirlos en la configuración:ResourcePageWidgetcustom_permissions
+
 ```php
 'custom_permissions' => [
     'Impersonate:User' => 'Impersonar Usuario',
     'Export:Order' => 'Exportar Pedidos',
 ],
 ```
+
+Aparecen en la pestaña Permisos personalizados cuando están habilitados. Para habilitar la pestaña, configúrela en la configuración.Role Resourceshield_resource.tabs.custom_permissionstrue
+
+Formatting    
+De forma predeterminada, las claves de permiso personalizadas se formatean de acuerdo con la configuración configurada case. Cuando un permiso personalizado contiene lo configurado,separator cada segmento se formatea de forma independiente. Por ejemplo, concase => 'snake' yseparator => ':' :
+
+
+
+'view system log'→ view_system_log  
+'View:SystemLog'→ view:system_log
+
+  
+El formateador de Shield es tolerante a fallas — normaliza la entrada independientemente del formato original (snake_case, kebab-case, camelCase, PascalCase, UPPER_SNAKE_CASE) antes de aplicar la conversión del caso de destino.
 
 ---
 
@@ -295,16 +311,18 @@ return [
 Este release es una reescritura completa y **NO** es compatible hacia atrás.
 
 ### Pasos recomendados:
+
 1. Haz backup de tu aplicación y base de datos.
 2. Borra la configuración y recursos antiguos.
-3. Requiere la nueva versión:  
+3. Requiere la nueva versión:
+
    `composer require bezhansalleh/filament-shield`
 4. Publica nueva config y recurso si lo necesitas:
    ```bash
-   php artisan vendor:publish --tag="filament-shield-config"
-   php artisan shield:publish --panel=admin
+    php artisan vendor:publish --tag="filament-shield-config"
+    php artisan shield:publish --panel=admin
    ```
-5. Adapta tu config.  
+5. Adapta tu config.
 6. Si usabas `HasShieldPermissions`, revisa la sección de políticas y recursos para migrar.
 7. Decide si arrancar de cero (`php artisan shield:setup --fresh`) o preservar los datos (ver ejemplo en la docu).
 8. Revise y pruebe a fondo después de la migración.
