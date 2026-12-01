@@ -7,7 +7,6 @@ use App\Enums\EstadoEquipo;
 use App\Models\CertificadoFirma;
 use App\Models\Equipo;
 use App\Models\Licencia;
-use App\Models\LicenciaUsuario;
 use App\Models\Software;
 use App\Models\User;
 use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
@@ -78,19 +77,15 @@ class ResumenGeneralStats extends StatsOverviewWidget
 
     private function statDeLicencias(): Stat
     {
-        $cupos = (int) Licencia::query()->where('estado', true)->sum('total_licencias');
+        $totalLicencias = Licencia::query()->count();
 
-        $asignadas = LicenciaUsuario::query()
-            ->where('estado', true)
-            ->whereHas('licencia', fn (Builder $query) => $query->where('estado', true))
-            ->count();
+        $activas = (int) Licencia::query()->where('estado', true)->count();
+        $inactivas = (int) Licencia::query()->where('estado', false)->count();
 
-        $libres = max($cupos - $asignadas, 0);
-
-        return Stat::make('Total de licencias', Number::format($cupos))
-            ->description("{$asignadas} asignadas · {$libres} libres")
+        return Stat::make('Total de licencias', Number::format($totalLicencias))
+            ->description("{$activas} activas · {$inactivas} inactivas")
             ->descriptionIcon(Heroicon::Key)
-            ->color($asignadas > $cupos ? 'danger' : 'primary');
+            ->color($activas <= $inactivas ? 'danger' : 'primary');
     }
 
     private function statDeSoftware(): Stat
