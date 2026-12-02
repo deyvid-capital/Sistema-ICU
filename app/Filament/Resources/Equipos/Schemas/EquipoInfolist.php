@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\Equipos\Schemas;
 
 use App\Filament\Resources\Concerns\HasRegistroInfolistSection;
+use App\Filament\Resources\ReciboEquipos\ReciboEquipoResource;
+use App\Models\Equipo;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
@@ -92,6 +94,15 @@ class EquipoInfolist
                             ->icon(Heroicon::OutlinedCalendarDays)
                             ->date('d/m/Y')
                             ->placeholder('—'),
+                        TextEntry::make('recibo.fecha')
+                            ->label('Recibo de compra')
+                            ->icon(Heroicon::OutlinedDocumentCheck)
+                            ->formatStateUsing(fn (Equipo $record): string => 'Recibo del '.$record->recibo->fecha?->format('d/m/Y'))
+                            ->url(fn (Equipo $record): ?string => $record->recibo && ! $record->recibo->trashed()
+                                ? ReciboEquipoResource::getUrl('view', ['record' => $record->recibo])
+                                : null)
+                            ->placeholder('Sin recibo')
+                            ->columnSpanFull(),
                         IconEntry::make('bloqueo_bios')
                             ->label('Bloqueo BIOS')
                             ->boolean(),

@@ -19,6 +19,7 @@ use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
@@ -51,12 +52,23 @@ class ReciboEquipoForm
                                     ->preload()
                                     ->multiple()
                                     ->required()
-                                    ->rule(function (): Closure {
-                                        return function (string $attribute, mixed $value, Closure $fail): void {
+                                    ->rule(function (?ReciboEquipo $record): Closure {
+                                        return function (string $attribute, mixed $value, Closure $fail) use ($record): void {
                                             $rule = new NotTrashed(Equipo::class);
 
                                             foreach (Arr::wrap($value) as $serviceTag) {
                                                 $rule->validate($attribute, $serviceTag, $fail);
+                                            }
+
+                                            // Un equipo tiene un solo recibo: no se roba el de otro recibo.
+                                            $ocupados = Equipo::query()
+                                                ->whereIn('service_tag', Arr::wrap($value))
+                                                ->whereNotNull('recibo_equipo_id')
+                                                ->when($record?->getKey(), fn (Builder $query, mixed $id): Builder => $query->where('recibo_equipo_id', '!=', $id))
+                                                ->pluck('service_tag');
+
+                                            if ($ocupados->isNotEmpty()) {
+                                                $fail('Ya tienen otro recibo: '.$ocupados->implode(', ').'.');
                                             }
                                         };
                                     })
@@ -128,29 +140,31 @@ class ReciboEquipoForm
     /**
      * Sincroniza service tags seleccionados con el recibo (PK de equipo ≠ id).
      *
+     * Se guarda equipo por equipo (no con update masivo) para que cada cambio
+     * quede en el registro de actividad del equipo.
+     *
      * @param  list<string>  $serviceTags
      */
     public static function syncEquipos(ReciboEquipo $recibo, array $serviceTags): void
     {
-        $serviceTags = array_values(array_filter(
-            $serviceTags,
-            fn (mixed $tag): bool => filled($tag),
-        ));
+        $serviceTags = array_values(array_unique(array_filter(
+            array_map('strval', $serviceTags),
+            fn (string $tag): bool => filled($tag),
+        )));
 
-        Equipo::query()
-            ->where('recibo_equipo_id', $recibo->getKey())
-            ->update(['recibo_equipo_id' => null]);
+        DB::transaction(function () use ($recibo, $serviceTags): void {
+            Equipo::query()
+                ->where('recibo_equipo_id', $recibo->getKey())
+                ->whereNotIn('service_tag', $serviceTags)
+                ->get()
+                ->each(fn (Equipo $equipo): bool => $equipo->update(['recibo_equipo_id' => null]));
 
-        if ($serviceTags === []) {
-            $recibo->unsetRelation('equipos');
-
-            return;
-        }
-
-        Equipo::query()
-            ->whereIn('service_tag', $serviceTags)
-            ->whereNull('recibo_equipo_id')
-            ->update(['recibo_equipo_id' => $recibo->getKey()]);
+            Equipo::query()
+                ->whereIn('service_tag', $serviceTags)
+                ->whereNull('recibo_equipo_id')
+                ->get()
+                ->each(fn (Equipo $equipo): bool => $equipo->update(['recibo_equipo_id' => $recibo->getKey()]));
+        });
 
         $recibo->unsetRelation('equipos');
     }

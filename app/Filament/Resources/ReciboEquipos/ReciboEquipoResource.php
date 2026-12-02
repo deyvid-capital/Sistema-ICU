@@ -64,7 +64,7 @@ class ReciboEquipoResource extends Resource
      */
     public static function getGloballySearchableAttributes(): array
     {
-        return ['observaciones'];
+        return ['observaciones', 'equipos.service_tag', 'equipos.nombre_equipo'];
     }
 
     public static function getPages(): array
