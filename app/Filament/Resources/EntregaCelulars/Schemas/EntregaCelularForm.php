@@ -2,17 +2,15 @@
 
 namespace App\Filament\Resources\EntregaCelulars\Schemas;
 
+use App\Filament\Forms\Selectores;
 use App\Filament\Resources\Concerns\ConfiguresFormularioEquipoNumeroField;
-use App\Models\AsigCelular;
 use App\Models\EntregaCelular;
 use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Illuminate\Database\Eloquent\Builder;
 
 class EntregaCelularForm
 {
@@ -29,23 +27,7 @@ class EntregaCelularForm
                     ->schema([
                         Grid::make(2)
                             ->schema([
-                                Select::make('asignacion_cel_id')
-                                    ->label('Asignación')
-                                    ->relationship(
-                                        name: 'asignacion',
-                                        titleAttribute: 'id',
-                                        modifyQueryUsing: fn (Builder $query) => $query->with(['celular', 'usuario']),
-                                    )
-                                    ->getOptionLabelFromRecordUsing(
-                                        fn (AsigCelular $record): string => trim(sprintf(
-                                            '%s — %s (%s)',
-                                            $record->celular?->etiqueta ?? 'sin celular',
-                                            $record->usuario?->name ?? 'sin usuario',
-                                            $record->fecha_ini?->format('d/m/Y') ?? '—',
-                                        ))
-                                    )
-                                    ->searchable()
-                                    ->preload()
+                                Selectores::asignacionCelular()
                                     ->required()
                                     ->unique(
                                         table: 'entregas_celulares',

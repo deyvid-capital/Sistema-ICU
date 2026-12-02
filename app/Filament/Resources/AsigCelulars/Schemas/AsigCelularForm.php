@@ -2,18 +2,19 @@
 
 namespace App\Filament\Resources\AsigCelulars\Schemas;
 
+use App\Filament\Forms\Selectores;
 use App\Models\AsigCelular;
-use App\Models\Celular;
 use App\Models\User;
 use App\Rules\CelularDisponibleParaAsignacion;
 use App\Rules\NotTrashed;
 use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\Select;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 class AsigCelularForm
 {
@@ -28,22 +29,16 @@ class AsigCelularForm
                     ->schema([
                         Grid::make(2)
                             ->schema([
-                                Select::make('celular_id')
-                                    ->label('Celular')
-                                    ->relationship('celular', 'modelo')
-                                    ->getOptionLabelFromRecordUsing(fn (Celular $record): string => $record->etiqueta)
-                                    ->searchable(['marca', 'modelo'])
-                                    ->preload()
+                                Selectores::celular()
                                     ->required()
                                     // Solo estorba otra asignación activa si esta también lo va a estar.
                                     ->rules(fn (Get $get, ?AsigCelular $record): array => blank($get('fecha_fin'))
                                         ? [new CelularDisponibleParaAsignacion($record)]
                                         : []),
-                                Select::make('usuario_id')
-                                    ->label('Usuario')
-                                    ->relationship('usuario', 'name')
-                                    ->searchable()
-                                    ->preload()
+                                Selectores::usuario(
+                                    modifyQueryUsing: fn (Builder $query, ?Model $record): Builder => $query
+                                        ->when($record !== null, fn (Builder $query): Builder => $query->withTrashed()),
+                                )
                                     ->required()
                                     ->rule(new NotTrashed(User::class)),
                                 DatePicker::make('fecha_ini')
