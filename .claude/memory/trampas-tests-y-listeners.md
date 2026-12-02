@@ -35,4 +35,8 @@ Relacionado: [[suite-completa-verde]], [[control-acceso-seguridad-usuarios]]
 
 **`pint --dirty` formatea también los archivos que el usuario tiene a medio editar:** revisar `git diff` de los archivos ajenos después de correrlo y avisarle.
 
+**El índice de `codebase-memory` puede estar incompleto:** el 2026-12-02 encontró 41 de 48 archivos con `Select::make(`, aunque estaba al día con HEAD. Para inventarios exactos, confirmar con `git grep`.
+
+**`update()` masivo de Eloquent no deja auditoría:** no dispara eventos, así que `LogsIcuActivity` no registra nada. Para cambios que deben quedar en el registro de actividad, guardar modelo por modelo (caso `syncEquipos` de recibos).
+
 **Modelo nuevo con `LogsIcuActivity`:** hay que agregarlo a `DominioActividad::mapaDeModelos()`; si no, falla `tests/Unit/Enums/DominioActividadTest` (solo se ve en la suite completa). Pasó con `GuiaEdicion` el 2026-11-11 (quedó en Documentos).

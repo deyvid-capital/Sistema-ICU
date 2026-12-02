@@ -1,6 +1,6 @@
 ---
 name: crudselect-componente
-description: "Campo CrudSelect (select propio con crear/editar/eliminar opciones): dónde vive, dónde se usa, patrón de integración y trampas"
+description: "Campo CrudSelect (select propio con crear/editar/eliminar opciones): dónde vive, dónde se usa, selectores de solo lectura (Selectores), patrón de integración y trampas"
 metadata:
   type: project
 ---
@@ -25,6 +25,20 @@ Dónde se usa (al 2026-12-01):
 - **AccesoDazaForm:** fondo (`d985ae7`, hecho por el usuario).
 - **UserForm:** área y cargo (`0b23097`).
 
+**Selects legibles de solo lectura (2026-12-02, commits `79d83fb`, `0cc13d5`, `49f95a1`).** El usuario quiere que los selects «antiestéticos» se vean ordenados, sin CRUD.
+- `optionDescription()` muestra el dato secundario **debajo** de la etiqueta, en gris y más pequeño, con el ícono centrado entre las dos líneas. El usuario lo pidió así: debajo, nunca al costado. También se busca por él.
+- `optionBadge()` existe, pero el usuario **no** quiere el estado en el selector de equipo.
+- `readOnlyOptions()` apaga crear, editar y eliminar, también en el servidor.
+- `App\Filament\Forms\Selectores` reúne los selectores reutilizables:
+  - `equipo()`: «S.T.: X» arriba y «Nombre de equipo: Y» debajo (formato pedido por el usuario).
+  - `usuario()`: nombre / «cargo · área».
+  - `cargador()`: «S/N: X» / marca y modelo.
+  - `asignacionEquipo()`: S.T. / «usuario · Alta: fecha».
+  - `celular()`: «marca modelo» / «IMEI: X».
+  - `asignacionCelular()`: celular / «usuario · Inicio: fecha».
+  - Todos reciben `modifyQueryUsing: fn (Builder $query, ?Model $record)` para filtrar (por ejemplo, solo libres al crear y `withTrashed()` al editar).
+- Ya usan estos selectores el cluster de Asignación (asignación de equipo y de cargador, entrega, recepción, mantenimiento y las dos acciones de cargadores) y el de Celulares (asignación, entrega y recepción).
+
 Patrón para integrarlo, que el usuario espera en cada uso nuevo:
 - un método propio `campoX()` / `selectorDeX()`;
 - `optionsFromModel(Model, 'atributo', fn ($query) => $query->withCount([...dependientes, con withTrashed si son soft deletes]))`;
@@ -42,6 +56,8 @@ Cambios posteriores de otra sesión:
 - Se agregó `getOptionLabelFromRecordUsing()`.
 
 Trampas:
+- **`optionsFromModel()` deja activo el borrado contra el modelo aunque no haya formularios.** Un select de solo lectura sin `readOnlyOptions()` mostraría «Eliminar» en el menú ⋮ (pasó con equipos y usuarios).
+- Para ver el aspecto sin navegador: Browsershot con el CSS de `public/build/assets/theme-*.css` incrustado **más** `FilamentAsset::renderStyles()`, que define los colores (`--gray-500`…). Browsershot no acepta `file://`.
 - En tests, `TestAction::make('createOption')->schemaComponent('campo')` lleva la clave **sin** el statePath (`'id_area'`, no `'data.id_area'`).
 - Los datos del modal abierto se ponen con `setActionData()` y se comprueban con `assertActionDataSet()`.
 - Errores del modal: `assertHasActionErrors()`.
