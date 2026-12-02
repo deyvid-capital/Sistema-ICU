@@ -34,6 +34,11 @@ Resources Virtuals y RecursoVpns borrados; AccesoVirtualForm usa CrudSelect. Dec
 - `d985ae7` (del usuario): el fondo del acceso DAZA pasó a CrudSelect.
 - Patrón y trampas: [[crudselect-componente]].
 
+## Azure AD y unidades compartidas (2026-12-02)
+- Se eliminaron sus resources del cluster de Accesos. Se gestionan solo desde la ficha del usuario (`AzureAdRelationManager` y `UnidadesCompartidasRelationManager`, autocontenidos).
+- Sus permisos están en `custom_permissions`.
+- El Centro de Informes los sigue leyendo por modelo, así que no se afectó.
+
 ## Pendiente grande
 Las 9 tablas de acceso por usuario (AccUdCompartidas, AccesoDazas, AccesoInternets, AccesoSharepoints, AccesoSistemas, AccesoVirtuals, AzureAds, SoftwareUsuarios, LicenciasUsuarios) → una página «Reporte de accesos». Sus Schemas/Tables los reutilizan los RM del usuario y de los catálogos; requiere decisiones del usuario antes de empezar.
 

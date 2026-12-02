@@ -39,4 +39,6 @@ Relacionado: [[suite-completa-verde]], [[control-acceso-seguridad-usuarios]]
 
 **`update()` masivo de Eloquent no deja auditoría:** no dispara eventos, así que `LogsIcuActivity` no registra nada. Para cambios que deben quedar en el registro de actividad, guardar modelo por modelo (caso `syncEquipos` de recibos).
 
+**`DashboardWidgetsTest` falla según el orden (visto el 2026-12-02):** tres tests de charts (`datosDe(): ... null given`) fallan cuando corren en lote junto con tests de permisos, Shield o navegación. Solos pasan 16/16, y pasaba igual sin los cambios del día (comprobado con `git stash`). Algún test anterior deja estado de permisos y el widget no se puede ver. No es regresión; falta aislarlo (probable `forgetCachedPermissions` o `Gate::before` en su setUp).
+
 **Modelo nuevo con `LogsIcuActivity`:** hay que agregarlo a `DominioActividad::mapaDeModelos()`; si no, falla `tests/Unit/Enums/DominioActividadTest` (solo se ve en la suite completa). Pasó con `GuiaEdicion` el 2026-11-11 (quedó en Documentos).
