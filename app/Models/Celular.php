@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Celular de la empresa. El id es un uuid que se genera solo; el equipo se
@@ -68,6 +69,16 @@ class Celular extends Model
     public function asignaciones(): HasMany
     {
         return $this->hasMany(AsigCelular::class, 'celular_id', 'id');
+    }
+
+    /**
+     * Asignación vigente (sin fecha de fin).
+     */
+    public function asignacionActiva(): HasOne
+    {
+        return $this->hasOne(AsigCelular::class, 'celular_id', 'id')
+            ->whereNull('fecha_fin')
+            ->latest('fecha_ini');
     }
 
     /**

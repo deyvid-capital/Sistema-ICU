@@ -2,19 +2,44 @@
 
 namespace Tests\Feature\Filament;
 
-use App\Filament\Exports\UserExporter;
+use App\Filament\Clusters\Informes\Tablas\PersonalTabla;
+use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Models\Area;
 use App\Models\Cargo;
 use App\Models\Movimiento;
 use App\Models\User;
-use Filament\Actions\Exports\Enums\ExportFormat;
-use Filament\Actions\Exports\Models\Export;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Gate;
+use Livewire\Livewire;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
+/**
+ * La antigua exportación «Lista usuarios» (UserExporter) se mudó al Centro de
+ * Informes como InformePersonal. Estas pruebas conservan sus reglas: solo Alta
+ * vigente y las mismas columnas de datos.
+ */
 class UserExporterTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        $rol = Role::firstOrCreate(['name' => 'super_admin', 'guard_name' => 'web']);
+        $rol->givePermissionTo(Permission::firstOrCreate(['name' => 'View:InformePersonal', 'guard_name' => 'web']));
+
+        $admin = User::factory()->create();
+        $admin->assignRole($rol);
+
+        $this->actingAs($admin);
+    }
 
     public function test_solo_exporta_usuarios_con_ultima_alta_vigente(): void
     {
@@ -61,7 +86,7 @@ class UserExporterTest extends TestCase
             'fecha' => '2026-02-01',
         ]);
 
-        User::factory()->create([
+        $sinMovimiento = User::factory()->create([
             'nombres' => 'Sin',
             'apellidos' => 'Movimiento',
             'name' => 'Sin Movimiento',
@@ -70,29 +95,28 @@ class UserExporterTest extends TestCase
             'id_cargo' => $cargo->id_cargo,
         ]);
 
-        $ids = UserExporter::modifyQuery(User::query())->pluck('id');
-
-        $this->assertCount(1, $ids);
-        $this->assertTrue($ids->contains($activo->id));
-        $this->assertFalse($ids->contains($dadoDeBaja->id));
+        Livewire::test(PersonalTabla::class)
+            ->assertCanSeeTableRecords([$activo])
+            ->assertCanNotSeeTableRecords([$dadoDeBaja, $sinMovimiento]);
     }
 
-    public function test_columnas_y_formato_xlsx(): void
+    public function test_conserva_las_columnas_de_la_lista_de_usuarios(): void
     {
-        $columnas = collect(UserExporter::getColumns())
-            ->map(fn ($columna): ?string => $columna->getLabel())
-            ->all();
+        $etiquetas = array_map(
+            fn ($columna): string => $columna->etiqueta,
+            Livewire::test(PersonalTabla::class)->instance()->columnas(),
+        );
 
-        $this->assertSame([
-            'Nombre completo',
-            'Área',
-            'Cargo',
-            'Correo',
-            'Celular',
-        ], $columnas);
+        foreach (['Nombre completo', 'Área', 'Cargo', 'Correo', 'Celular'] as $columna) {
+            $this->assertContains($columna, $etiquetas);
+        }
+    }
 
-        $exporter = new UserExporter(new Export, [], []);
+    public function test_la_tabla_de_usuarios_ya_no_tiene_la_accion_lista_usuarios(): void
+    {
+        Gate::before(fn () => true);
 
-        $this->assertSame([ExportFormat::Xlsx], $exporter->getFormats());
+        Livewire::test(ListUsers::class)
+            ->assertActionDoesNotExist(TestAction::make('export')->table());
     }
 }

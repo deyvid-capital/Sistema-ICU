@@ -4,6 +4,7 @@ namespace Tests\Feature\Filament;
 
 use App\Enums\CategoriasSoftware;
 use App\Enums\EstadoAprobacionExcepcion;
+use App\Filament\Clusters\Informes\Tablas\MatrizPerfilesTabla;
 use App\Filament\Widgets\UsuariosPanel\AccesosTab;
 use App\Filament\Widgets\UsuariosPanel\UsuariosTab;
 use App\Models\AccesoInternet;
@@ -27,6 +28,7 @@ use App\Models\SoftwareUsuario;
 use App\Models\User;
 use App\Models\Virtual;
 use App\Support\MatrizPerfiles\MatrizPerfiles;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use OpenSpout\Reader\XLSX\Reader;
@@ -50,7 +52,9 @@ class MatrizPerfilesTest extends TestCase
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         $superAdmin = Role::firstOrCreate(['name' => 'super_admin', 'guard_name' => 'web']);
-        $superAdmin->givePermissionTo(Permission::firstOrCreate(['name' => 'View:UsuariosPanelWidget', 'guard_name' => 'web']));
+        foreach (['View:UsuariosPanelWidget', 'View:InformeMatrizPerfiles', 'Export:InformeMatrizPerfiles'] as $permiso) {
+            $superAdmin->givePermissionTo(Permission::firstOrCreate(['name' => $permiso, 'guard_name' => 'web']));
+        }
 
         $this->area = Area::factory()->create(['area' => 'Auditoría Interna']);
 
@@ -179,9 +183,9 @@ class MatrizPerfilesTest extends TestCase
         $usuario = $this->usuarioDe($cargo);
         $this->accesoASistema($usuario, Sistema::factory()->create(['nombre_sistema' => 'ChatGPT']), 'Miembro');
 
-        $componente = Livewire::test(UsuariosTab::class)
-            ->assertActionExists('matrizDePerfiles')
-            ->callAction('matrizDePerfiles');
+        $componente = Livewire::test(MatrizPerfilesTabla::class)
+            ->assertActionVisible(TestAction::make('descargarExcel')->table())
+            ->callAction(TestAction::make('descargarExcel')->table());
 
         $descarga = $componente->effects['download'] ?? null;
 
@@ -194,9 +198,30 @@ class MatrizPerfilesTest extends TestCase
         $this->assertSame(['Gerente General', 'ChatGPT - Miembro'], array_slice($filas[1], 0, 2));
     }
 
-    public function test_la_accion_esta_en_todas_las_pestanas(): void
+    public function test_la_descarga_se_mudo_del_panel_de_usuarios_al_centro_de_informes(): void
     {
-        Livewire::test(AccesosTab::class)->assertActionExists('matrizDePerfiles');
+        Livewire::test(UsuariosTab::class)->assertActionDoesNotExist(TestAction::make('matrizDePerfiles')->table());
+        Livewire::test(AccesosTab::class)->assertActionDoesNotExist(TestAction::make('matrizDePerfiles')->table());
+    }
+
+    public function test_sin_permiso_de_descarga_no_aparece_el_boton_del_excel(): void
+    {
+        $this->admin->roles->first()->revokePermissionTo('Export:InformeMatrizPerfiles');
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        Livewire::test(MatrizPerfilesTabla::class)
+            ->assertActionHidden(TestAction::make('descargarExcel')->table());
+    }
+
+    public function test_la_vista_previa_muestra_accesos_y_software_de_cada_cargo(): void
+    {
+        $cargo = $this->cargo('Gerente General');
+        $usuario = $this->usuarioDe($cargo);
+        $this->accesoASistema($usuario, Sistema::factory()->create(['nombre_sistema' => 'ChatGPT']), 'Miembro');
+
+        Livewire::test(MatrizPerfilesTabla::class)
+            ->assertSee('Gerente General')
+            ->assertSee('Sistemas: ChatGPT - Miembro');
     }
 
     private function cargo(string $nombre): Cargo

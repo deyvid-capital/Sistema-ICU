@@ -88,6 +88,14 @@ class MatrizPerfiles
     }
 
     /**
+     * Las columnas de accesos van justo después de «Cargo»; el resto es software.
+     */
+    public function cantidadDeColumnasDeAccesos(): int
+    {
+        return count(self::COLUMNAS_DE_ACCESOS);
+    }
+
+    /**
      * @return list<list<string>>
      */
     public function filas(): array

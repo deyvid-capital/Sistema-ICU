@@ -32,5 +32,8 @@ return [
         'firma_digital_suspendida' => 'firma digital suspendida',
         'firma_digital_intento_fallido' => 'contraseña incorrecta al firmar',
         'firma_digital_bloqueada' => 'firma digital bloqueada',
+
+        // App\Support\Auditoria\AuditorInformes
+        'informe_descargado' => 'descargó un informe',
     ],
 ];

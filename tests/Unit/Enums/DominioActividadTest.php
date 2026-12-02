@@ -73,11 +73,12 @@ class DominioActividadTest extends TestCase
     {
         $mapa = DominioActividad::mapaDeModelos();
 
-        // Seguridad y Configuración se escriben a mano desde App\Support\Auditoria:
+        // Seguridad, Configuración e Informes se escriben a mano desde App\Support\Auditoria:
         // mapearlos obligaría a poner LogsIcuActivity en los modelos de settings, y
         // Marca::mount() crea su fila en un GET, generando registros espurios.
         // Única excepción: los FortiToken, credenciales que se gestionan en Seguridad.
         $this->assertNotContains(DominioActividad::Configuracion, array_values($mapa));
+        $this->assertNotContains(DominioActividad::Informes, array_values($mapa));
         $this->assertSame(
             [UsuarioFortitoken::class],
             array_keys(array_filter($mapa, fn (DominioActividad $dominio): bool => $dominio === DominioActividad::Seguridad)),

@@ -9,6 +9,8 @@ use App\Filament\Clusters\Configuracion\Pages\Archivos;
 use App\Filament\Clusters\Configuracion\Pages\Correo;
 use App\Filament\Clusters\Configuracion\Pages\FirmaDigital;
 use App\Filament\Clusters\Equipos\EquiposCluster;
+use App\Filament\Clusters\Informes\InformesCluster;
+use App\Filament\Clusters\Informes\Pages\PanelDeControl;
 use App\Filament\Clusters\Recursos\RecursosCluster;
 use App\Filament\Clusters\Software\SoftwareCluster;
 use App\Filament\Clusters\Usuarios\UsuariosCluster;
@@ -143,9 +145,11 @@ class AdminPanelProvider extends PanelProvider
                 EquiposCluster::class,
                 AsignacionCluster::class,
                 CelularesCluster::class,
+                InformesCluster::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
+                ...PanelDeControl::widgets(),
             ])
             ->middleware([
                 EncryptCookies::class,

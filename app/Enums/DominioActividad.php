@@ -84,9 +84,11 @@ enum DominioActividad: string implements HasLabel
     /**
      * Dominios transversales: no pertenecen a ningún modelo, se escriben a mano
      * desde App\Support\Auditoria y por eso no aparecen en mapaDeModelos().
+     * Informes registra las descargas del Centro de Informes.
      */
     case Seguridad = 'seguridad';
     case Configuracion = 'configuracion';
+    case Informes = 'informes';
 
     public function getLabel(): string
     {
@@ -103,6 +105,7 @@ enum DominioActividad: string implements HasLabel
             self::FirmaDigital => 'Firma digital',
             self::Seguridad => 'Seguridad y accesos',
             self::Configuracion => 'Configuración del sistema',
+            self::Informes => 'Centro de Informes',
         };
     }
 
@@ -121,6 +124,7 @@ enum DominioActividad: string implements HasLabel
             self::FirmaDigital => 'primary',
             self::Seguridad => 'danger',
             self::Configuracion => 'gray',
+            self::Informes => 'info',
         };
     }
 

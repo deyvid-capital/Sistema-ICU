@@ -18,7 +18,9 @@
 - [Bitácora 2026-11-25/26](cambios-sistema-2026-11-25-26.md) — commits de software por cargo, usuarios externos, formulario PDF, DAZA, Azure AD, CrudSelect y fin de Inventario; V2 descartada; pendientes de la guía
 - [Limpieza de resources](inventario-eliminado-crudselect.md) — Inventario y Software por cargo eliminados (CrudSelect / campo en Cargo); permisos en custom_permissions; lista de siguientes candidatos
 - [No commitear sin autorización](no-commit-sin-autorizacion.md) — desde 2026-11-29: dejar cambios sin commit hasta que el usuario lo pida
-- [Celulares: uuid, IMEIs y sin papelera](celulares-uuid-imeis-sin-papelera.md) — 2026-11-30: id uuid automático, imeis jsonb (máx. 2), sin softDeletes y reglas de borrado
+- [Celulares: uuid, IMEIs y sin papelera](celulares-uuid-imeis-sin-papelera.md) — 2026-11-30: id uuid automático, IMEI en texto libre (string), sin softDeletes y reglas de borrado
 - [Integración Microsoft 365](integracion-microsoft-365.md) — 2026-11-30: sync solo lectura de licencias M365 vía Graph; decisiones propias y trampas (nextLink, #[Scoped], Http::fake)
 - [CrudSelect](crudselect-componente.md) — select propio con crear/editar/eliminar; dónde se usa, patrón de integración (withCount + canDeleteOption, dependientes con Get) y trampas de tests
 - [Bitácora 2026-11-27/12-01](cambios-sistema-2026-11-27-12-01.md) — limpieza de resources, celulares uuid, Microsoft 365, área/cargo y fondo DAZA con CrudSelect; commits
+- [Centro de Informes](centro-de-informes.md) — 2026-12-01: módulo de informes solo lectura (riesgos/auditoría); plan y checklist en Docs/Centro-de-Informes; decisiones del usuario
+- [Bitácora 2026-12-02](cambios-sistema-2026-12-02.md) — Centro de Informes en el sistema y capítulo C12 de la guía; métodos de indicadores sin uso borrados; pendiente: demo sin software/licencias

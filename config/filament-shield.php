@@ -319,6 +319,15 @@ return [
         'Create:TarjetaVideo' => 'Crear tarjetas de video',
         'Update:TarjetaVideo' => 'Editar tarjetas de video',
         'Delete:TarjetaVideo' => 'Eliminar tarjetas de video',
+
+        // Centro de Informes: descargar cada informe (ver se asigna en la pestaña Páginas).
+        'Export:InformePersonal' => 'Descargar informe de personal',
+        'Export:InformeAltasBajas' => 'Descargar informe de altas y bajas',
+        'Export:InformeMatrizPerfiles' => 'Descargar matriz de perfiles',
+        'Export:InformeAccesos' => 'Descargar informe de accesos',
+        'Export:InformeSoftwareLicencias' => 'Descargar informe de software y licencias',
+        'Export:InformeEquipos' => 'Descargar informe de equipos',
+        'Export:InformeCelulares' => 'Descargar informe de celulares',
     ],
 
     /*
