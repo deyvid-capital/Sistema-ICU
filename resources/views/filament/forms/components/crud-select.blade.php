@@ -85,7 +85,14 @@
                                         x-html="selectedOptions[0]?.icon"
                                         class="fi-crud-select-value-icon"
                                     ></span>
-                                    <span class="fi-select-input-value-label" x-text="selectedOptions[0]?.label"></span>
+                                    <span class="fi-select-input-value-label">
+                                        <span x-text="selectedOptions[0]?.label"></span>
+                                        <span
+                                            x-show="selectedOptions[0]?.description"
+                                            x-text="selectedOptions[0]?.description"
+                                            class="fi-crud-select-description"
+                                        ></span>
+                                    </span>
                                 </span>
                             </template>
                             <template x-if="! hasSelection">
@@ -201,7 +208,21 @@
                             x-on:click="select(option)"
                         >
                             <span x-show="option.icon" x-html="option.icon" class="fi-crud-select-option-icon-ctn"></span>
-                            <span class="fi-dropdown-list-item-label" x-text="option.label"></span>
+                            <span class="fi-dropdown-list-item-label fi-crud-select-option-text">
+                                <span class="fi-crud-select-option-label" x-text="option.label"></span>
+                                <span
+                                    x-show="option.description"
+                                    x-text="option.description"
+                                    class="fi-crud-select-description"
+                                ></span>
+                            </span>
+
+                            <span
+                                x-show="option.badge"
+                                x-text="option.badge"
+                                x-bind:class="'fi-color-' + (option.badgeColor ?? 'gray')"
+                                class="fi-badge fi-size-sm fi-color fi-text-color-700 dark:fi-text-color-200 fi-crud-select-option-badge"
+                            ></span>
 
                             <span x-show="isSelected(option.value)" class="fi-crud-select-check">
                                 <x-filament::icon :icon="Heroicon::Check" />

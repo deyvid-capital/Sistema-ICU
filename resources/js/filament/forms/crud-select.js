@@ -65,7 +65,9 @@ export default function crudSelectFormComponent({
 
             const termino = normalizar(this.search)
 
-            return this.options.filter((option) => normalizar(option.label).includes(termino))
+            return this.options.filter((option) =>
+                normalizar(`${option.label} ${option.description ?? ''}`).includes(termino),
+            )
         },
 
         get selectedValues() {
@@ -84,6 +86,8 @@ export default function crudSelectFormComponent({
                         value,
                         label: value,
                         icon: null,
+                        description: null,
+                        badge: null,
                     },
             )
         },

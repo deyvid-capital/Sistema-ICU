@@ -75,6 +75,31 @@
         @apply flex min-w-0 flex-1 items-center gap-2;
     }
 
+    /*
+     * Etiqueta y, debajo, la descripción secundaria. La fila de la opción ya es
+     * `flex items-center`, así que el ícono queda centrado entre las dos líneas.
+     */
+    & .fi-crud-select-option-text {
+        @apply flex min-w-0 flex-col gap-0.5;
+    }
+
+    & .fi-crud-select-option-label {
+        @apply truncate font-medium text-gray-950 dark:text-white;
+    }
+
+    & .fi-crud-select-description {
+        @apply truncate text-xs font-normal text-gray-500 dark:text-gray-400;
+    }
+
+    /* Valor elegido: mismas dos líneas, con el ícono centrado. */
+    & .fi-crud-select-value .fi-select-input-value-label {
+        @apply flex min-w-0 flex-col leading-5;
+    }
+
+    & .fi-crud-select-option-badge {
+        @apply shrink-0;
+    }
+
     & .fi-crud-select-check {
         @apply flex shrink-0 items-center text-primary-600 dark:text-primary-400;
 

@@ -170,6 +170,48 @@ Si el campo está `->disabled()`, no se muestra ninguna.
 
 Acepta cualquier ícono de Filament: el enum `Heroicon` o un nombre de Blade Icons.
 
+### Descripción y badge (opciones más legibles)
+
+Para que cada opción muestre más de un dato sin juntarlo todo en un texto largo:
+
+```php
+CrudSelect::make('service_tag')
+    ->optionsFromModel(Equipo::class, 'service_tag')
+    ->optionDescription(fn (?Model $record) => $record?->nombre_equipo)   // en gris, junto a la etiqueta
+    ->optionBadge(
+        fn (?Model $record) => $record?->estado?->getLabel(),             // badge a la derecha
+        fn (?Model $record) => $record?->estado?->getColor(),             // color de Filament
+    );
+```
+
+- La búsqueda también mira la descripción: «contabilidad» encuentra el equipo cuyo nombre la contiene.
+- La descripción se ve en la lista y junto al valor elegido; el badge solo en la lista.
+- `optionDescription()` y `optionBadge()` aceptan un mapa `valor => texto` o un Closure (`$value`, `$label`, `$record`).
+
+### Solo para elegir (sin crear, editar ni eliminar)
+
+`optionsFromModel()` deja listo el CRUD contra el modelo. Para un select que solo sirve
+para elegir (equipos, usuarios), apágalo con `->readOnlyOptions()`: no se muestran
+«+ Crear» ni el menú ⋮, y las acciones tampoco existen en el servidor.
+
+### Selectores reutilizables (`App\Filament\Forms\Selectores`)
+
+Para no repetir la configuración en cada formulario:
+
+```php
+use App\Filament\Forms\Selectores;
+
+Selectores::equipo()     // service tag · nombre en gris · badge de estado
+Selectores::usuario()    // nombre · «cargo · área» en gris
+
+// Con filtro (recibe la consulta y el registro del formulario):
+Selectores::equipo(modifyQueryUsing: fn (Builder $query, ?Model $record) => $record === null
+    ? $query->where('estado', EstadoEquipo::SinAsignar)
+    : $query->withTrashed());
+```
+
+Ambos son de solo lectura. Se usan en «Asignación de equipo».
+
 ### Resumen de opciones
 
 | Método | Para qué |
@@ -181,6 +223,9 @@ Acepta cualquier ícono de Filament: el enum `Heroicon` o un nombre de Blade Ico
 | `clearable(bool)` | Botón ✕ (por defecto, solo si el campo no es `required`) |
 | `placeholder()`, `noOptionsMessage()`, `noSearchResultsMessage()` | Textos |
 | `optionIcon()` | Ícono por opción |
+| `optionDescription()` | Texto secundario en gris (también se busca por él) |
+| `optionBadge($texto, $color)` | Badge a la derecha de cada opción |
+| `readOnlyOptions()` | Solo elegir: sin «+ Crear» ni menú ⋮ |
 | `getOptionLabelFromRecordUsing(Closure)` | Etiqueta calculada desde el registro (con `optionsFromModel()`), p. ej. «VM-01 (inactiva)» |
 | `required()`, `disabled()`, `helperText()`, `hint()`, `live()`, `afterStateUpdated()` | Los de cualquier `Field` de Filament |
 

@@ -77,6 +77,24 @@ class CrudSelect extends Field
 
     protected ?Closure $getOptionLabelFromRecordUsing = null;
 
+    /**
+     * Texto secundario de cada opción (en gris, junto a la etiqueta).
+     *
+     * @var array<string | int, string | null> | Closure | null
+     */
+    protected array|Closure|null $optionDescription = null;
+
+    /**
+     * Badge de cada opción (a la derecha) y su color de Filament.
+     *
+     * @var array<string | int, string | null> | Closure | null
+     */
+    protected array|Closure|null $optionBadge = null;
+
+    protected string|Closure|null $optionBadgeColor = null;
+
+    protected bool|Closure $hasReadOnlyOptions = false;
+
     /** @var array<Component | Action> | Closure | null */
     protected array|Closure|null $createOptionForm = null;
 
@@ -225,6 +243,51 @@ class CrudSelect extends Field
      *
      * @param  string | BackedEnum | array<string | int, string | BackedEnum | null> | Closure | null  $icon
      */
+    /**
+     * Solo para elegir: sin «+ Crear» ni menú ⋮, aunque las opciones vengan de un modelo.
+     * (optionsFromModel() deja listo el CRUD contra el modelo; esto lo apaga.)
+     */
+    public function readOnlyOptions(bool|Closure $condition = true): static
+    {
+        $this->hasReadOnlyOptions = $condition;
+
+        return $this;
+    }
+
+    public function hasReadOnlyOptions(): bool
+    {
+        return (bool) $this->evaluate($this->hasReadOnlyOptions);
+    }
+
+    /**
+     * Texto secundario de cada opción, en gris junto a la etiqueta; también se busca por él.
+     *
+     * - Un mapa: `->optionDescription(['bocsia06' => 'Laptop de Ana'])`.
+     * - Un Closure: `->optionDescription(fn (string $value, string $label, ?Model $record) => ...)`.
+     *
+     * @param  array<string | int, string | null> | Closure | null  $description
+     */
+    public function optionDescription(array|Closure|null $description): static
+    {
+        $this->optionDescription = $description;
+
+        return $this;
+    }
+
+    /**
+     * Badge a la derecha de cada opción (p. ej. el estado). Mismos formatos que optionDescription().
+     * El color es un color de Filament (`'success'`, `'gray'`…) o un Closure que lo calcula.
+     *
+     * @param  array<string | int, string | null> | Closure | null  $badge
+     */
+    public function optionBadge(array|Closure|null $badge, string|Closure|null $color = null): static
+    {
+        $this->optionBadge = $badge;
+        $this->optionBadgeColor = $color;
+
+        return $this;
+    }
+
     public function optionIcon(string|BackedEnum|array|Closure|null $icon): static
     {
         $this->optionIcon = $icon;
@@ -483,6 +546,9 @@ class CrudSelect extends Field
                 'value' => $value,
                 'label' => $label,
                 'icon' => $this->getOptionIconHtml($value, $label, $records->get($value)),
+                'description' => $this->resolveOptionText($this->optionDescription, $value, $label, $records->get($value)),
+                'badge' => $this->resolveOptionText($this->optionBadge, $value, $label, $records->get($value)),
+                'badgeColor' => $this->resolveOptionBadgeColor($value, $label, $records->get($value)),
                 'canEdit' => $this->canEdit($value, $records->get($value)),
                 'canDelete' => $this->canDelete($value, $records->get($value)),
             ])
@@ -502,7 +568,7 @@ class CrudSelect extends Field
 
     public function getCreateOptionAction(): ?Action
     {
-        if ($this->isDisabled() || ! $this->createOptionForm || ! $this->resolveCreateOptionUsing()) {
+        if ($this->isDisabled() || $this->hasReadOnlyOptions() || ! $this->createOptionForm || ! $this->resolveCreateOptionUsing()) {
             return null;
         }
 
@@ -542,7 +608,7 @@ class CrudSelect extends Field
 
     public function getEditOptionAction(): ?Action
     {
-        if ($this->isDisabled() || ! $this->editOptionForm || ! $this->resolveUpdateOptionUsing()) {
+        if ($this->isDisabled() || $this->hasReadOnlyOptions() || ! $this->editOptionForm || ! $this->resolveUpdateOptionUsing()) {
             return null;
         }
 
@@ -581,7 +647,7 @@ class CrudSelect extends Field
 
     public function getDeleteOptionAction(): ?Action
     {
-        if ($this->isDisabled() || ! $this->resolveDeleteOptionUsing()) {
+        if ($this->isDisabled() || $this->hasReadOnlyOptions() || ! $this->resolveDeleteOptionUsing()) {
             return null;
         }
 
@@ -728,7 +794,7 @@ class CrudSelect extends Field
 
     protected function canEdit(string $value, ?Model $record): bool
     {
-        if ($this->isDisabled() || ! $this->editOptionForm || ! $this->resolveUpdateOptionUsing()) {
+        if ($this->isDisabled() || $this->hasReadOnlyOptions() || ! $this->editOptionForm || ! $this->resolveUpdateOptionUsing()) {
             return false;
         }
 
@@ -741,7 +807,7 @@ class CrudSelect extends Field
 
     protected function canDelete(string $value, ?Model $record): bool
     {
-        if ($this->isDisabled() || ! $this->resolveDeleteOptionUsing()) {
+        if ($this->isDisabled() || $this->hasReadOnlyOptions() || ! $this->resolveDeleteOptionUsing()) {
             return false;
         }
 
@@ -750,6 +816,31 @@ class CrudSelect extends Field
         }
 
         return $record === null || Gate::allows('delete', $record);
+    }
+
+    /**
+     * @param  array<string | int, string | null> | Closure | null  $source
+     */
+    protected function resolveOptionText(array|Closure|null $source, string $value, string $label, ?Model $record): ?string
+    {
+        $text = match (true) {
+            $source instanceof Closure => $this->evaluate($source, ['value' => $value, 'label' => $label, 'record' => $record]),
+            is_array($source) => $source[$value] ?? null,
+            default => null,
+        };
+
+        if ($text instanceof HasLabel) {
+            $text = $text->getLabel();
+        }
+
+        return filled($text) ? (string) $text : null;
+    }
+
+    protected function resolveOptionBadgeColor(string $value, string $label, ?Model $record): string
+    {
+        $color = $this->evaluate($this->optionBadgeColor, ['value' => $value, 'label' => $label, 'record' => $record]);
+
+        return filled($color) ? (string) $color : 'gray';
     }
 
     protected function getOptionIconHtml(string $value, string $label, ?Model $record): ?string
