@@ -33,6 +33,15 @@ return new class extends Migration
             $table->timestamps();
         });
 
+        Schema::create('recibos_equipos', function (Blueprint $table) {
+            $table->id();
+            $table->date('fecha');
+            $table->string('url', 500)->nullable();
+            $table->text('observaciones')->nullable();
+            $table->timestamps();
+            $table->softDeletes();
+        });
+
         Schema::create('equipos', function (Blueprint $table) {
             $table->string('service_tag', 50)->primary();
             $table->foreignId('modelo_id')->constrained('modelos_laptops')->restrictOnDelete();
@@ -40,6 +49,7 @@ return new class extends Migration
             $table->string('disco_duro', 50)->nullable();
             $table->foreignId('ram_id')->constrained('memorias_ram')->restrictOnDelete();
             $table->foreignId('gpu_id')->constrained('tarjetas_video')->restrictOnDelete();
+            $table->foreignId('recibo_equipo_id')->nullable()->constrained('recibos_equipos')->restrictOnDelete();
             $table->string('proveedor', 100)->nullable();
             $table->date('inicio_garantia')->nullable();
             $table->date('venc_garantia')->nullable();
@@ -95,18 +105,6 @@ return new class extends Migration
             WHERE deleted_at IS NULL AND fecha_fin IS NULL
         ');
 
-        Schema::create('recibos_equipos', function (Blueprint $table) {
-            $table->id();
-            $table->string('equipo_id', 50);
-            $table->date('fecha');
-            $table->string('url', 500)->nullable();
-            $table->text('observaciones')->nullable();
-            $table->timestamps();
-            $table->softDeletes();
-
-            $table->foreign('equipo_id')->references('service_tag')->on('equipos')->restrictOnDelete();
-        });
-
         Schema::create('mantenimientos_equipos', function (Blueprint $table) {
             $table->id();
             $table->string('service_tag', 50)->index();
@@ -124,10 +122,10 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('mantenimientos_equipos');
-        Schema::dropIfExists('recibos_equipos');
         Schema::dropIfExists('asignaciones_cargadores');
         Schema::dropIfExists('cargadores');
         Schema::dropIfExists('equipos');
+        Schema::dropIfExists('recibos_equipos');
         Schema::dropIfExists('tarjetas_video');
         Schema::dropIfExists('memorias_ram');
         Schema::dropIfExists('microprocesadores');

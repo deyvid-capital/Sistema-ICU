@@ -62,10 +62,16 @@ class DocumentoPdfController extends Controller
             return true;
         }
 
+        if ($documento instanceof ReciboEquipo) {
+            return $documento->equipos()
+                ->withTrashed()
+                ->get()
+                ->contains(fn (Model $equipo): bool => Gate::allows('view', $equipo));
+        }
+
         $registro = match (true) {
             $documento instanceof PdfMovimiento => $documento->movimiento,
             $documento instanceof PdfUsuarioExterno => $documento->usuarioExterno,
-            $documento instanceof ReciboEquipo => $documento->equipo,
             default => $documento->documento,
         };
 

@@ -332,15 +332,18 @@ class GuiaDemoSeeder extends Seeder
         ];
 
         foreach ($recibos as [$serviceTag, $fecha, $observaciones]) {
-            $ruta = $directorio.'/'.$serviceTag.'_'.$fecha->format('Y-m-d').'.pdf';
+            $ruta = $directorio.'/recibo_'.$fecha->format('Y-m-d').'_'.$serviceTag.'.pdf';
             Storage::disk($disco)->put($ruta, $pdfMinimo);
 
-            ReciboEquipo::query()->create([
-                'equipo_id' => $serviceTag,
+            $recibo = ReciboEquipo::query()->create([
                 'fecha' => $fecha,
                 'url' => $ruta,
                 'observaciones' => $observaciones,
             ]);
+
+            Equipo::query()
+                ->where('service_tag', $serviceTag)
+                ->update(['recibo_equipo_id' => $recibo->id]);
         }
     }
 

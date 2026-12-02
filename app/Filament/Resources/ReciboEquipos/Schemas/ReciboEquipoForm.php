@@ -2,23 +2,24 @@
 
 namespace App\Filament\Resources\ReciboEquipos\Schemas;
 
-use App\Filament\Resources\Equipos\RelationManagers\RecibosEquipoRelationManager;
 use App\Models\Equipo;
 use App\Models\ReciboEquipo;
 use App\Rules\NotTrashed;
 use App\Services\Archivos\ArchivosService;
+use Closure;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
-use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
-use Livewire\Component;
+use Illuminate\Support\Str;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class ReciboEquipoForm
@@ -28,24 +29,57 @@ class ReciboEquipoForm
         return $schema
             ->components([
                 Section::make('Recibo de equipo')
-                    ->description('Registra el recibo asociado a un equipo y, si aplica, el enlace al documento.')
+                    ->description('Registra la factura o recibo de compra y asígnalo a uno o varios equipos.')
                     ->icon(Heroicon::OutlinedClipboardDocumentCheck)
                     ->columnSpanFull()
                     ->schema([
                         Grid::make(2)
                             ->schema([
-                                Select::make('equipo_id')
-                                    ->label('Equipo')
-                                    ->relationship('equipo', 'service_tag')
+                                Select::make('equipos')
+                                    ->label('Equipos')
+                                    ->relationship(
+                                        name: 'equipos',
+                                        titleAttribute: 'service_tag',
+                                        modifyQueryUsing: function (Builder $query, ?ReciboEquipo $record): Builder {
+                                            return self::equiposDisponiblesQuery($query, $record);
+                                        },
+                                    )
                                     ->getOptionLabelFromRecordUsing(
                                         fn (Equipo $record): string => trim("{$record->service_tag} — {$record->nombre_equipo}")
                                     )
                                     ->searchable(['service_tag', 'nombre_equipo'])
                                     ->preload()
+                                    ->multiple()
                                     ->required()
-                                    ->live()
-                                    ->rule(new NotTrashed(Equipo::class))
-                                    ->hiddenOn(RecibosEquipoRelationManager::class),
+                                    ->rule(function (): Closure {
+                                        return function (string $attribute, mixed $value, Closure $fail): void {
+                                            $rule = new NotTrashed(Equipo::class);
+
+                                            foreach (Arr::wrap($value) as $serviceTag) {
+                                                $rule->validate($attribute, $serviceTag, $fail);
+                                            }
+                                        };
+                                    })
+                                    // Filament HasMany Select usa getLocalKeyName() (= id del recibo)
+                                    // en el whereIn sobre equipos; la PK real es service_tag.
+                                    ->loadStateFromRelationshipsUsing(function (Select $component, ?ReciboEquipo $record): void {
+                                        if ($record === null) {
+                                            $component->state([]);
+
+                                            return;
+                                        }
+
+                                        $component->state(
+                                            $record->equipos()
+                                                ->orderBy('service_tag')
+                                                ->pluck('service_tag')
+                                                ->all(),
+                                        );
+                                    })
+                                    ->saveRelationshipsUsing(function (Select $component, ReciboEquipo $record): void {
+                                        self::syncEquipos($record, Arr::wrap($component->getState()));
+                                    })
+                                    ->columnSpanFull(),
                                 DatePicker::make('fecha')
                                     ->label('Fecha')
                                     ->default(now())
@@ -61,9 +95,9 @@ class ReciboEquipoForm
                                     ->downloadable()
                                     ->openable()
                                     ->getUploadedFileNameForStorageUsing(
-                                        fn (TemporaryUploadedFile $file, Get $get, Component $livewire, ?ReciboEquipo $record): string => self::buildStoredDocumentFilename(
-                                            self::resolveServiceTagForFilename($get, $livewire, $record),
+                                        fn (TemporaryUploadedFile $file, Get $get, ?ReciboEquipo $record): string => self::buildStoredDocumentFilename(
                                             $get('fecha'),
+                                            self::resolveFilenamePrefix($get, $record),
                                         ),
                                     )
                                     ->required()
@@ -78,39 +112,84 @@ class ReciboEquipoForm
     }
 
     /**
-     * Resuelve el service_tag desde el formulario, el equipo dueño del
-     * relation manager o el recibo en edición.
+     * Equipos libres o ya asociados al recibo en edición.
      */
-    public static function resolveServiceTagForFilename(
-        Get $get,
-        ?Component $livewire = null,
-        ?ReciboEquipo $record = null,
-    ): string {
-        $serviceTag = $get('equipo_id');
+    public static function equiposDisponiblesQuery(Builder $query, ?ReciboEquipo $record = null): Builder
+    {
+        return $query->where(function (Builder $inner) use ($record): void {
+            $inner->whereNull('recibo_equipo_id');
 
-        if (blank($serviceTag) && $livewire instanceof RelationManager) {
-            $owner = $livewire->getOwnerRecord();
-
-            if ($owner instanceof Equipo) {
-                $serviceTag = $owner->service_tag;
+            if ($record?->getKey()) {
+                $inner->orWhere('recibo_equipo_id', $record->getKey());
             }
-        }
-
-        if (blank($serviceTag) && filled($record?->equipo_id)) {
-            $serviceTag = $record->equipo_id;
-        }
-
-        $sanitized = preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($serviceTag ?: ''));
-
-        return filled($sanitized) ? $sanitized : 'sin-equipo';
+        });
     }
 
-    public static function buildStoredDocumentFilename(string $serviceTag, mixed $fecha = null): string
+    /**
+     * Sincroniza service tags seleccionados con el recibo (PK de equipo ≠ id).
+     *
+     * @param  list<string>  $serviceTags
+     */
+    public static function syncEquipos(ReciboEquipo $recibo, array $serviceTags): void
+    {
+        $serviceTags = array_values(array_filter(
+            $serviceTags,
+            fn (mixed $tag): bool => filled($tag),
+        ));
+
+        Equipo::query()
+            ->where('recibo_equipo_id', $recibo->getKey())
+            ->update(['recibo_equipo_id' => null]);
+
+        if ($serviceTags === []) {
+            $recibo->unsetRelation('equipos');
+
+            return;
+        }
+
+        Equipo::query()
+            ->whereIn('service_tag', $serviceTags)
+            ->whereNull('recibo_equipo_id')
+            ->update(['recibo_equipo_id' => $recibo->getKey()]);
+
+        $recibo->unsetRelation('equipos');
+    }
+
+    /**
+     * Prefijo del PDF: primer service tag seleccionado o un fallback genérico.
+     */
+    public static function resolveFilenamePrefix(
+        Get $get,
+        ?ReciboEquipo $record = null,
+    ): string {
+        $equipos = $get('equipos');
+
+        if (is_array($equipos) && filled($equipos[0] ?? null)) {
+            return (string) $equipos[0];
+        }
+
+        if (is_string($equipos) && filled($equipos)) {
+            return $equipos;
+        }
+
+        $primerEquipo = $record?->equipos()->orderBy('service_tag')->value('service_tag');
+
+        if (filled($primerEquipo)) {
+            return (string) $primerEquipo;
+        }
+
+        return 'recibo';
+    }
+
+    public static function buildStoredDocumentFilename(mixed $fecha = null, ?string $prefix = null): string
     {
         $fechaFormateada = filled($fecha)
             ? Carbon::parse($fecha)->format('Y-m-d')
             : now()->format('Y-m-d');
 
-        return "{$serviceTag}_{$fechaFormateada}.pdf";
+        $sanitized = preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($prefix ?: 'recibo'));
+        $sanitized = filled($sanitized) ? $sanitized : 'recibo';
+
+        return "{$sanitized}_{$fechaFormateada}_".Str::lower(Str::random(6)).'.pdf';
     }
 }

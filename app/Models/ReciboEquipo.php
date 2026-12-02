@@ -2,22 +2,24 @@
 
 namespace App\Models;
 
-use App\Models\Concerns\GuardsAgainstTrashedRelations;
 use App\Models\Concerns\LogsIcuActivity;
+use App\Models\Concerns\PreventsForceDeleteWithDependents;
 use App\Services\Archivos\ArchivosService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReciboEquipo extends Model
 {
-    use GuardsAgainstTrashedRelations;
     use HasFactory;
     use LogsIcuActivity;
+    use PreventsForceDeleteWithDependents;
     use SoftDeletes;
+
+    protected static array $forceDeleteGuardedRelations = ['equipos'];
 
     public static function documentDisk(): string
     {
@@ -29,12 +31,9 @@ class ReciboEquipo extends Model
         return app(ArchivosService::class)->directorioPdf('recibo_equipos');
     }
 
-    protected static array $trashGuardedRelations = ['equipo'];
-
     protected $table = 'recibos_equipos';
 
     protected $fillable = [
-        'equipo_id',
         'fecha',
         'url',
         'observaciones',
@@ -100,8 +99,8 @@ class ReciboEquipo extends Model
         return Storage::disk(self::documentDisk())->delete($this->url);
     }
 
-    public function equipo(): BelongsTo
+    public function equipos(): HasMany
     {
-        return $this->belongsTo(Equipo::class, 'equipo_id', 'service_tag')->withTrashed();
+        return $this->hasMany(Equipo::class, 'recibo_equipo_id');
     }
 }

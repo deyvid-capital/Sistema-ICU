@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\ReciboEquipos\Tables;
 
-use App\Filament\Resources\Equipos\RelationManagers\RecibosEquipoRelationManager;
 use App\Filament\Resources\ReciboEquipos\Actions\ReciboEquipoDocumentActions;
 use App\Filament\Resources\ReciboEquipos\ReciboEquipoResource;
 use App\Models\ReciboEquipo;
@@ -34,14 +33,18 @@ class ReciboEquiposTable
             ->striped()
             ->paginated([10, 25, 50])
             ->columns([
-                TextColumn::make('equipo.service_tag')
-                    ->label('Equipo')
+                TextColumn::make('equipos.service_tag')
+                    ->label('Equipos')
+                    ->badge()
                     ->searchable()
-                    ->sortable()
                     ->weight('medium')
                     ->icon(Heroicon::OutlinedComputerDesktop)
-                    ->placeholder('—')
-                    ->hiddenOn(RecibosEquipoRelationManager::class),
+                    ->placeholder('—'),
+                TextColumn::make('equipos_count')
+                    ->counts('equipos')
+                    ->label('Cant.')
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('fecha')
                     ->label('Fecha')
                     ->date('d/m/Y')

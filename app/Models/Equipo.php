@@ -22,7 +22,6 @@ class Equipo extends Model
     protected static array $forceDeleteGuardedRelations = [
         'asignaciones',
         'asignacionesCargador',
-        'recibos',
         'mantenimientos',
         'notasSalida',
         'notasRecepcion',
@@ -41,6 +40,7 @@ class Equipo extends Model
         'disco_duro',
         'ram_id',
         'gpu_id',
+        'recibo_equipo_id',
         'proveedor',
         'inicio_garantia',
         'venc_garantia',
@@ -77,6 +77,7 @@ class Equipo extends Model
             ->whereNull('fecha_fin')
             ->latest('fecha_inicio');
     }
+
     public function asignacionUsuarioActual(): HasOne
     {
         return $this->hasOne(AsignacionEquipo::class, 'service_tag', 'service_tag')
@@ -122,9 +123,9 @@ class Equipo extends Model
         return $this->hasMany(AsignacionCargador::class, 'service_tag', 'service_tag');
     }
 
-    public function recibos(): HasMany
+    public function recibo(): BelongsTo
     {
-        return $this->hasMany(ReciboEquipo::class, 'equipo_id', 'service_tag');
+        return $this->belongsTo(ReciboEquipo::class, 'recibo_equipo_id')->withTrashed();
     }
 
     public function mantenimientos(): HasMany

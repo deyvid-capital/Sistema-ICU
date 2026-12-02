@@ -2,8 +2,6 @@
 
 namespace Tests\Feature\Filament;
 
-use App\Filament\Resources\Equipos\Pages\EditEquipo;
-use App\Filament\Resources\Equipos\RelationManagers\RecibosEquipoRelationManager;
 use App\Filament\Resources\ReciboEquipos\Schemas\ReciboEquipoForm;
 use App\Models\Equipo;
 use App\Models\ReciboEquipo;
@@ -11,7 +9,6 @@ use App\Models\User;
 use Filament\Schemas\Components\Utilities\Get;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
-use Livewire\Livewire;
 use Mockery;
 use Tests\TestCase;
 
@@ -29,55 +26,41 @@ class ReciboEquipoStoredDocumentFilenameTest extends TestCase
         $this->actingAs(User::factory()->create());
     }
 
-    public function test_build_stored_document_filename_uses_service_tag_and_date(): void
+    public function test_build_stored_document_filename_uses_prefix_and_date(): void
     {
-        $this->assertSame(
-            'ST100001_2026-07-20.pdf',
-            ReciboEquipoForm::buildStoredDocumentFilename('ST100001', '2026-07-20'),
+        $filename = ReciboEquipoForm::buildStoredDocumentFilename('2026-07-20', 'ST100001');
+
+        $this->assertMatchesRegularExpression(
+            '/^ST100001_2026-07-20_[a-z0-9]{6}\.pdf$/',
+            $filename,
         );
     }
 
-    public function test_resolve_service_tag_from_form_field(): void
+    public function test_resolve_filename_prefix_from_selected_equipos(): void
     {
         $get = Mockery::mock(Get::class);
-        $get->shouldReceive('__invoke')->with('equipo_id')->andReturn('ST100001');
+        $get->shouldReceive('__invoke')->with('equipos')->andReturn(['ST100001', 'ST100002']);
 
         $this->assertSame(
             'ST100001',
-            ReciboEquipoForm::resolveServiceTagForFilename($get),
+            ReciboEquipoForm::resolveFilenamePrefix($get),
         );
     }
 
-    public function test_resolve_service_tag_from_relation_manager_owner(): void
+    public function test_resolve_filename_prefix_from_existing_recibo_record(): void
     {
-        $equipo = Equipo::factory()->create(['service_tag' => 'ST999999']);
-
-        $get = Mockery::mock(Get::class);
-        $get->shouldReceive('__invoke')->with('equipo_id')->andReturn(null);
-
-        $livewire = Livewire::test(RecibosEquipoRelationManager::class, [
-            'ownerRecord' => $equipo,
-            'pageClass' => EditEquipo::class,
-        ])->instance();
-
-        $this->assertSame(
-            'ST999999',
-            ReciboEquipoForm::resolveServiceTagForFilename($get, $livewire),
-        );
-    }
-
-    public function test_resolve_service_tag_from_existing_recibo_record(): void
-    {
-        $recibo = ReciboEquipo::factory()->create(['equipo_id' => Equipo::factory()->create([
+        $recibo = ReciboEquipo::factory()->create();
+        Equipo::factory()->create([
             'service_tag' => 'ST555555',
-        ])->service_tag]);
+            'recibo_equipo_id' => $recibo->id,
+        ]);
 
         $get = Mockery::mock(Get::class);
-        $get->shouldReceive('__invoke')->with('equipo_id')->andReturn(null);
+        $get->shouldReceive('__invoke')->with('equipos')->andReturn(null);
 
         $this->assertSame(
             'ST555555',
-            ReciboEquipoForm::resolveServiceTagForFilename($get, null, $recibo),
+            ReciboEquipoForm::resolveFilenamePrefix($get, $recibo),
         );
     }
 }

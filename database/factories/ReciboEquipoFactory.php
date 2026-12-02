@@ -16,10 +16,18 @@ class ReciboEquipoFactory extends Factory
     public function definition(): array
     {
         return [
-            'equipo_id' => Equipo::query()->inRandomOrder()->value('service_tag') ?? Equipo::factory(),
             'fecha' => fake()->dateTimeBetween('-1 year', 'now'),
             'url' => fake()->optional()->url(),
             'observaciones' => fake()->optional()->sentence(),
         ];
+    }
+
+    public function conEquipos(int $count = 1): static
+    {
+        return $this->afterCreating(function (ReciboEquipo $recibo) use ($count): void {
+            Equipo::factory()
+                ->count($count)
+                ->create(['recibo_equipo_id' => $recibo->id]);
+        });
     }
 }

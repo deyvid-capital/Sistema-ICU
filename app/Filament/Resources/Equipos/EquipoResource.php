@@ -12,7 +12,6 @@ use App\Filament\Resources\Equipos\RelationManagers\AsignacionesCargadorRelation
 use App\Filament\Resources\Equipos\RelationManagers\AsignacionesUsuarioRelationManager;
 use App\Filament\Resources\Equipos\RelationManagers\NotasRecepcionRelationManager;
 use App\Filament\Resources\Equipos\RelationManagers\NotasSalidaRelationManager;
-use App\Filament\Resources\Equipos\RelationManagers\RecibosEquipoRelationManager;
 use App\Filament\Resources\Equipos\Schemas\EquipoForm;
 use App\Filament\Resources\Equipos\Schemas\EquipoInfolist;
 use App\Filament\Resources\Equipos\Tables\EquiposTable;
@@ -64,7 +63,6 @@ class EquipoResource extends Resource
         return [
             AsignacionesUsuarioRelationManager::class,
             AsignacionesCargadorRelationManager::class,
-            RecibosEquipoRelationManager::class,
             NotasSalidaRelationManager::class,
             NotasRecepcionRelationManager::class,
             ActivitylogRelationManager::class,

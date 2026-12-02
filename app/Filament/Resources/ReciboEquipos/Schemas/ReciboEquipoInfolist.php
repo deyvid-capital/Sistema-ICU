@@ -19,18 +19,17 @@ class ReciboEquipoInfolist
             ->columns(1)
             ->components([
                 Section::make('Recibo de equipo')
-                    ->description('Documento de recibo asociado a un equipo.')
+                    ->description('Documento de factura o recibo asociado a uno o varios equipos.')
                     ->icon(Heroicon::OutlinedDocumentCheck)
                     ->columnSpanFull()
                     ->columns(['default' => 1, 'md' => 2])
                     ->schema([
-                        TextEntry::make('equipo.service_tag')
-                            ->label('Service Tag')
-                            ->icon(Heroicon::OutlinedHashtag)
-                            ->placeholder('—'),
-                        TextEntry::make('equipo.nombre_equipo')
-                            ->label('Nombre del equipo')
-                            ->placeholder('—'),
+                        TextEntry::make('equipos.service_tag')
+                            ->label('Equipos')
+                            ->icon(Heroicon::OutlinedComputerDesktop)
+                            ->badge()
+                            ->placeholder('Sin equipos')
+                            ->columnSpanFull(),
                         TextEntry::make('fecha')
                             ->label('Fecha')
                             ->icon(Heroicon::OutlinedCalendarDays)
