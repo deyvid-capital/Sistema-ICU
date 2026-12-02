@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\AsignacionCargadors\Schemas;
 
 use App\Enums\EstadoCargador;
+use App\Filament\Forms\Selectores;
 use App\Filament\Resources\Cargadors\RelationManagers\AsignacionesRelationManager as CargadorAsignacionesRelationManager;
 use App\Filament\Resources\Equipos\RelationManagers\AsignacionesCargadorRelationManager;
 use App\Models\AsignacionCargador;
@@ -11,12 +12,12 @@ use App\Models\Equipo;
 use App\Rules\NotTrashed;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\RichEditor;
-use Filament\Forms\Components\Select;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 class AsignacionCargadorForm
 {
@@ -31,44 +32,24 @@ class AsignacionCargadorForm
                     ->schema([
                         Grid::make(2)
                             ->schema([
-                                Select::make('service_tag')
-                                    ->label('Equipo')
-                                    ->relationship('equipo', 'service_tag')
-                                    ->options(
-                                        Equipo::query()
-                                            ->whereDoesntHave('asignacionCargador')
-                                            ->get()
-                                            ->pluck('service_tag', 'service_tag')
-                                    )
-                                    ->searchable()
-                                    ->preload()
+                                Selectores::equipo(
+                                    modifyQueryUsing: fn (Builder $query, ?Model $record): Builder => $record === null
+                                        ? $query->whereDoesntHave('asignacionCargador')
+                                        : $query->withTrashed(),
+                                )
                                     ->required()
+                                    ->helperText(fn (?AsignacionCargador $record): ?string => $record === null
+                                        ? 'Solo se listan equipos que aún no tienen cargador.'
+                                        : null)
                                     ->rule(new NotTrashed(Equipo::class))
                                     ->disabledOn('edit')
                                     ->dehydrated(fn (?AsignacionCargador $record): bool => $record === null)
                                     ->hiddenOn(AsignacionesCargadorRelationManager::class),
-                                Select::make('serial_cargador')
-                                    ->label('Cargador')
-                                    ->relationship(
-                                        name: 'cargador',
-                                        titleAttribute: 'serial',
-                                        modifyQueryUsing: function (Builder $query, ?AsignacionCargador $record): Builder {
-                                            if ($record === null) {
-                                                $query->where('estado', EstadoCargador::Disponible);
-                                            }
-
-                                            return $query;
-                                        },
-                                    )
-                                    ->getOptionLabelFromRecordUsing(function (Cargador $record): string {
-                                        $estado = $record->estado instanceof EstadoCargador
-                                            ? $record->estado->getLabel()
-                                            : (string) ($record->estado ?? 'Sin estado');
-
-                                        return trim("{$record->serial} — {$record->marca} {$record->modelo} ({$estado})");
-                                    })
-                                    ->searchable(['serial', 'marca', 'modelo'])
-                                    ->preload()
+                                Selectores::cargador(
+                                    modifyQueryUsing: fn (Builder $query, ?Model $record): Builder => $record === null
+                                        ? $query->where('estado', EstadoCargador::Disponible)
+                                        : $query->withTrashed(),
+                                )
                                     ->required()
                                     ->helperText(fn (?AsignacionCargador $record): ?string => $record === null
                                         ? 'Solo se listan cargadores en estado «Disponible».'

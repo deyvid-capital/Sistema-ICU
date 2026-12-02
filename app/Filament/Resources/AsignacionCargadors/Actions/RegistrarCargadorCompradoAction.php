@@ -3,14 +3,15 @@
 namespace App\Filament\Resources\AsignacionCargadors\Actions;
 
 use App\Enums\EstadoCargador;
+use App\Filament\Forms\Selectores;
 use App\Filament\Resources\AsignacionCargadors\AsignacionCargadorResource;
 use App\Models\AsignacionCargador;
 use App\Models\Cargador;
 use App\Services\MovimientoCargador;
 use Filament\Actions\Action;
-use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Database\Eloquent\Builder;
 use RuntimeException;
 use Throwable;
 
@@ -32,17 +33,11 @@ class RegistrarCargadorCompradoAction
             ->modalDescription('Si el cargador está prestado, vuelve al equipo origen y el nuevo queda en este equipo. Si está cedido, se queda aquí y el nuevo va al origen.')
             ->modalSubmitActionLabel('Registrar')
             ->schema([
-                Select::make('serial_nuevo')
+                Selectores::cargador(
+                    'serial_nuevo',
+                    fn (Builder $query): Builder => $query->where('estado', EstadoCargador::Disponible),
+                )
                     ->label('Cargador comprado')
-                    ->options(fn (): array => Cargador::query()
-                        ->where('estado', EstadoCargador::Disponible)
-                        ->orderBy('serial')
-                        ->get()
-                        ->mapWithKeys(fn (Cargador $cargador): array => [
-                            $cargador->serial => trim("{$cargador->serial} — {$cargador->marca} {$cargador->modelo}"),
-                        ])
-                        ->all())
-                    ->searchable()
                     ->required(),
             ])
             ->action(function (array $data, AsignacionCargador $record): void {

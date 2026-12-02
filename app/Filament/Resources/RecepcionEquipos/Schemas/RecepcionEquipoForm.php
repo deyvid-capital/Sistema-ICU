@@ -2,18 +2,17 @@
 
 namespace App\Filament\Resources\RecepcionEquipos\Schemas;
 
+use App\Filament\Forms\Selectores;
 use App\Filament\Resources\Concerns\ConfiguresFormularioEquipoNumeroField;
 use App\Models\AsignacionEquipo;
 use App\Models\RecepcionEquipo;
 use App\Rules\NotTrashed;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\Select;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Validation\Rules\Unique;
 
 class RecepcionEquipoForm
@@ -31,23 +30,7 @@ class RecepcionEquipoForm
                     ->schema([
                         Grid::make(2)
                             ->schema([
-                                Select::make('asignacion_id')
-                                    ->label('Asignación')
-                                    ->relationship(
-                                        name: 'asignacion',
-                                        titleAttribute: 'id',
-                                        modifyQueryUsing: fn (Builder $query) => $query->with(['equipo', 'usuario']),
-                                    )
-                                    ->getOptionLabelFromRecordUsing(
-                                        fn (AsignacionEquipo $record): string => trim(sprintf(
-                                            '%s — %s (%s)',
-                                            $record->service_tag,
-                                            $record->usuario?->name ?? 'sin usuario',
-                                            $record->fecha_inicio?->format('d/m/Y') ?? '—',
-                                        ))
-                                    )
-                                    ->searchable()
-                                    ->preload()
+                                Selectores::asignacionEquipo()
                                     ->required()
                                     ->rule(new NotTrashed(AsignacionEquipo::class))
                                     ->unique(

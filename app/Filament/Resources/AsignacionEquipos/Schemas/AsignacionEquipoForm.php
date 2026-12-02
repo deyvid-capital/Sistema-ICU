@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\AsignacionEquipos\Schemas;
 
 use App\Enums\EstadoEquipo;
+use App\Filament\Forms\Selectores;
 use App\Filament\Resources\Concerns\ConfiguresFormularioEquipoNumeroField;
 use App\Filament\Resources\Equipos\RelationManagers\AsignacionesUsuarioRelationManager;
 use App\Filament\Resources\Users\RelationManagers\AsignacionesEquipoRelationManager;
@@ -14,7 +15,6 @@ use App\Rules\EquipoDisponibleParaAsignacion;
 use App\Rules\NotTrashed;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\RichEditor;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -25,6 +25,7 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 class AsignacionEquipoForm
 {
@@ -44,41 +45,23 @@ class AsignacionEquipoForm
                             ->icon(Heroicon::OutlinedLink)
                             ->columns(2)
                             ->schema([
-                                Select::make('usuario_id')
-                                    ->label('Usuario')
-                                    ->relationship('usuario', 'name')
-                                    ->searchable()
-                                    ->preload()
+                                Selectores::usuario(
+                                    modifyQueryUsing: fn (Builder $query, ?Model $record): Builder => $query
+                                        ->when($record !== null, fn (Builder $query): Builder => $query->withTrashed()),
+                                )
                                     ->required()
                                     ->rule(new NotTrashed(User::class))
                                     ->disabledOn('edit')
                                     ->dehydrated(fn (?AsignacionEquipo $record): bool => $record === null)
                                     ->hiddenOn(AsignacionesEquipoRelationManager::class),
-                                Select::make('service_tag')
-                                    ->label('Equipo')
-                                    ->relationship(
-                                        name: 'equipo',
-                                        titleAttribute: 'service_tag',
-                                        modifyQueryUsing: function (Builder $query, ?AsignacionEquipo $record): Builder {
-                                            if ($record === null) {
-                                                $query->where('estado', EstadoEquipo::SinAsignar);
-                                            }
-
-                                            return $query;
-                                        },
-                                    )
-                                    ->getOptionLabelFromRecordUsing(function (Equipo $record): string {
-                                        $estado = $record->estado instanceof EstadoEquipo
-                                            ? $record->estado->getLabel()
-                                            : (string) $record->estado;
-
-                                        return trim("{$record->service_tag} — {$record->nombre_equipo} ({$estado})");
-                                    })
-                                    ->searchable(['service_tag', 'nombre_equipo'])
-                                    ->preload()
+                                Selectores::equipo(
+                                    modifyQueryUsing: fn (Builder $query, ?Model $record): Builder => $record === null
+                                        ? $query->where('estado', EstadoEquipo::SinAsignar)
+                                        : $query->withTrashed(),
+                                )
                                     ->required()
                                     ->helperText(fn (?AsignacionEquipo $record): ?string => $record === null
-                                        ? 'Solo se listan equipos en estado «Sin asignar».'
+                                        ? 'Solo se listan equipos en estado «Sin asignar». Busca por service tag o nombre.'
                                         : null)
                                     ->rule(new NotTrashed(Equipo::class))
                                     ->rules(fn (?AsignacionEquipo $record): array => $record === null

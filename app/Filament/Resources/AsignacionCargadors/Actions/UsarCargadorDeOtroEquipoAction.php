@@ -4,6 +4,7 @@ namespace App\Filament\Resources\AsignacionCargadors\Actions;
 
 use App\Enums\ModoAsignacionCargador;
 use App\Exceptions\EquipoOrigenConUsuarioException;
+use App\Filament\Forms\Selectores;
 use App\Filament\Resources\AsignacionCargadors\AsignacionCargadorResource;
 use App\Models\Cargador;
 use App\Models\Equipo;
@@ -11,9 +12,9 @@ use App\Models\User;
 use App\Services\MovimientoCargador;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Radio;
-use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Database\Eloquent\Builder;
 use RuntimeException;
 use Throwable;
 
@@ -34,28 +35,12 @@ class UsarCargadorDeOtroEquipoAction
             ->modalDescription('Solo si el equipo del que sale el cargador no tiene un usuario asignado. Si lo tiene, se avisará en la campana con el nombre y el acceso a esa asignación.')
             ->modalSubmitActionLabel('Confirmar')
             ->schema([
-                Select::make('service_tag')
+                Selectores::equipo()
                     ->label('Equipo que necesita el cargador')
-                    ->options(fn (): array => Equipo::query()
-                        ->orderBy('service_tag')
-                        ->get()
-                        ->mapWithKeys(fn (Equipo $equipo): array => [
-                            $equipo->service_tag => trim("{$equipo->service_tag} — {$equipo->nombre_equipo}"),
-                        ])
-                        ->all())
-                    ->searchable()
                     ->required(),
-                Select::make('serial_cargador')
-                    ->label('Cargador')
-                    ->options(fn (): array => Cargador::query()
-                        ->whereHas('asignacionActiva')
-                        ->orderBy('serial')
-                        ->get()
-                        ->mapWithKeys(fn (Cargador $cargador): array => [
-                            $cargador->serial => trim("{$cargador->serial} — {$cargador->marca} {$cargador->modelo}"),
-                        ])
-                        ->all())
-                    ->searchable()
+                Selectores::cargador(
+                    modifyQueryUsing: fn (Builder $query): Builder => $query->whereHas('asignacionActiva'),
+                )
                     ->required()
                     ->helperText('Solo cargadores que hoy están en otro equipo.'),
                 Radio::make('modo')

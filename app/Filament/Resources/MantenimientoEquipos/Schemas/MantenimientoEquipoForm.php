@@ -2,12 +2,12 @@
 
 namespace App\Filament\Resources\MantenimientoEquipos\Schemas;
 
+use App\Filament\Forms\Selectores;
 use App\Models\Equipo;
 use App\Models\MantenimientoEquipo;
 use App\Rules\NotTrashed;
 use App\Services\Archivos\ArchivosService;
 use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Components\Grid;
@@ -31,14 +31,7 @@ class MantenimientoEquipoForm
                     ->schema([
                         Grid::make(2)
                             ->schema([
-                                Select::make('service_tag')
-                                    ->label('Equipo')
-                                    ->relationship('equipo', 'service_tag')
-                                    ->getOptionLabelFromRecordUsing(
-                                        fn (Equipo $record): string => trim("{$record->service_tag} — {$record->nombre_equipo}")
-                                    )
-                                    ->searchable()
-                                    ->preload()
+                                Selectores::equipo()
                                     ->required()
                                     ->live()
                                     ->rule(new NotTrashed(Equipo::class)),
