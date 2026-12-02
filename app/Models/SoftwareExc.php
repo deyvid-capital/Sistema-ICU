@@ -7,6 +7,7 @@ use App\Models\Concerns\BelongsToUsuario;
 use App\Models\Concerns\GuardsAgainstTrashedRelations;
 use App\Models\Concerns\LogsIcuActivity;
 use App\Support\Seguridad\ProteccionSuperAdmin;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -45,6 +46,13 @@ class SoftwareExc extends Model
 
     protected static function booted(): void
     {
+        // Si cambia la fecha de fin, el aviso de fin vuelve a quedar programado.
+        static::updating(function (SoftwareExc $excepcion): void {
+            if ($excepcion->isDirty('fecha_fin')) {
+                $excepcion->aviso_fin_enviado_at = null;
+            }
+        });
+
         static::updating(function (SoftwareExc $excepcion): void {
             if ($excepcion->estabaPendienteAlLeer()) {
                 return;
@@ -63,6 +71,7 @@ class SoftwareExc extends Model
             'fecha_inicio' => 'date',
             'fecha_fin' => 'date',
             'decidido_at' => 'datetime',
+            'aviso_fin_enviado_at' => 'datetime',
             'estado_aprobacion' => EstadoAprobacionExcepcion::class,
         ];
     }
@@ -123,6 +132,46 @@ class SoftwareExc extends Model
         return $query
             ->where('aprobador_id', $user->getKey())
             ->where('estado_aprobacion', EstadoAprobacionExcepcion::Pendiente);
+    }
+
+    /**
+     * Excepciones aprobadas que ya llegaron a su fecha de fin y aún no se avisaron.
+     * Las pendientes y rechazadas no se avisan: nunca estuvieron vigentes.
+     *
+     * @param  Builder<SoftwareExc>  $query
+     * @return Builder<SoftwareExc>
+     */
+    public function scopeConAvisoDeFinPendiente(Builder $query, CarbonInterface $hoy): Builder
+    {
+        return $query
+            ->where('estado_aprobacion', EstadoAprobacionExcepcion::Aprobada)
+            ->whereNotNull('fecha_fin')
+            ->whereDate('fecha_fin', '<=', $hoy->toDateString())
+            ->whereNull('aviso_fin_enviado_at');
+    }
+
+    /**
+     * Estado del aviso de fin, para mostrarlo en la ficha.
+     */
+    public function estadoAvisoDeFin(): string
+    {
+        if ($this->fecha_fin === null) {
+            return 'Sin fecha de fin';
+        }
+
+        if ($this->aviso_fin_enviado_at !== null) {
+            return 'Enviado el '.$this->aviso_fin_enviado_at->timezone(config('app.display_timezone'))->format('d/m/Y H:i');
+        }
+
+        if ($this->trashed()) {
+            return 'Cancelado (la excepción está eliminada)';
+        }
+
+        if ($this->estado_aprobacion !== EstadoAprobacionExcepcion::Aprobada) {
+            return 'No se avisa (la excepción no está aprobada)';
+        }
+
+        return 'Programado para el '.$this->fecha_fin->format('d/m/Y');
     }
 
     private function estabaPendienteAlLeer(): bool

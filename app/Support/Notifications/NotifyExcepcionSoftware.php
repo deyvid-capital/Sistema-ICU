@@ -92,6 +92,29 @@ class NotifyExcepcionSoftware
         );
     }
 
+    /**
+     * La excepción llegó a su fecha de fin: aviso a los administradores para que
+     * retiren el software si ya no corresponde.
+     */
+    public static function finalizada(SoftwareExc $excepcion): void
+    {
+        $excepcion->loadMissing(['usuario', 'software']);
+
+        $usuario = $excepcion->usuario?->name ?? (string) $excepcion->usuario_id;
+        $software = $excepcion->software?->nombre_software ?? (string) $excepcion->software_id;
+        $fin = $excepcion->fecha_fin?->format('d/m/Y') ?? '—';
+
+        NotifyAdmins::dispatch(
+            title: 'Terminó una excepción de software',
+            body: "La excepción de «{$software}» para {$usuario} llegó a su fecha de fin ({$fin}). Revisa si corresponde retirar el software.",
+            url: static::url($excepcion),
+            icon: 'heroicon-o-clock',
+            color: 'warning',
+            severity: CriticalEventNotification::SEVERIDAD_ALTA,
+            actor: null,
+        );
+    }
+
     private static function enviar(
         User $destinatario,
         string $title,

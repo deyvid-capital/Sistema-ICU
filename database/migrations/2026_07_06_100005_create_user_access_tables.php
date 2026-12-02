@@ -66,6 +66,8 @@ return new class extends Migration
             $table->text('motivo');
             $table->date('fecha_inicio');
             $table->date('fecha_fin')->nullable();
+            // Aviso a los administradores cuando la excepción llega a su fecha de fin.
+            $table->timestamp('aviso_fin_enviado_at')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });

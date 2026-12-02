@@ -23,6 +23,13 @@ Schedule::command('firmas:avisar-vencimientos')->dailyAt('08:00')->timezone('Ame
 Schedule::command('usuarios-externos:recordar-fin')->hourly()->between('08:00', '18:00')->timezone('America/La_Paz')->withoutOverlapping();
 
 /*
+| Excepciones de software: aviso a los administradores (campana y correo) cuando una
+| excepción aprobada llega a su fecha de fin. Misma ventana que el aviso de
+| usuarios externos.
+*/
+Schedule::command('excepciones-software:avisar-fin')->hourly()->between('08:00', '18:00')->timezone('America/La_Paz')->withoutOverlapping();
+
+/*
 | Microsoft 365: lectura diaria de licencias, fuera de horario. Si la integración
 | está desactivada el comando no hace nada. Ver
 | Docs/Integracion-MicrosoftTenant/plan-integracion-microsoft-tenant.md.

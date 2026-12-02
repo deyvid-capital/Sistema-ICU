@@ -54,6 +54,10 @@ class SoftwareExcInfolist
                             ->icon(Heroicon::OutlinedCalendarDays)
                             ->date('d/m/Y')
                             ->placeholder('Sin vencimiento'),
+                        TextEntry::make('aviso_fin')
+                            ->label('Aviso de fin a los administradores')
+                            ->icon(Heroicon::OutlinedBellAlert)
+                            ->state(fn (SoftwareExc $record): string => $record->estadoAvisoDeFin()),
                         TextEntry::make('motivo')
                             ->label('Motivo')
                             ->placeholder('Sin motivo registrado')
