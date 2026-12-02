@@ -3,12 +3,16 @@
 namespace SistemaIcu\Documentacion\Tests;
 
 use App\Models\User;
+use BezhanSalleh\FilamentShield\Traits\HasPageShield;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use SistemaIcu\Documentacion\Contenido\Capitulo;
 use SistemaIcu\Documentacion\Contenido\Guia;
 use SistemaIcu\Documentacion\Contenido\Pagina;
 use SistemaIcu\Documentacion\DocumentacionServiceProvider;
+use SistemaIcu\Documentacion\Http\Controllers\DescargarGuiaPdfController;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
@@ -331,7 +335,7 @@ class GuiaUsuarioTest extends TestCase
         }
 
         $this->assertSame(
-            \SistemaIcu\Documentacion\Http\Controllers\DescargarGuiaPdfController::class,
+            DescargarGuiaPdfController::class,
             app('router')->getRoutes()->getByName('filament.guia.pdf')?->getControllerClass(),
         );
     }
@@ -397,7 +401,7 @@ class GuiaUsuarioTest extends TestCase
 
     public function test_el_reloj_fijo_de_capturas_no_se_activa_fuera_de_la_base_demo(): void
     {
-        \Illuminate\Support\Carbon::setTestNow();
+        Carbon::setTestNow();
 
         putenv('GUIA_FECHA_FIJA=2026-06-15 10:00:00');
         $_ENV['GUIA_FECHA_FIJA'] = '2026-06-15 10:00:00';
@@ -408,11 +412,11 @@ class GuiaUsuarioTest extends TestCase
             $metodo->invoke($proveedor);
 
             // La suite usa la base de tests, no guia_demo.
-            $this->assertNull(\Illuminate\Support\Carbon::getTestNow());
+            $this->assertNull(Carbon::getTestNow());
         } finally {
             putenv('GUIA_FECHA_FIJA');
             unset($_ENV['GUIA_FECHA_FIJA']);
-            \Illuminate\Support\Carbon::setTestNow();
+            Carbon::setTestNow();
         }
     }
 
@@ -500,13 +504,20 @@ class GuiaUsuarioTest extends TestCase
     }
 
     /**
-     * Un permiso de Shield es "Habilidad:Modelo" y corresponde a un método de la policy del modelo.
+     * Un permiso de Shield es "Habilidad:Modelo" y corresponde a un método de la policy del
+     * modelo. También valen los personalizados (`custom_permissions` de Shield) y los de
+     * páginas con HasPageShield (`View:<Página>`), que no tienen policy.
      */
     private function assertPermisoValido(string $permiso, string $donde): void
     {
-        $this->assertMatchesRegularExpression('/^[A-Za-z]+:[A-Za-z]+$/', $permiso, "Permiso mal formado en [{$donde}].");
+        $this->assertMatchesRegularExpression('/^[A-Za-z]+:[A-Za-z0-9]+$/', $permiso, "Permiso mal formado en [{$donde}].");
 
         [$habilidad, $modelo] = explode(':', $permiso);
+
+        if (array_key_exists($permiso, (array) config('filament-shield.custom_permissions')) || $this->esPermisoDePagina($habilidad, $modelo)) {
+            return;
+        }
+
         $policy = "App\\Policies\\{$modelo}Policy";
 
         $this->assertTrue(class_exists($policy), "[{$donde}] usa el permiso [{$permiso}], pero no existe {$policy}.");
@@ -514,6 +525,24 @@ class GuiaUsuarioTest extends TestCase
             method_exists($policy, Str::camel($habilidad)),
             "[{$donde}] usa el permiso [{$permiso}], pero {$policy} no tiene esa habilidad.",
         );
+    }
+
+    /**
+     * `View:<Página>` de una página del panel admin protegida con HasPageShield.
+     */
+    private function esPermisoDePagina(string $habilidad, string $pagina): bool
+    {
+        if ($habilidad !== 'View') {
+            return false;
+        }
+
+        foreach (Filament::getPanel('admin')->getPages() as $clase) {
+            if (class_basename($clase) === $pagina && in_array(HasPageShield::class, class_uses_recursive($clase), true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

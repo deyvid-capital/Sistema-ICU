@@ -14,7 +14,7 @@ personas o agentes trabajen a la vez sin pisarse.
 ## Orden
 
 ```text
-T1 Formato nuevo [x] ──┬──► T3 Contenido por módulo (C1…C11)
+T1 Formato nuevo [x] ──┬──► T3 Contenido por módulo (C1…C12)
                        └──► T4 PDF y capturas [x]
 T2 Pantalla nueva [x] (+ ajuste portada)
 T5 Versiones            ────► al terminar T3
@@ -109,8 +109,9 @@ T1, T2 y T4 hechas. Sigue T3 (contenido por módulo).
 | C7 | Recursos compartidos | Recursos compartidos, fondos, VPN, sistemas, sitios SharePoint, escritorios virtuales | [ ] |
 | C8 | Firma digital | Certificados, firmantes, solicitudes de firma, mi firma, firmar un documento | [ ] |
 | C9 | Documentos PDF | PDF de equipos, de celulares y de movimientos | [ ] |
-| C10 | Panel de inicio | Dashboard, panel de usuarios, Matriz de perfiles | [ ] |
+| C10 | Panel de inicio | Dashboard y panel de usuarios (la Matriz de perfiles se mudó al Centro de Informes, C12) | [ ] |
 | C11 | Administración | Roles y permisos, registro de actividad, seguridad (usuarios, sesiones, 2FA); configuración: Archivos, Correo, Firma digital; apariencia (plugin) | [ ] |
+| C12 | Centro de Informes | Panel de control, cómo leer un informe, Personal, Altas y bajas, Matriz de perfiles, Accesos, Software y licencias, Equipos, Celulares y descargar en CSV | [x] (falta: datos de software y licencias en `GuiaDemoSeeder` para que su captura no salga vacía) |
 
 C8 es el más difícil de capturar (certificado y lienzo de firma): conviene dejarlo para
 cuando ya haya práctica con las recetas.

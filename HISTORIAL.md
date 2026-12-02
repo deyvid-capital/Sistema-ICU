@@ -64,6 +64,16 @@ Primeros pasos y Equipos.
 - En el sistema: una unidad compartida ya no se puede asignar dos veces al mismo usuario.
 - Quedan abiertas las observaciones C5-1 a C5-4 (ver [TAREAS.md](TAREAS.md)).
 
+### 2026-12-02 — Centro de Informes
+
+- En el sistema nace el **Centro de Informes**: informes de solo lectura, panel de control
+  y descarga en CSV. La *Matriz de perfiles* sale del dashboard y la *Lista usuarios* de
+  la tabla de usuarios; las dos viven ahora ahí.
+- Capítulo **Centro de Informes** (C12), con 11 capturas; Primeros pasos nombra el módulo
+  en el menú.
+- La prueba de permisos del contenido acepta los permisos de páginas (`View:<Página>`) y
+  los personalizados de Shield, que no tienen policy.
+
 ## Lecciones
 
 - **Mirar cada captura.** Los tests no ven imágenes; dos veces una tarea se dio por hecha

@@ -16,3 +16,6 @@
 - Reloj fijo en el servidor de capturas (`demo.fecha` en la configuración) y arreglo del
   bloqueo de `guia:capturar` en corridas largas.
 - Todas las capturas con el tema actual del sistema.
+- Capítulo *Centro de Informes* (informes de solo lectura, panel de control y descarga
+  en CSV). La prueba de permisos acepta también los de páginas (`View:<Página>`) y los
+  personalizados de Shield.
