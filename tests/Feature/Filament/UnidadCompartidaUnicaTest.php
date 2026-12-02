@@ -2,12 +2,11 @@
 
 namespace Tests\Feature\Filament;
 
-use App\Filament\Resources\AccUdCompartidas\Pages\CreateAccUdCompartida;
-use App\Filament\Resources\AccUdCompartidas\Pages\EditAccUdCompartida;
 use App\Filament\Resources\Users\Pages\ManageUserAccesos;
 use App\Filament\Resources\Users\RelationManagers\UnidadesCompartidasRelationManager;
 use App\Models\AccUdCompartida;
 use App\Models\User;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Livewire;
@@ -15,6 +14,7 @@ use Tests\TestCase;
 
 /**
  * Una misma unidad compartida no se asigna dos veces al mismo usuario.
+ * Las unidades se gestionan solo desde la ficha del usuario.
  */
 class UnidadCompartidaUnicaTest extends TestCase
 {
@@ -36,55 +36,7 @@ class UnidadCompartidaUnicaTest extends TestCase
         $usuario = User::factory()->create();
         $this->unidad($usuario, 'Daza Producción (P)');
 
-        Livewire::test(CreateAccUdCompartida::class)
-            ->fillForm([
-                'usuario_id' => $usuario->getKey(),
-                'unidad_compartida' => 'Daza Producción (P)',
-                'estado' => true,
-            ])
-            ->call('create')
-            ->assertHasFormErrors(['unidad_compartida' => [self::MENSAJE]]);
-
-        $this->assertSame(1, AccUdCompartida::query()->where('usuario_id', $usuario->getKey())->count());
-    }
-
-    public function test_el_mismo_usuario_puede_tener_otra_unidad_y_otro_usuario_la_misma(): void
-    {
-        $usuario = User::factory()->create();
-        $this->unidad($usuario, 'Daza Producción (P)');
-
-        Livewire::test(CreateAccUdCompartida::class)
-            ->fillForm(['usuario_id' => $usuario->getKey(), 'unidad_compartida' => 'Daza Test (T)', 'estado' => true])
-            ->call('create')
-            ->assertHasNoFormErrors();
-
-        Livewire::test(CreateAccUdCompartida::class)
-            ->fillForm(['usuario_id' => User::factory()->create()->getKey(), 'unidad_compartida' => 'Daza Producción (P)', 'estado' => true])
-            ->call('create')
-            ->assertHasNoFormErrors();
-    }
-
-    public function test_editar_una_unidad_no_choca_consigo_misma(): void
-    {
-        $unidad = $this->unidad(User::factory()->create(), 'Daza Contingencia (Q)');
-
-        Livewire::test(EditAccUdCompartida::class, ['record' => $unidad->getKey()])
-            ->fillForm(['estado' => false])
-            ->call('save')
-            ->assertHasNoFormErrors();
-
-        $this->assertFalse((bool) $unidad->fresh()->estado);
-    }
-
-    public function test_desde_la_ficha_del_usuario_tambien_se_impide_el_duplicado(): void
-    {
-        $usuario = User::factory()->create();
-        $this->unidad($usuario, 'Daza Producción (P)');
-
-        Livewire::test(UnidadesCompartidasRelationManager::class, [
-            'ownerRecord' => $usuario,
-            'pageClass' => ManageUserAccesos::class,
-        ])
+        $this->fichaDe($usuario)
             ->callTableAction('create', data: [
                 'unidad_compartida' => 'Daza Producción (P)',
                 'estado' => true,
@@ -92,6 +44,49 @@ class UnidadCompartidaUnicaTest extends TestCase
             ->assertHasTableActionErrors(['unidad_compartida' => [self::MENSAJE]]);
 
         $this->assertSame(1, AccUdCompartida::query()->where('usuario_id', $usuario->getKey())->count());
+    }
+
+    public function test_el_mismo_usuario_puede_tener_otra_unidad_y_otro_usuario_la_misma(): void
+    {
+        $usuario = User::factory()->create();
+        $otro = User::factory()->create();
+        $this->unidad($usuario, 'Daza Producción (P)');
+
+        $this->fichaDe($usuario)
+            ->callTableAction('create', data: ['unidad_compartida' => 'Daza Test (T)', 'estado' => true])
+            ->assertHasNoTableActionErrors();
+
+        $this->fichaDe($otro)
+            ->callTableAction('create', data: ['unidad_compartida' => 'Daza Producción (P)', 'estado' => true])
+            ->assertHasNoTableActionErrors();
+
+        $this->assertSame(2, AccUdCompartida::query()->where('usuario_id', $usuario->getKey())->count());
+        $this->assertSame(1, AccUdCompartida::query()->where('usuario_id', $otro->getKey())->count());
+    }
+
+    public function test_editar_una_unidad_no_choca_consigo_misma(): void
+    {
+        $usuario = User::factory()->create();
+        $unidad = $this->unidad($usuario, 'Daza Contingencia (Q)');
+
+        $this->fichaDe($usuario)
+            ->callAction(TestAction::make('edit')->table($unidad), ['estado' => false])
+            ->assertHasNoTableActionErrors();
+
+        $this->assertFalse((bool) $unidad->fresh()->estado);
+    }
+
+    public function test_ya_no_existe_el_resource_de_unidades_compartidas(): void
+    {
+        $this->assertFalse(class_exists('App\\Filament\\Resources\\AccUdCompartidas\\AccUdCompartidaResource'));
+    }
+
+    private function fichaDe(User $usuario): mixed
+    {
+        return Livewire::test(UnidadesCompartidasRelationManager::class, [
+            'ownerRecord' => $usuario,
+            'pageClass' => ManageUserAccesos::class,
+        ]);
     }
 
     private function unidad(User $usuario, string $nombre): AccUdCompartida

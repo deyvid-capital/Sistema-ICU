@@ -293,6 +293,28 @@ return [
         'Delete:SoftwareCargo' => 'Quitar software de un cargo',
         'DeleteAny:SoftwareCargo' => 'Quitar software de un cargo (en bloque)',
 
+        // Azure AD y unidades compartidas: se gestionan solo desde la ficha del usuario.
+        'ViewAny:AzureAd' => 'Ver cuentas Azure AD',
+        'View:AzureAd' => 'Ver detalle de cuentas Azure AD',
+        'Create:AzureAd' => 'Registrar cuentas Azure AD',
+        'Update:AzureAd' => 'Editar cuentas Azure AD',
+        'Delete:AzureAd' => 'Eliminar cuentas Azure AD',
+        'DeleteAny:AzureAd' => 'Eliminar cuentas Azure AD (en bloque)',
+        'Restore:AzureAd' => 'Restaurar cuentas Azure AD',
+        'RestoreAny:AzureAd' => 'Restaurar cuentas Azure AD (en bloque)',
+        'ForceDelete:AzureAd' => 'Eliminar cuentas Azure AD permanentemente',
+        'ForceDeleteAny:AzureAd' => 'Eliminar cuentas Azure AD permanentemente (en bloque)',
+        'ViewAny:AccUdCompartida' => 'Ver unidades compartidas',
+        'View:AccUdCompartida' => 'Ver detalle de unidades compartidas',
+        'Create:AccUdCompartida' => 'Asignar unidades compartidas',
+        'Update:AccUdCompartida' => 'Editar unidades compartidas',
+        'Delete:AccUdCompartida' => 'Quitar unidades compartidas',
+        'DeleteAny:AccUdCompartida' => 'Quitar unidades compartidas (en bloque)',
+        'Restore:AccUdCompartida' => 'Restaurar unidades compartidas',
+        'RestoreAny:AccUdCompartida' => 'Restaurar unidades compartidas (en bloque)',
+        'ForceDelete:AccUdCompartida' => 'Eliminar unidades compartidas permanentemente',
+        'ForceDeleteAny:AccUdCompartida' => 'Eliminar unidades compartidas permanentemente (en bloque)',
+
         // Categorías de software: se gestionan desde el formulario de software.
         'Create:CategoriaSoftware' => 'Crear categorías de software',
         'Update:CategoriaSoftware' => 'Editar categorías de software',
