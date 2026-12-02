@@ -90,15 +90,14 @@ class DashboardWidgetsTest extends TestCase
             ->assertSeeText('50% listos para asignar');
     }
 
-    public function test_los_stats_suman_solo_los_cupos_de_licencias_activas(): void
+    public function test_los_stats_cuentan_licencias_activas_e_inactivas(): void
     {
-        $activa = Licencia::factory()->create(['estado' => true, 'total_licencias' => 10]);
-        Licencia::factory()->create(['estado' => false, 'total_licencias' => 50]);
-        $this->asignarLicencia($activa, 3);
+        Licencia::factory()->count(2)->create(['estado' => true]);
+        Licencia::factory()->create(['estado' => false]);
 
         Livewire::test(ResumenGeneralStats::class)
             ->assertSeeText('Total de licencias')
-            ->assertSeeText('3 asignadas · 7 libres');
+            ->assertSeeText('2 activas · 1 inactivas');
     }
 
     public function test_los_stats_cuentan_software_y_autorizados(): void

@@ -44,7 +44,7 @@ class CelularImeisYSinPapeleraTest extends TestCase
     {
         Livewire::test(CreateCelular::class)
             ->assertFormFieldDoesNotExist('id')
-            ->fillForm(['marca' => 'Samsung', 'modelo' => 'A54', 'imei' => '356789101234599'])
+            ->fillForm(['marca' => 'Samsung', 'modelo' => 'A54', 'imei' => '356789101234599', ...$this->datosTecnicos()])
             ->call('create')
             ->assertHasNoFormErrors();
 
@@ -54,7 +54,7 @@ class CelularImeisYSinPapeleraTest extends TestCase
     public function test_el_imei_es_texto_libre_y_puede_llevar_dos(): void
     {
         Livewire::test(CreateCelular::class)
-            ->fillForm(['marca' => 'Apple', 'modelo' => 'iPhone 13', 'imei' => '356789101234581 / 356789101234599'])
+            ->fillForm(['marca' => 'Apple', 'modelo' => 'iPhone 13', 'imei' => '356789101234581 / 356789101234599', ...$this->datosTecnicos()])
             ->call('create')
             ->assertHasNoFormErrors();
 
@@ -155,5 +155,20 @@ class CelularImeisYSinPapeleraTest extends TestCase
         $asignacion->usuario->delete();
 
         $this->assertTrue($asignacion->fresh()->fecha_fin->equalTo(today()->addWeek()));
+    }
+
+    /**
+     * Datos técnicos que el formulario exige desde que son obligatorios.
+     *
+     * @return array<string, string>
+     */
+    private function datosTecnicos(): array
+    {
+        return [
+            'procesador' => 'Snapdragon 888',
+            'disco' => '128 GB',
+            'ram' => '8 GB',
+            'bateria' => '4500 mAh',
+        ];
     }
 }
