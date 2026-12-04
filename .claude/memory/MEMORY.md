@@ -1,7 +1,7 @@
 - [Use pnpm not npm](use-pnpm-not-npm.md) — always use pnpm for Node commands, never npm
 - [Pendientes: validación de catálogos](pendientes-validacion-catalogos.md) — lista viva de pendientes sobre catálogos inactivos y cascada de desactivación; consultar cuando el usuario pregunte "¿qué pendientes hay?"
 - [Control de acceso y seguridad de usuarios](control-acceso-seguridad-usuarios.md) — cómo está montado login/2FA/sesiones/notificaciones/roles para el super-admin
-- [Suite completa verde](suite-completa-verde.md) — ~870 tests verdes al 2026-11-26, todo fallo es regresión; memory_limit=1G y nunca dos corridas a la vez
+- [Suite completa verde](suite-completa-verde.md) — 1079 tests verdes al 2026-12-03, todo fallo es regresión; memory_limit=1G y nunca dos corridas a la vez
 - [Trampas de tests y listeners](trampas-tests-y-listeners.md) — listeners duplicados por autodescubrimiento y skipAuthorization global de Filament
 - [Permisos rápidos en User](permisos-memorizados-en-user.md) — HasFastPermissionChecks del fork Shield (2 consultas por request); reglas anti-escalada al modificarlo
 - [Firma digital: avance](firma-digital-avance.md) — fases 1-7 hechas (7 sin commit), decisiones, almacenamiento público/confidencial y pendientes
@@ -25,3 +25,5 @@
 - [Centro de Informes](centro-de-informes.md) — 2026-12-01: módulo de informes solo lectura (riesgos/auditoría); plan y checklist en Docs/Centro-de-Informes; decisiones del usuario
 - [Bitácora 2026-12-02](cambios-sistema-2026-12-02.md) — Centro de Informes y C12; recibos; selects legibles; aviso de fin de excepciones; Azure AD y unidades compartidas solo desde el usuario
 - [Plugin Shield](plugin-shield.md) — fork capitalsafi/filament-shield (2026-12-02): permisos agrupados por ubicación, grupos en custom_permissions, consultas rápidas; en origin y app conectada (ad7c2ab); T0–T4 por revisar
+- [Navegación por grupos (enum)](navegacion-grupos-enum.md) — 2026-12-03: grupos nativos en GrupoNavegacion, sin 7 clusters ni componente sidebar (c23800c); trampas de iconos y URLs
+- [Bitácora 2026-12-03](cambios-sistema-2026-12-03.md) — menú lateral con grupos nativos, fuera los 7 clusters, URLs sin prefijo; pendientes de URLs en skills
