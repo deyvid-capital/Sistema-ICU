@@ -2,18 +2,12 @@
 
 namespace App\Providers\Filament;
 
-use App\Filament\Clusters\Accesos\AccesosCluster;
-use App\Filament\Clusters\Asignacion\AsignacionCluster;
-use App\Filament\Clusters\Celulares\CelularesCluster;
+use App\Enums\GrupoNavegacion;
 use App\Filament\Clusters\Configuracion\Pages\Archivos;
 use App\Filament\Clusters\Configuracion\Pages\Correo;
 use App\Filament\Clusters\Configuracion\Pages\FirmaDigital;
-use App\Filament\Clusters\Equipos\EquiposCluster;
 use App\Filament\Clusters\Informes\InformesCluster;
 use App\Filament\Clusters\Informes\Pages\PanelDeControl;
-use App\Filament\Clusters\Recursos\RecursosCluster;
-use App\Filament\Clusters\Software\SoftwareCluster;
-use App\Filament\Clusters\Usuarios\UsuariosCluster;
 use App\Filament\Pages\Auth\Login;
 use App\Filament\Pages\Auth\RequestPasswordReset;
 use App\Filament\Pages\Auth\ResetPassword;
@@ -38,7 +32,6 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Navigation\NavigationGroup;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Enums\Platform;
@@ -129,10 +122,8 @@ class AdminPanelProvider extends PanelProvider
             })
 
             ->sidebarWidth('18rem')
-            ->navigationGroups([
-                NavigationGroup::make()
-                    ->label('Equipos'),
-            ])
+            ->navigationGroups(GrupoNavegacion::paraPanel())
+            ->breadcrumbs(hasNavigationHierarchy: true)
             ->databaseNotifications()
             ->renderHook(
                 PanelsRenderHook::STYLES_BEFORE,
@@ -142,13 +133,6 @@ class AdminPanelProvider extends PanelProvider
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->discoverClusters(in: app_path('Filament/Clusters'), for: 'App\Filament\Clusters')
             ->pages([
-                UsuariosCluster::class,
-                SoftwareCluster::class,
-                AccesosCluster::class,
-                RecursosCluster::class,
-                EquiposCluster::class,
-                AsignacionCluster::class,
-                CelularesCluster::class,
                 InformesCluster::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')

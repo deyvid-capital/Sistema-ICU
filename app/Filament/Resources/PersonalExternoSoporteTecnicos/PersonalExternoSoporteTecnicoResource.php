@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\PersonalExternoSoporteTecnicos;
 
-use App\Filament\Clusters\Equipos\EquiposCluster;
+use App\Enums\GrupoNavegacion;
 use App\Filament\Resources\PersonalExternoSoporteTecnicos\Pages\CreatePersonalExternoSoporteTecnico;
 use App\Filament\Resources\PersonalExternoSoporteTecnicos\Pages\EditPersonalExternoSoporteTecnico;
 use App\Filament\Resources\PersonalExternoSoporteTecnicos\Pages\ListPersonalExternoSoporteTecnicos;
@@ -21,12 +21,13 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use UnitEnum;
 
 class PersonalExternoSoporteTecnicoResource extends Resource
 {
     protected static ?string $model = PersonalExternoSoporteTecnico::class;
 
-    protected static ?string $cluster = EquiposCluster::class;
+    protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Equipos;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedWrenchScrewdriver;
 

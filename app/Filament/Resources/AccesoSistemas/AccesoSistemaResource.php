@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\AccesoSistemas;
 
-use App\Filament\Clusters\Accesos\AccesosCluster;
+use App\Enums\GrupoNavegacion;
 use App\Filament\Resources\AccesoSistemas\Pages\CreateAccesoSistema;
 use App\Filament\Resources\AccesoSistemas\Pages\EditAccesoSistema;
 use App\Filament\Resources\AccesoSistemas\Pages\ListAccesoSistemas;
@@ -19,12 +19,13 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use UnitEnum;
 
 class AccesoSistemaResource extends Resource
 {
     protected static ?string $model = AccesoSistema::class;
 
-    protected static ?string $cluster = AccesosCluster::class;
+    protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Accesos;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedComputerDesktop;
 

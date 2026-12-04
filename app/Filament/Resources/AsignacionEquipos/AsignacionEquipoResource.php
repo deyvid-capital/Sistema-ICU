@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\AsignacionEquipos;
 
-use App\Filament\Clusters\Asignacion\AsignacionCluster;
+use App\Enums\GrupoNavegacion;
 use App\Filament\Resources\Activitylogs\RelationManagers\ActivitylogRelationManager;
 use App\Filament\Resources\AsignacionEquipos\Pages\CreateAsignacionEquipo;
 use App\Filament\Resources\AsignacionEquipos\Pages\EditAsignacionEquipo;
@@ -20,12 +20,13 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use UnitEnum;
 
 class AsignacionEquipoResource extends Resource
 {
     protected static ?string $model = AsignacionEquipo::class;
 
-    protected static ?string $cluster = AsignacionCluster::class;
+    protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Asignacion;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedLink;
 

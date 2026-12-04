@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Filament;
 
+use App\Enums\GrupoNavegacion;
 use App\Enums\PermisoDocumentoCompartido;
-use App\Filament\Clusters\Usuarios\UsuariosCluster;
 use App\Filament\Resources\UsuariosExternos\Pages\CreateUsuarioExterno;
 use App\Filament\Resources\UsuariosExternos\Pages\EditUsuarioExterno;
 use App\Filament\Resources\UsuariosExternos\Pages\ListUsuariosExternos;
@@ -32,9 +32,10 @@ class UsuarioExternoResourceTest extends TestCase
         $this->responsable = User::factory()->create();
     }
 
-    public function test_el_recurso_esta_en_el_cluster_de_usuarios(): void
+    public function test_el_recurso_esta_en_el_grupo_de_usuarios(): void
     {
-        $this->assertSame(UsuariosCluster::class, UsuarioExternoResource::getCluster());
+        $this->assertSame(GrupoNavegacion::Usuarios, UsuarioExternoResource::getNavigationGroup());
+        $this->assertNull(UsuarioExternoResource::getCluster());
     }
 
     public function test_lista_los_usuarios_externos(): void

@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Areas;
 
-use App\Filament\Clusters\Usuarios\UsuariosCluster;
+use App\Enums\GrupoNavegacion;
 use App\Filament\Resources\Areas\Pages\CreateArea;
 use App\Filament\Resources\Areas\Pages\EditArea;
 use App\Filament\Resources\Areas\Pages\ListAreas;
@@ -17,12 +17,13 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class AreaResource extends Resource
 {
     protected static ?string $model = Area::class;
 
-    protected static ?string $cluster = UsuariosCluster::class;
+    protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Usuarios;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice2;
 

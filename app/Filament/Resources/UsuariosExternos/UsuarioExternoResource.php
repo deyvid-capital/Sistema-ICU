@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\UsuariosExternos;
 
-use App\Filament\Clusters\Usuarios\UsuariosCluster;
+use App\Enums\GrupoNavegacion;
 use App\Filament\Resources\UsuariosExternos\Pages\CreateUsuarioExterno;
 use App\Filament\Resources\UsuariosExternos\Pages\EditUsuarioExterno;
 use App\Filament\Resources\UsuariosExternos\Pages\ListUsuariosExternos;
@@ -19,12 +19,13 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use UnitEnum;
 
 class UsuarioExternoResource extends Resource
 {
     protected static ?string $model = UsuarioExterno::class;
 
-    protected static ?string $cluster = UsuariosCluster::class;
+    protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Usuarios;
 
     protected static ?string $slug = 'usuarios-externos';
 

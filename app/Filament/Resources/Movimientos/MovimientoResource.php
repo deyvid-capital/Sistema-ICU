@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Movimientos;
 
-use App\Filament\Clusters\Usuarios\UsuariosCluster;
+use App\Enums\GrupoNavegacion;
 use App\Filament\Resources\Movimientos\Pages\CreateMovimiento;
 use App\Filament\Resources\Movimientos\Pages\EditMovimiento;
 use App\Filament\Resources\Movimientos\Pages\ListMovimientos;
@@ -18,12 +18,13 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use UnitEnum;
 
 class MovimientoResource extends Resource
 {
     protected static ?string $model = Movimiento::class;
 
-    protected static ?string $cluster = UsuariosCluster::class;
+    protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Usuarios;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowsRightLeft;
 

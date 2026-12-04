@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\RecepcionCelulars;
 
-use App\Filament\Clusters\Celulares\CelularesCluster;
+use App\Enums\GrupoNavegacion;
 use App\Filament\Resources\RecepcionCelulars\Pages\CreateRecepcionCelular;
 use App\Filament\Resources\RecepcionCelulars\Pages\EditRecepcionCelular;
 use App\Filament\Resources\RecepcionCelulars\Pages\ListRecepcionCelulars;
@@ -18,12 +18,13 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class RecepcionCelularResource extends Resource
 {
     protected static ?string $model = RecepcionCelular::class;
 
-    protected static ?string $cluster = CelularesCluster::class;
+    protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Celulares;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowDownTray;
 

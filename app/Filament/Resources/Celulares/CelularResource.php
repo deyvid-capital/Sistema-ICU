@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Celulares;
 
-use App\Filament\Clusters\Celulares\CelularesCluster;
+use App\Enums\GrupoNavegacion;
 use App\Filament\Resources\Activitylogs\RelationManagers\ActivitylogRelationManager;
 use App\Filament\Resources\Celulares\Pages\CreateCelular;
 use App\Filament\Resources\Celulares\Pages\EditCelular;
@@ -18,12 +18,13 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class CelularResource extends Resource
 {
     protected static ?string $model = Celular::class;
 
-    protected static ?string $cluster = CelularesCluster::class;
+    protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Celulares;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDevicePhoneMobile;
 

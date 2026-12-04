@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\EntregaCelulars;
 
-use App\Filament\Clusters\Celulares\CelularesCluster;
+use App\Enums\GrupoNavegacion;
 use App\Filament\Resources\EntregaCelulars\Pages\CreateEntregaCelular;
 use App\Filament\Resources\EntregaCelulars\Pages\EditEntregaCelular;
 use App\Filament\Resources\EntregaCelulars\Pages\ListEntregaCelulars;
@@ -18,12 +18,13 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class EntregaCelularResource extends Resource
 {
     protected static ?string $model = EntregaCelular::class;
 
-    protected static ?string $cluster = CelularesCluster::class;
+    protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Celulares;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowUpTray;
 

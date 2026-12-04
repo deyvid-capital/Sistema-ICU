@@ -115,7 +115,7 @@ class RolePermissionsFormTest extends TestCase
 
         // Configuración no está en el menú lateral: se abre desde el menú de usuario.
         $this->assertSame('Menú de usuario › Configuraciones', $secciones['Configuraciones']['description']);
-        $this->assertSame('Menú lateral › Equipos › Asignación', $secciones['Asignación']['description']);
+        $this->assertSame('Menú lateral › Asignación', $secciones['Asignación']['description']);
 
         // Roles y Registro de actividad están en el menú de usuario, con su nombre del menú.
         $this->assertContains('Roles y permisos', array_column($secciones['Menú de usuario']['rows'], 'label'));

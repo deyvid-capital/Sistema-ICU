@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\AccesoSharepoints;
 
-use App\Filament\Clusters\Accesos\AccesosCluster;
+use App\Enums\GrupoNavegacion;
 use App\Filament\Resources\AccesoSharepoints\Pages\CreateAccesoSharepoint;
 use App\Filament\Resources\AccesoSharepoints\Pages\EditAccesoSharepoint;
 use App\Filament\Resources\AccesoSharepoints\Pages\ListAccesoSharepoints;
@@ -19,12 +19,13 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use UnitEnum;
 
 class AccesoSharepointResource extends Resource
 {
     protected static ?string $model = AccesoSharepoint::class;
 
-    protected static ?string $cluster = AccesosCluster::class;
+    protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Accesos;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShare;
 

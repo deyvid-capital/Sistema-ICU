@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\NotaRecepcionEquipos;
 
-use App\Filament\Clusters\Equipos\EquiposCluster;
+use App\Enums\GrupoNavegacion;
 use App\Filament\Resources\NotaRecepcionEquipos\Pages\CreateNotaRecepcionEquipo;
 use App\Filament\Resources\NotaRecepcionEquipos\Pages\EditNotaRecepcionEquipo;
 use App\Filament\Resources\NotaRecepcionEquipos\Pages\ListNotaRecepcionEquipos;
@@ -21,12 +21,13 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use UnitEnum;
 
 class NotaRecepcionEquipoResource extends Resource
 {
     protected static ?string $model = NotaRecepcionEquipo::class;
 
-    protected static ?string $cluster = EquiposCluster::class;
+    protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Equipos;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowLeftEndOnRectangle;
 

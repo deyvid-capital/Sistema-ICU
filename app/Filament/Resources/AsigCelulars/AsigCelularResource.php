@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\AsigCelulars;
 
-use App\Filament\Clusters\Celulares\CelularesCluster;
+use App\Enums\GrupoNavegacion;
 use App\Filament\Resources\Activitylogs\RelationManagers\ActivitylogRelationManager;
 use App\Filament\Resources\AsigCelulars\Pages\CreateAsigCelular;
 use App\Filament\Resources\AsigCelulars\Pages\EditAsigCelular;
@@ -19,12 +19,13 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
+use UnitEnum;
 
 class AsigCelularResource extends Resource
 {
     protected static ?string $model = AsigCelular::class;
 
-    protected static ?string $cluster = CelularesCluster::class;
+    protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Celulares;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedLink;
 

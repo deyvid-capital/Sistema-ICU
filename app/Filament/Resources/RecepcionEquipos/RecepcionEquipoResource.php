@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\RecepcionEquipos;
 
-use App\Filament\Clusters\Asignacion\AsignacionCluster;
+use App\Enums\GrupoNavegacion;
 use App\Filament\Resources\RecepcionEquipos\Pages\CreateRecepcionEquipo;
 use App\Filament\Resources\RecepcionEquipos\Pages\EditRecepcionEquipo;
 use App\Filament\Resources\RecepcionEquipos\Pages\ListRecepcionEquipos;
@@ -21,12 +21,13 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use UnitEnum;
 
 class RecepcionEquipoResource extends Resource
 {
     protected static ?string $model = RecepcionEquipo::class;
 
-    protected static ?string $cluster = AsignacionCluster::class;
+    protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Asignacion;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentArrowDown;
 

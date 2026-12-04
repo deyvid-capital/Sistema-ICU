@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Equipos;
 
-use App\Filament\Clusters\Equipos\EquiposCluster;
+use App\Enums\GrupoNavegacion;
 use App\Filament\Resources\Activitylogs\RelationManagers\ActivitylogRelationManager;
 use App\Filament\Resources\Equipos\Pages\CreateEquipo;
 use App\Filament\Resources\Equipos\Pages\EditEquipo;
@@ -24,12 +24,13 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use UnitEnum;
 
 class EquipoResource extends Resource
 {
     protected static ?string $model = Equipo::class;
 
-    protected static ?string $cluster = EquiposCluster::class;
+    protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Equipos;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedComputerDesktop;
 

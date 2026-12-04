@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Sistemas;
 
-use App\Filament\Clusters\Recursos\RecursosCluster;
+use App\Enums\GrupoNavegacion;
 use App\Filament\Resources\Sistemas\Pages\CreateSistema;
 use App\Filament\Resources\Sistemas\Pages\EditSistema;
 use App\Filament\Resources\Sistemas\Pages\ListSistemas;
@@ -17,12 +17,13 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class SistemaResource extends Resource
 {
     protected static ?string $model = Sistema::class;
 
-    protected static ?string $cluster = RecursosCluster::class;
+    protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Recursos;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedServerStack;
 
