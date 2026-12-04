@@ -4,7 +4,7 @@ namespace App\Filament\Widgets;
 
 use App\Models\Licencia;
 use BackedEnum;
-use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
+use CapitalSafi\Shield\Traits\HasWidgetShield;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\ChartWidget;
 

@@ -6,7 +6,7 @@ use App\Enums\DominioActividad;
 use App\Enums\EventoSeguridad;
 use App\Enums\ResultadoSeguridad;
 use App\Filament\Concerns\ConstruyeSeriesMensuales;
-use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
+use CapitalSafi\Shield\Traits\HasWidgetShield;
 use Filament\Widgets\ChartWidget;
 use Spatie\Activitylog\Models\Activity;
 

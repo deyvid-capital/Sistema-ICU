@@ -6,7 +6,7 @@ use App\Models\Area;
 use App\Models\User;
 use App\Support\Informes\IndicadoresDeControl;
 use BackedEnum;
-use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
+use CapitalSafi\Shield\Traits\HasWidgetShield;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\ChartWidget;
 

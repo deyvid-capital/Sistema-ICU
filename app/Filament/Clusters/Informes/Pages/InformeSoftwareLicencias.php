@@ -8,7 +8,7 @@ use App\Filament\Clusters\Informes\Tablas\ExcepcionesSoftwareTabla;
 use App\Filament\Clusters\Informes\Tablas\LicenciasTabla;
 use App\Filament\Clusters\Informes\Tablas\SoftwarePorPersonaTabla;
 use BackedEnum;
-use BezhanSalleh\FilamentShield\Traits\HasPageShield;
+use CapitalSafi\Shield\Traits\HasPageShield;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 

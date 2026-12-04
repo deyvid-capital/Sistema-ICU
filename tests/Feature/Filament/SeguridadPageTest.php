@@ -4,8 +4,8 @@ namespace Tests\Feature\Filament;
 
 use App\Filament\Resources\Users\UserResource;
 use App\Models\User;
-use BezhanSalleh\FilamentShield\Facades\FilamentShield;
-use BezhanSalleh\FilamentShield\Resources\Roles\Pages\EditRole;
+use CapitalSafi\Shield\Facades\FilamentShield;
+use CapitalSafi\Shield\Resources\Roles\Pages\EditRole;
 use Database\Seeders\RolesPermissionsSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;

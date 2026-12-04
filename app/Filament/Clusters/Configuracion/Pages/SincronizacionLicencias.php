@@ -15,7 +15,7 @@ use App\Models\GraphSyncRun;
 use App\Services\MicrosoftGraph\EjecutarSincronizacionGraph;
 use App\Services\MicrosoftGraph\GraphConfigService;
 use BackedEnum;
-use BezhanSalleh\FilamentShield\Traits\HasPageShield;
+use CapitalSafi\Shield\Traits\HasPageShield;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;

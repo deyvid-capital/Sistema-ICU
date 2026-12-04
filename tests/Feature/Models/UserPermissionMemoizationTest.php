@@ -3,7 +3,9 @@
 namespace Tests\Feature\Models;
 
 use App\Models\User;
+use CapitalSafi\Shield\Support\PermissionSnapshot;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use ReflectionProperty;
 use Spatie\Permission\Exceptions\PermissionDoesNotExist;
 use Spatie\Permission\Models\Permission;
@@ -28,11 +30,12 @@ class UserPermissionMemoizationTest extends TestCase
     }
 
     /**
-     * @return array<string, bool|PermissionDoesNotExist>
+     * Permisos ya leídos por la instancia (trait HasFastPermissionChecks del
+     * fork capitalsafi/filament-shield), o null si todavía no se leyeron.
      */
-    private function memoria(User $user): array
+    private function memoria(User $user): ?PermissionSnapshot
     {
-        return (new ReflectionProperty($user, 'memoizedPermissionChecks'))->getValue($user);
+        return (new ReflectionProperty($user, 'permissionSnapshot'))->getValue($user);
     }
 
     public function test_memoriza_la_respuesta_en_la_instancia(): void
@@ -40,8 +43,16 @@ class UserPermissionMemoizationTest extends TestCase
         $user = User::factory()->create()->assignRole('editor');
 
         $this->assertTrue($user->can('Update:User'));
-        $this->assertArrayHasKey('|Update:User', $this->memoria($user));
+        $this->assertNotNull($this->memoria($user));
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
         $this->assertTrue($user->can('Update:User'));
+        $this->assertFalse($user->can('Delete:User'));
+        $consultas = count(DB::getQueryLog());
+        DB::disableQueryLog();
+
+        $this->assertSame(0, $consultas, 'Las consultas siguientes deben salir de la memoria.');
     }
 
     public function test_dos_usuarios_no_comparten_respuestas(): void
@@ -131,11 +142,11 @@ class UserPermissionMemoizationTest extends TestCase
         $user = User::factory()->create()->assignRole('editor');
         $user->can('Update:User');
 
-        $this->assertNotEmpty($this->memoria($user));
+        $this->assertNotNull($this->memoria($user));
 
         $restaurado = unserialize(serialize($user));
 
-        $this->assertSame([], $this->memoria($restaurado));
+        $this->assertNull($this->memoria($restaurado));
         $this->assertTrue($restaurado->can('Update:User'));
     }
 }

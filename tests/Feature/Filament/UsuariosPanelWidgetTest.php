@@ -16,7 +16,7 @@ use App\Models\Sistema;
 use App\Models\Software;
 use App\Models\SoftwareUsuario;
 use App\Models\User;
-use BezhanSalleh\FilamentShield\Facades\FilamentShield;
+use CapitalSafi\Shield\Facades\FilamentShield;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;

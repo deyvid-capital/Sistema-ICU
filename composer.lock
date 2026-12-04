@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b764bcb0a815546641977b7da4e27ab0",
+    "content-hash": "51788e5c0d0757440790bf002d53043a",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -203,101 +203,6 @@
                 }
             ],
             "time": "2026-07-25T02:30:23+00:00"
-        },
-        {
-            "name": "bezhansalleh/filament-shield",
-            "version": "4.3.1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/bezhanSalleh/filament-shield.git",
-                "reference": "1ff51f53985275f5bd37e9277cf810d391e7c3ca"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/bezhanSalleh/filament-shield/zipball/1ff51f53985275f5bd37e9277cf810d391e7c3ca",
-                "reference": "1ff51f53985275f5bd37e9277cf810d391e7c3ca",
-                "shasum": ""
-            },
-            "require": {
-                "bezhansalleh/filament-plugin-essentials": "^1.0",
-                "filament/filament": "^4.0|^5.0",
-                "illuminate/contracts": "^11.28|^12.0|^13.0",
-                "illuminate/support": "^11.28|^12.0|^13.0",
-                "php": "^8.2|^8.3",
-                "spatie/laravel-package-tools": "^1.0",
-                "spatie/laravel-permission": "^6.0|^7.0|^8.0"
-            },
-            "require-dev": {
-                "larastan/larastan": "^3.0",
-                "laravel/pint": "^1.26",
-                "nunomaduro/collision": "^8.8",
-                "orchestra/testbench": "^9.0|^10.0|^11.0",
-                "pestphp/pest": "^3.8|^4.0",
-                "pestphp/pest-plugin-laravel": "^3.2|^4.0",
-                "pestphp/pest-plugin-livewire": "^3.0|^4.0",
-                "pestphp/pest-plugin-type-coverage": "^3.6|^4.0",
-                "phpstan/extension-installer": "^1.4",
-                "phpstan/phpstan": "^2.1",
-                "phpstan/phpstan-deprecation-rules": "^2.0",
-                "phpstan/phpstan-phpunit": "^2.0",
-                "phpunit/phpunit": "^11.0|^12.0",
-                "rector/jack": "^0.4.0",
-                "rector/rector": "^2.2",
-                "spatie/laravel-ray": "^1.43"
-            },
-            "type": "library",
-            "extra": {
-                "laravel": {
-                    "aliases": {
-                        "FilamentShield": "BezhanSalleh\\FilamentShield\\Facades\\FilamentShield"
-                    },
-                    "providers": [
-                        "BezhanSalleh\\FilamentShield\\FilamentShieldServiceProvider"
-                    ]
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "BezhanSalleh\\FilamentShield\\": "src",
-                    "BezhanSalleh\\FilamentShield\\Database\\Factories\\": "database/factories"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Bezhan Salleh",
-                    "email": "bezhan_salleh@yahoo.com",
-                    "role": "Developer"
-                }
-            ],
-            "description": "Filament support for `spatie/laravel-permission`.",
-            "homepage": "https://github.com/bezhansalleh/filament-shield",
-            "keywords": [
-                "acl",
-                "bezhanSalleh",
-                "filament",
-                "filament-shield",
-                "laravel",
-                "permission",
-                "permissions",
-                "rbac",
-                "roles",
-                "security"
-            ],
-            "support": {
-                "issues": "https://github.com/bezhanSalleh/filament-shield/issues",
-                "source": "https://github.com/bezhanSalleh/filament-shield/tree/4.3.1"
-            },
-            "funding": [
-                {
-                    "url": "https://github.com/bezhanSalleh",
-                    "type": "github"
-                }
-            ],
-            "time": "2026-07-25T03:31:26+00:00"
         },
         {
             "name": "blade-ui-kit/blade-heroicons",
@@ -692,6 +597,117 @@
                 "filament-breezy",
                 "laravel",
                 "mfa"
+            ],
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "capitalsafi/filament-shield",
+            "version": "dev-main",
+            "dist": {
+                "type": "path",
+                "url": "packages/capitalsafi/filament-shield",
+                "reference": "d764bd99a778eccdc838b0e650460b8a75ecc68a"
+            },
+            "require": {
+                "bezhansalleh/filament-plugin-essentials": "^1.0",
+                "filament/filament": "^4.0|^5.0",
+                "illuminate/contracts": "^11.28|^12.0|^13.0",
+                "illuminate/support": "^11.28|^12.0|^13.0",
+                "php": "^8.4",
+                "spatie/laravel-package-tools": "^1.0",
+                "spatie/laravel-permission": "^6.0|^7.0|^8.0"
+            },
+            "require-dev": {
+                "larastan/larastan": "^3.0",
+                "laravel/pint": "^1.26",
+                "nunomaduro/collision": "^8.8",
+                "orchestra/testbench": "^9.0|^10.0|^11.0",
+                "pestphp/pest": "^3.8|^4.0",
+                "pestphp/pest-plugin-laravel": "^3.2|^4.0",
+                "pestphp/pest-plugin-livewire": "^3.0|^4.0",
+                "pestphp/pest-plugin-type-coverage": "^3.6|^4.0",
+                "phpstan/extension-installer": "^1.4",
+                "phpstan/phpstan": "^2.1",
+                "phpstan/phpstan-deprecation-rules": "^2.0",
+                "phpstan/phpstan-phpunit": "^2.0",
+                "phpunit/phpunit": "^11.0|^12.0",
+                "rector/jack": "^0.4.0",
+                "rector/rector": "^2.2",
+                "spatie/laravel-ray": "^1.43"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "CapitalSafi\\Shield\\FilamentShieldServiceProvider"
+                    ],
+                    "aliases": {
+                        "FilamentShield": "CapitalSafi\\Shield\\Facades\\FilamentShield"
+                    }
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "CapitalSafi\\Shield\\": "src",
+                    "CapitalSafi\\Shield\\Database\\Factories\\": "database/factories"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "CapitalSafi\\Shield\\Tests\\": "tests"
+                }
+            },
+            "scripts": {
+                "cs": [
+                    "rector",
+                    "pint --parallel"
+                ],
+                "analyse": [
+                    "phpstan analyse"
+                ],
+                "test": [
+                    "pest --no-coverage"
+                ],
+                "type": [
+                    "pest --type-coverage"
+                ],
+                "finalize": [
+                    "@cs",
+                    "@analyse",
+                    "@test",
+                    "@type"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Capital SAFI S.A.",
+                    "role": "Mantenedor"
+                },
+                {
+                    "name": "Bezhan Salleh",
+                    "email": "bezhan_salleh@yahoo.com",
+                    "role": "Autor del original"
+                }
+            ],
+            "description": "Roles y permisos (spatie/laravel-permission) para paneles Filament de Capital SAFI, con permisos agrupados por ubicación y consultas rápidas. Fork de bezhansalleh/filament-shield (MIT).",
+            "homepage": "https://github.com/deyvid-capital/filament-shield",
+            "keywords": [
+                "acl",
+                "bezhanSalleh",
+                "filament",
+                "filament-shield",
+                "laravel",
+                "permission",
+                "permissions",
+                "rbac",
+                "roles",
+                "security"
             ],
             "transport-options": {
                 "symlink": true,
@@ -1317,7 +1333,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/capitalsafi/documentacion-sistema-icu",
-                "reference": "b06713163ba18e7c5edad7f0fddc1a1061087d3c"
+                "reference": "6d468e200463bd2a3cb8862a45faaae598dc2ae9"
             },
             "require": {
                 "filament/filament": "~5.0",
@@ -15600,6 +15616,7 @@
     "stability-flags": {
         "capitalsafi/filament-apariencia": 20,
         "capitalsafi/filament-breezy": 20,
+        "capitalsafi/filament-shield": 20,
         "deyvid-capital/documentacion-sistema-icu": 20
     },
     "prefer-stable": true,
@@ -15608,5 +15625,5 @@
         "php": "^8.3"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

@@ -6,11 +6,11 @@ namespace App\Models;
 use App\Enums\EstadoCertificadoFirma;
 use App\Models\Concerns\CascadesDependentSoftDeletes;
 use App\Models\Concerns\LogsIcuActivity;
-use App\Models\Concerns\MemoizesPermissionChecks;
 use App\Models\Concerns\PreventsForceDeleteWithDependents;
 use CapitalSafi\Breezy\Contracts\TwoFactorAuthenticatable as TwoFactorAuthenticatableContract;
 use CapitalSafi\Breezy\Support\UserSessions;
 use CapitalSafi\Breezy\Traits\TwoFactorAuthenticatable;
+use CapitalSafi\Shield\Concerns\HasFastPermissionChecks;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
@@ -37,15 +37,15 @@ class User extends Authenticatable implements FilamentUser, TwoFactorAuthenticat
     use CascadesDependentSoftDeletes,
         CausesActivity,
         HasFactory,
+        HasFastPermissionChecks,
         HasRoles,
         HasUuids,
         LogsIcuActivity,
-        MemoizesPermissionChecks,
         Notifiable,
         PreventsForceDeleteWithDependents,
         SoftDeletes,
         TwoFactorAuthenticatable {
-            MemoizesPermissionChecks::hasPermissionTo insteadof HasRoles;
+            HasFastPermissionChecks::hasPermissionTo insteadof HasRoles;
             HasRoles::hasPermissionTo as protected spatieHasPermissionTo;
         }
 

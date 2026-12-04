@@ -7,7 +7,7 @@ use App\Filament\Widgets\UsuariosPanel\LicenciasTab;
 use App\Filament\Widgets\UsuariosPanel\PestanaUsuarios;
 use App\Filament\Widgets\UsuariosPanel\SoftwareTab;
 use App\Filament\Widgets\UsuariosPanel\UsuariosTab;
-use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
+use CapitalSafi\Shield\Traits\HasWidgetShield;
 use Filament\Widgets\Widget;
 
 /**

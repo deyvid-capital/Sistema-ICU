@@ -2,16 +2,17 @@
 
 namespace Tests\Feature\Filament;
 
-use App\Filament\Resources\Roles\Pages\CreateRole;
-use App\Filament\Resources\Roles\Pages\EditRole;
-use App\Filament\Resources\Roles\PermissionMatrix;
-use App\Filament\Resources\Roles\RoleResource;
 use App\Models\User;
-use BezhanSalleh\FilamentShield\Facades\FilamentShield;
+use CapitalSafi\Shield\Facades\FilamentShield;
+use CapitalSafi\Shield\Resources\Roles\Pages\CreateRole;
+use CapitalSafi\Shield\Resources\Roles\Pages\EditRole;
+use CapitalSafi\Shield\Resources\Roles\RoleResource;
+use CapitalSafi\Shield\Support\PermissionCatalog;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\CheckboxList;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
@@ -47,7 +48,28 @@ class RolePermissionsFormTest extends TestCase
         Filament::setCurrentPanel(Filament::getPanel('admin'));
         Filament::bootCurrentPanel();
 
-        PermissionMatrix::flush();
+        app()->forgetInstance(PermissionCatalog::class);
+    }
+
+    private function catalogo(): PermissionCatalog
+    {
+        return app(PermissionCatalog::class);
+    }
+
+    /**
+     * Filas de tipo recurso del catálogo, con su sección.
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function filasDeRecursos(): Collection
+    {
+        return collect($this->catalogo()->sections())
+            ->flatMap(fn (array $seccion): array => array_map(
+                fn (array $fila): array => [...$fila, 'seccion' => $seccion['heading']],
+                $seccion['rows'],
+            ))
+            ->where('type', PermissionCatalog::TYPE_RESOURCE)
+            ->values();
     }
 
     public function test_no_se_generan_permisos_replicate_ni_reorder(): void
@@ -77,13 +99,45 @@ class RolePermissionsFormTest extends TestCase
     {
         $this->get(RoleResource::getUrl('edit', ['record' => $this->superAdmin]))
             ->assertSuccessful()
-            ->assertSee('Buscar recurso');
+            ->assertSee('Ubicación')
+            ->assertSee('Menú de usuario › Configuraciones');
 
         // La vista de solo lectura hidrata con la operación `view`.
         $this->get(RoleResource::getUrl('view', ['record' => $this->superAdmin]))
             ->assertSuccessful();
 
         $this->get(RoleResource::getUrl('index'))->assertSuccessful();
+    }
+
+    public function test_los_permisos_se_agrupan_donde_el_usuario_los_ve(): void
+    {
+        $secciones = collect($this->catalogo()->sections())->keyBy('heading');
+
+        // Configuración no está en el menú lateral: se abre desde el menú de usuario.
+        $this->assertSame('Menú de usuario › Configuraciones', $secciones['Configuraciones']['description']);
+        $this->assertSame('Menú lateral › Equipos › Asignación', $secciones['Asignación']['description']);
+
+        // Roles y Registro de actividad están en el menú de usuario, con su nombre del menú.
+        $this->assertContains('Roles y permisos', array_column($secciones['Menú de usuario']['rows'], 'label'));
+
+        // Los PDF de equipo no tienen menú: van junto a las entregas de equipo.
+        $pdf = collect($secciones['Asignación']['rows'])->first(fn (array $fila): bool => str_contains((string) $fila['description'], 'Se usa desde'));
+        $this->assertNotNull($pdf);
+
+        // Los permisos personalizados de Cargos van con Áreas, en Usuarios.
+        $cargos = collect($secciones['Usuarios']['rows'])->firstWhere('label', 'Cargos');
+        $this->assertSame(PermissionCatalog::TYPE_CUSTOM, $cargos['type']);
+        $this->assertArrayHasKey('Create:Cargo', $cargos['options']);
+    }
+
+    public function test_todos_los_permisos_generados_estan_en_el_formulario(): void
+    {
+        $enFormulario = collect($this->catalogo()->fields())->flatten()->unique();
+
+        $this->assertEmpty(
+            collect(FilamentShield::getEntitiesPermissions())->diff($enFormulario)->values()->all(),
+            'Hay permisos de Shield que no aparecen en ninguna sección.',
+        );
     }
 
     public function test_hidratar_el_formulario_no_hace_una_query_por_permiso(): void
@@ -126,7 +180,10 @@ class RolePermissionsFormTest extends TestCase
         $antes = $this->superAdmin->permissions()->pluck('name')->sort()->values();
 
         Livewire::test(EditRole::class, ['record' => $this->superAdmin->getKey()])
-            ->fillForm([PermissionMatrix::FILTER_SEARCH => 'celular'])
+            ->fillForm([
+                RoleResource::FILTER_SEARCH => 'celular',
+                RoleResource::FILTER_SECTION => array_key_first($this->catalogo()->sections()),
+            ])
             ->call('save')
             ->assertHasNoFormErrors();
 
@@ -135,68 +192,98 @@ class RolePermissionsFormTest extends TestCase
         $this->assertSame($antes->all(), $despues->all());
     }
 
+    public function test_guardar_ignora_permisos_inyectados_desde_el_navegador(): void
+    {
+        $rol = Role::create(['name' => 'inyectado', 'guard_name' => 'web']);
+
+        Livewire::test(EditRole::class, ['record' => $rol->getKey()])
+            ->set('data.campo_inventado', ['Inventado:Permiso'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame(0, $rol->fresh()->permissions()->count());
+        $this->assertFalse(Permission::query()->where('name', 'Inventado:Permiso')->exists());
+    }
+
     public function test_el_filtro_de_busqueda_oculta_los_recursos_que_no_coinciden(): void
     {
-        $celular = collect(PermissionMatrix::entities())
-            ->firstWhere(fn (array $entity): bool => str_contains($entity['haystack'], 'celular'));
-
-        $otro = collect(PermissionMatrix::entities())
-            ->firstWhere(fn (array $entity): bool => ! str_contains($entity['haystack'], 'celular'));
+        $celular = $this->filasDeRecursos()->first(fn (array $fila): bool => str_contains($fila['haystack'], 'celular'));
+        $otro = $this->filasDeRecursos()->first(fn (array $fila): bool => ! str_contains($fila['haystack'], 'celular'));
 
         $this->assertNotNull($celular);
         $this->assertNotNull($otro);
 
         $componente = Livewire::test(EditRole::class, ['record' => $this->superAdmin->getKey()])
-            ->fillForm([PermissionMatrix::FILTER_SEARCH => 'celular']);
+            ->fillForm([RoleResource::FILTER_SEARCH => 'CELULAR']);
 
         $visibles = $this->camposVisibles($componente);
 
-        $this->assertContains($celular['fqcn'], $visibles);
-        $this->assertNotContains($otro['fqcn'], $visibles);
+        $this->assertContains($celular['field'], $visibles);
+        $this->assertNotContains($otro['field'], $visibles);
+    }
+
+    public function test_la_busqueda_no_distingue_tildes(): void
+    {
+        $componente = Livewire::test(EditRole::class, ['record' => $this->superAdmin->getKey()])
+            ->fillForm([RoleResource::FILTER_SEARCH => 'configuracion']);
+
+        $this->assertNotEmpty($this->camposVisibles($componente));
+    }
+
+    public function test_el_filtro_de_ubicacion_muestra_solo_esa_seccion(): void
+    {
+        $secciones = $this->catalogo()->sections();
+        $clave = collect($secciones)->firstWhere('heading', 'Asignación')['key'];
+        $esperados = array_column($secciones[$clave]['rows'], 'field');
+
+        $componente = Livewire::test(EditRole::class, ['record' => $this->superAdmin->getKey()])
+            ->fillForm([RoleResource::FILTER_SECTION => $clave]);
+
+        $this->assertEqualsCanonicalizing($esperados, $this->camposVisibles($componente));
     }
 
     public function test_el_filtro_de_estado_separa_los_recursos_con_y_sin_permisos(): void
     {
-        $entidades = collect(PermissionMatrix::entities());
-        $conPermisos = $entidades->first();
-        $sinPermisos = $entidades->last();
+        $filas = $this->filasDeRecursos();
+        $conPermisos = $filas->first();
+        $sinPermisos = $filas->last();
 
         $rol = Role::create(['name' => 'parcial', 'guard_name' => 'web']);
         $rol->syncPermissions(array_keys($conPermisos['options']));
 
         $componente = Livewire::test(EditRole::class, ['record' => $rol->getKey()])
-            ->fillForm([PermissionMatrix::FILTER_ESTADO => PermissionMatrix::ESTADO_CON_PERMISOS]);
+            ->fillForm([RoleResource::FILTER_ESTADO => 'con_permisos']);
 
         $visibles = $this->camposVisibles($componente);
-        $this->assertContains($conPermisos['fqcn'], $visibles);
-        $this->assertNotContains($sinPermisos['fqcn'], $visibles);
+        $this->assertContains($conPermisos['field'], $visibles);
+        $this->assertNotContains($sinPermisos['field'], $visibles);
 
         $visibles = $this->camposVisibles(
-            $componente->fillForm([PermissionMatrix::FILTER_ESTADO => PermissionMatrix::ESTADO_SIN_PERMISOS])
+            $componente->fillForm([RoleResource::FILTER_ESTADO => 'sin_permisos'])
         );
-        $this->assertNotContains($conPermisos['fqcn'], $visibles);
-        $this->assertContains($sinPermisos['fqcn'], $visibles);
+        $this->assertNotContains($conPermisos['field'], $visibles);
+        $this->assertContains($sinPermisos['field'], $visibles);
     }
 
-    public function test_marcar_y_limpiar_todo_actualizan_el_estado_del_formulario(): void
+    public function test_marcar_y_quitar_todo_actualizan_el_estado_del_formulario(): void
     {
         $rol = Role::create(['name' => 'vacio', 'guard_name' => 'web']);
-        $campo = collect(PermissionMatrix::entities())->first()['fqcn'];
-        $esperado = PermissionMatrix::fieldOptions()[$campo];
+        $campo = array_key_first($this->catalogo()->fields());
+        $esperado = $this->catalogo()->fields()[$campo];
 
         Livewire::test(EditRole::class, ['record' => $rol->getKey()])
-            ->callAction(TestAction::make('marcarTodo')->schemaComponent(RoleResource::SELECT_ALL_KEY))
+            ->callAction(TestAction::make('shieldSelectAll')->schemaComponent('shield-grouped-permissions.shield-toolbar.shield-toolbar-actions'))
             ->assertFormSet([$campo => $esperado])
             ->call('save')
             ->assertHasNoFormErrors();
 
         $this->assertSame(
-            Permission::query()->count(),
+            collect($this->catalogo()->fields())->flatten()->unique()->count(),
             $rol->fresh()->permissions()->count(),
         );
 
         Livewire::test(EditRole::class, ['record' => $rol->getKey()])
-            ->callAction(TestAction::make('limpiarTodo')->schemaComponent(RoleResource::SELECT_ALL_KEY))
+            ->callAction(TestAction::make('shieldDeselectAll')->schemaComponent('shield-grouped-permissions.shield-toolbar.shield-toolbar-actions'))
             ->assertFormSet([$campo => []])
             ->call('save')
             ->assertHasNoFormErrors();
@@ -206,15 +293,15 @@ class RolePermissionsFormTest extends TestCase
 
     public function test_crear_un_rol_persiste_solo_los_permisos_marcados(): void
     {
-        $entidad = collect(PermissionMatrix::entities())->first();
-        $permisos = array_slice(array_keys($entidad['options']), 0, 3);
+        $fila = $this->filasDeRecursos()->first();
+        $permisos = array_slice(array_keys($fila['options']), 0, 3);
 
         Livewire::test(CreateRole::class)
             ->fillForm([
                 'name' => 'soporte',
                 'guard_name' => 'web',
-                $entidad['fqcn'] => $permisos,
-                PermissionMatrix::FILTER_SEARCH => 'texto que no debe guardarse',
+                $fila['field'] => $permisos,
+                RoleResource::FILTER_SEARCH => 'texto que no debe guardarse',
             ])
             ->call('create')
             ->assertHasNoFormErrors();
@@ -241,7 +328,7 @@ class RolePermissionsFormTest extends TestCase
             ->all();
     }
 
-    public function test_el_recurso_publicado_reemplaza_al_del_paquete(): void
+    public function test_el_recurso_de_roles_es_el_del_paquete(): void
     {
         $registrados = collect(Filament::getPanel('admin')->getResources())
             ->filter(fn (string $resource): bool => str_contains($resource, 'RoleResource'))

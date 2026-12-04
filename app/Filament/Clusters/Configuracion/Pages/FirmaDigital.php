@@ -7,7 +7,7 @@ use App\Filament\Clusters\Configuracion\ConfiguracionCluster;
 use App\Models\FirmaSetting;
 use App\Support\Auditoria\AuditorConfiguracion;
 use BackedEnum;
-use BezhanSalleh\FilamentShield\Traits\HasPageShield;
+use CapitalSafi\Shield\Traits\HasPageShield;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;

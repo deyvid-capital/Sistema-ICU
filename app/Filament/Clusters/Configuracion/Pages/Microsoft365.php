@@ -15,7 +15,7 @@ use App\Services\MicrosoftGraph\LectorCertificadoGraph;
 use App\Services\MicrosoftGraph\ProbarConexionGraph;
 use App\Support\Auditoria\AuditorConfiguracion;
 use BackedEnum;
-use BezhanSalleh\FilamentShield\Traits\HasPageShield;
+use CapitalSafi\Shield\Traits\HasPageShield;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;

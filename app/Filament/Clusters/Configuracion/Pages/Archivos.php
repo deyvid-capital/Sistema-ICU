@@ -8,7 +8,7 @@ use App\Models\MediaSetting;
 use App\Services\Archivos\ArchivosService;
 use App\Support\Auditoria\AuditorConfiguracion;
 use BackedEnum;
-use BezhanSalleh\FilamentShield\Traits\HasPageShield;
+use CapitalSafi\Shield\Traits\HasPageShield;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;

@@ -5,7 +5,7 @@ namespace App\Filament\Widgets;
 use App\Filament\Concerns\ConstruyeSeriesMensuales;
 use App\Models\EntregaEquipo;
 use App\Models\RecepcionEquipo;
-use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
+use CapitalSafi\Shield\Traits\HasWidgetShield;
 use Filament\Widgets\ChartWidget;
 
 /**

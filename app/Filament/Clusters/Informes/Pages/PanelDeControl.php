@@ -9,7 +9,7 @@ use App\Filament\Clusters\Informes\Widgets\EquiposPorEstadoInformeChart;
 use App\Filament\Clusters\Informes\Widgets\EventosSeguridadPorMesChart;
 use App\Filament\Clusters\Informes\Widgets\ResumenInformesStats;
 use BackedEnum;
-use BezhanSalleh\FilamentShield\Traits\HasPageShield;
+use CapitalSafi\Shield\Traits\HasPageShield;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\Widget;

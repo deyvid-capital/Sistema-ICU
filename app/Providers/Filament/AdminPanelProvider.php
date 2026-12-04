@@ -20,12 +20,16 @@ use App\Filament\Pages\Auth\ResetPassword;
 use App\Filament\Pages\MiFirmaDigital;
 use App\Filament\Resources\Activitylogs\ActivitylogResource;
 use App\Filament\Resources\CertificadosFirma\CertificadoFirmaResource;
-use App\Filament\Resources\Roles\RoleResource;
+use App\Filament\Resources\EntregaCelulars\EntregaCelularResource;
+use App\Filament\Resources\EntregaEquipos\EntregaEquipoResource;
+use App\Filament\Resources\PdfCelulars\PdfCelularResource;
+use App\Filament\Resources\PdfEquipos\PdfEquipoResource;
 use App\Models\User;
 use App\Services\Firma\RecifrarCertificadoFirma;
-use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use CapitalSafi\Apariencia\AparienciaPlugin;
 use CapitalSafi\Breezy\BreezyPlugin;
+use CapitalSafi\Shield\FilamentShieldPlugin;
+use CapitalSafi\Shield\Resources\Roles\RoleResource;
 use Filament\Actions\Action;
 use Filament\Enums\UserMenuPosition;
 use Filament\FontProviders\LocalFontProvider;
@@ -166,11 +170,18 @@ class AdminPanelProvider extends PanelProvider
                 // Por ahora solo el super administrador elige la apariencia global.
                 AparienciaPlugin::make()
                     ->canCustomize(fn (): bool => (bool) auth()->user()?->hasRole(config('filament-shield.super_admin.name'))),
-                FilamentShieldPlugin::make()
+                // Roles y permisos: se entra desde el menú de usuario. Los permisos se
+                // muestran agrupados según dónde los ve el usuario (fork capitalsafi).
+                FilamentShieldPlugin::capitalSafi()
                     ->registerNavigation(false)
                     ->gridColumns(['default' => 1, 'lg' => 2])
                     ->sectionColumnSpan(1)
-                    ->resourceCheckboxListColumns(['default' => 1, 'sm' => 2]),
+                    ->resourceCheckboxListColumns(['default' => 1, 'sm' => 2])
+                    // Pantallas sin menú: se muestran junto a la pantalla desde donde se usan.
+                    ->entityParents([
+                        PdfEquipoResource::class => EntregaEquipoResource::class,
+                        PdfCelularResource::class => EntregaCelularResource::class,
+                    ]),
                 ActivitylogPlugin::make()
                     ->resource(ActivitylogResource::class)
                     ->label('Registro de actividad')

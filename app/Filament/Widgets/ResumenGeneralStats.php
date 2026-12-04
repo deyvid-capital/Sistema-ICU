@@ -9,7 +9,7 @@ use App\Models\Equipo;
 use App\Models\Licencia;
 use App\Models\Software;
 use App\Models\User;
-use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
+use CapitalSafi\Shield\Traits\HasWidgetShield;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;

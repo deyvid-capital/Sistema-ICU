@@ -6,7 +6,7 @@ use App\Filament\Clusters\Informes\Concerns\EsPaginaDeInforme;
 use App\Filament\Clusters\Informes\InformesCluster;
 use App\Filament\Clusters\Informes\Tablas\PersonalTabla;
 use BackedEnum;
-use BezhanSalleh\FilamentShield\Traits\HasPageShield;
+use CapitalSafi\Shield\Traits\HasPageShield;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 

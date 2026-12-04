@@ -2,11 +2,17 @@
 
 declare(strict_types=1);
 
+use App\Filament\Clusters\Informes\InformesCluster;
 use App\Filament\Pages\Dashboard;
-use App\Filament\Resources\Roles\RoleResource;
+use App\Filament\Resources\AccesoVirtuals\AccesoVirtualResource;
+use App\Filament\Resources\Areas\AreaResource;
+use App\Filament\Resources\Celulares\CelularResource;
+use App\Filament\Resources\Equipos\EquipoResource;
+use App\Filament\Resources\Software\SoftwareResource;
 use App\Filament\Resources\SolicitudesFirma\SolicitudFirmaResource;
 use App\Filament\Resources\Users\UserResource;
 use App\Filament\Widgets\MisFirmasPendientesTable;
+use CapitalSafi\Shield\Resources\Roles\RoleResource;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
 
@@ -245,111 +251,160 @@ return [
     */
 
     'custom_permissions' => [
-        // Subir un PDF firmado a mano (escaneo) en su módulo de origen.
-        'UploadSigned:PdfEquipo' => 'Subir PDF de equipo firmado a mano',
-        'UploadSigned:PdfCelular' => 'Subir PDF de celular firmado a mano',
-        'UploadSigned:PdfMovimiento' => 'Subir PDF de movimiento firmado a mano',
-        'UploadSigned:PdfUsuarioExterno' => 'Subir PDF de usuario externo firmado a mano',
+        'PDF firmados a mano' => [
+            'description' => 'Subir el escaneo firmado en el módulo de origen de cada documento.',
+            'permissions' => [
+                'UploadSigned:PdfEquipo' => 'Subir PDF de equipo firmado a mano',
+                'UploadSigned:PdfCelular' => 'Subir PDF de celular firmado a mano',
+                'UploadSigned:PdfMovimiento' => 'Subir PDF de movimiento firmado a mano',
+                'UploadSigned:PdfUsuarioExterno' => 'Subir PDF de usuario externo firmado a mano',
+            ],
+        ],
 
-        // Cargadores de celular: se gestionan desde la pestaña Cargadores del celular.
-        'ViewAny:AsigCargadorCel' => 'Ver cargadores asignados a celulares',
-        'View:AsigCargadorCel' => 'Ver detalle de la asignación de cargador de celular',
-        'Create:AsigCargadorCel' => 'Asignar cargadores a celulares',
-        'Update:AsigCargadorCel' => 'Editar asignaciones de cargador de celular',
-        'Delete:AsigCargadorCel' => 'Quitar cargadores de celulares',
-        'DeleteAny:AsigCargadorCel' => 'Quitar cargadores de celulares (en bloque)',
-        'Restore:AsigCargadorCel' => 'Restaurar asignaciones de cargador de celular',
-        'RestoreAny:AsigCargadorCel' => 'Restaurar asignaciones de cargador de celular (en bloque)',
-        'ForceDelete:AsigCargadorCel' => 'Eliminar permanentemente asignaciones de cargador de celular',
-        'ForceDeleteAny:AsigCargadorCel' => 'Eliminar permanentemente asignaciones de cargador de celular (en bloque)',
-        'Create:CargadorCel' => 'Registrar cargadores de celular',
-        'Update:CargadorCel' => 'Editar cargadores de celular',
-        'Delete:CargadorCel' => 'Eliminar cargadores de celular',
+        'Cargadores de celular' => [
+            'description' => 'Se gestionan desde la pestaña Cargadores del celular.',
+            'entity' => CelularResource::class,
+            'permissions' => [
+                'ViewAny:AsigCargadorCel' => 'Ver cargadores asignados a celulares',
+                'View:AsigCargadorCel' => 'Ver detalle de la asignación de cargador de celular',
+                'Create:AsigCargadorCel' => 'Asignar cargadores a celulares',
+                'Update:AsigCargadorCel' => 'Editar asignaciones de cargador de celular',
+                'Delete:AsigCargadorCel' => 'Quitar cargadores de celulares',
+                'DeleteAny:AsigCargadorCel' => 'Quitar cargadores de celulares (en bloque)',
+                'Restore:AsigCargadorCel' => 'Restaurar asignaciones de cargador de celular',
+                'RestoreAny:AsigCargadorCel' => 'Restaurar asignaciones de cargador de celular (en bloque)',
+                'ForceDelete:AsigCargadorCel' => 'Eliminar permanentemente asignaciones de cargador de celular',
+                'ForceDeleteAny:AsigCargadorCel' => 'Eliminar permanentemente asignaciones de cargador de celular (en bloque)',
+                'Create:CargadorCel' => 'Registrar cargadores de celular',
+                'Update:CargadorCel' => 'Editar cargadores de celular',
+                'Delete:CargadorCel' => 'Eliminar cargadores de celular',
+            ],
+        ],
 
-        // Firmantes: se gestionan desde la pestaña Firmantes de cada documento.
-        'ViewAny:Firmante' => 'Ver firmantes',
-        'View:Firmante' => 'Ver detalle de firmantes',
-        'Create:Firmante' => 'Agregar firmantes',
-        'Update:Firmante' => 'Editar firmantes',
-        'Delete:Firmante' => 'Eliminar firmantes',
-        'DeleteAny:Firmante' => 'Eliminar firmantes (en bloque)',
-        'Restore:Firmante' => 'Restaurar firmantes',
-        'RestoreAny:Firmante' => 'Restaurar firmantes (en bloque)',
-        'ForceDelete:Firmante' => 'Eliminar firmantes permanentemente',
-        'ForceDeleteAny:Firmante' => 'Eliminar firmantes permanentemente (en bloque)',
+        'Firmantes' => [
+            'description' => 'Se gestionan desde la pestaña Firmantes de cada documento.',
+            'entity' => SolicitudFirmaResource::class,
+            'permissions' => [
+                'ViewAny:Firmante' => 'Ver firmantes',
+                'View:Firmante' => 'Ver detalle de firmantes',
+                'Create:Firmante' => 'Agregar firmantes',
+                'Update:Firmante' => 'Editar firmantes',
+                'Delete:Firmante' => 'Eliminar firmantes',
+                'DeleteAny:Firmante' => 'Eliminar firmantes (en bloque)',
+                'Restore:Firmante' => 'Restaurar firmantes',
+                'RestoreAny:Firmante' => 'Restaurar firmantes (en bloque)',
+                'ForceDelete:Firmante' => 'Eliminar firmantes permanentemente',
+                'ForceDeleteAny:Firmante' => 'Eliminar firmantes permanentemente (en bloque)',
+            ],
+        ],
 
-        // Cargos: se gestionan desde Áreas → Cargos.
-        'ViewAny:Cargo' => 'Ver cargos',
-        'View:Cargo' => 'Ver detalle de cargos',
-        'Create:Cargo' => 'Crear cargos',
-        'Update:Cargo' => 'Editar cargos',
-        'Delete:Cargo' => 'Eliminar cargos',
-        'DeleteAny:Cargo' => 'Eliminar cargos (en bloque)',
+        'Cargos' => [
+            'description' => 'Se gestionan desde Áreas → Cargos.',
+            'entity' => AreaResource::class,
+            'permissions' => [
+                'ViewAny:Cargo' => 'Ver cargos',
+                'View:Cargo' => 'Ver detalle de cargos',
+                'Create:Cargo' => 'Crear cargos',
+                'Update:Cargo' => 'Editar cargos',
+                'Delete:Cargo' => 'Eliminar cargos',
+                'DeleteAny:Cargo' => 'Eliminar cargos (en bloque)',
+            ],
+        ],
 
-        // Software por cargo: se gestiona desde el formulario de Cargo y desde la ficha de Software.
-        'ViewAny:SoftwareCargo' => 'Ver software por cargo',
-        'Create:SoftwareCargo' => 'Agregar software a un cargo',
-        'Update:SoftwareCargo' => 'Editar software por cargo',
-        'Delete:SoftwareCargo' => 'Quitar software de un cargo',
-        'DeleteAny:SoftwareCargo' => 'Quitar software de un cargo (en bloque)',
+        'Software por cargo' => [
+            'description' => 'Se gestiona desde el formulario de Cargo y desde la ficha de Software.',
+            'entity' => SoftwareResource::class,
+            'permissions' => [
+                'ViewAny:SoftwareCargo' => 'Ver software por cargo',
+                'Create:SoftwareCargo' => 'Agregar software a un cargo',
+                'Update:SoftwareCargo' => 'Editar software por cargo',
+                'Delete:SoftwareCargo' => 'Quitar software de un cargo',
+                'DeleteAny:SoftwareCargo' => 'Quitar software de un cargo (en bloque)',
+            ],
+        ],
 
-        // Azure AD y unidades compartidas: se gestionan solo desde la ficha del usuario.
-        'ViewAny:AzureAd' => 'Ver cuentas Azure AD',
-        'View:AzureAd' => 'Ver detalle de cuentas Azure AD',
-        'Create:AzureAd' => 'Registrar cuentas Azure AD',
-        'Update:AzureAd' => 'Editar cuentas Azure AD',
-        'Delete:AzureAd' => 'Eliminar cuentas Azure AD',
-        'DeleteAny:AzureAd' => 'Eliminar cuentas Azure AD (en bloque)',
-        'Restore:AzureAd' => 'Restaurar cuentas Azure AD',
-        'RestoreAny:AzureAd' => 'Restaurar cuentas Azure AD (en bloque)',
-        'ForceDelete:AzureAd' => 'Eliminar cuentas Azure AD permanentemente',
-        'ForceDeleteAny:AzureAd' => 'Eliminar cuentas Azure AD permanentemente (en bloque)',
-        'ViewAny:AccUdCompartida' => 'Ver unidades compartidas',
-        'View:AccUdCompartida' => 'Ver detalle de unidades compartidas',
-        'Create:AccUdCompartida' => 'Asignar unidades compartidas',
-        'Update:AccUdCompartida' => 'Editar unidades compartidas',
-        'Delete:AccUdCompartida' => 'Quitar unidades compartidas',
-        'DeleteAny:AccUdCompartida' => 'Quitar unidades compartidas (en bloque)',
-        'Restore:AccUdCompartida' => 'Restaurar unidades compartidas',
-        'RestoreAny:AccUdCompartida' => 'Restaurar unidades compartidas (en bloque)',
-        'ForceDelete:AccUdCompartida' => 'Eliminar unidades compartidas permanentemente',
-        'ForceDeleteAny:AccUdCompartida' => 'Eliminar unidades compartidas permanentemente (en bloque)',
+        'Azure AD y unidades compartidas' => [
+            'description' => 'Se gestionan solo desde la ficha del usuario.',
+            'entity' => UserResource::class,
+            'permissions' => [
+                'ViewAny:AzureAd' => 'Ver cuentas Azure AD',
+                'View:AzureAd' => 'Ver detalle de cuentas Azure AD',
+                'Create:AzureAd' => 'Registrar cuentas Azure AD',
+                'Update:AzureAd' => 'Editar cuentas Azure AD',
+                'Delete:AzureAd' => 'Eliminar cuentas Azure AD',
+                'DeleteAny:AzureAd' => 'Eliminar cuentas Azure AD (en bloque)',
+                'Restore:AzureAd' => 'Restaurar cuentas Azure AD',
+                'RestoreAny:AzureAd' => 'Restaurar cuentas Azure AD (en bloque)',
+                'ForceDelete:AzureAd' => 'Eliminar cuentas Azure AD permanentemente',
+                'ForceDeleteAny:AzureAd' => 'Eliminar cuentas Azure AD permanentemente (en bloque)',
+                'ViewAny:AccUdCompartida' => 'Ver unidades compartidas',
+                'View:AccUdCompartida' => 'Ver detalle de unidades compartidas',
+                'Create:AccUdCompartida' => 'Asignar unidades compartidas',
+                'Update:AccUdCompartida' => 'Editar unidades compartidas',
+                'Delete:AccUdCompartida' => 'Quitar unidades compartidas',
+                'DeleteAny:AccUdCompartida' => 'Quitar unidades compartidas (en bloque)',
+                'Restore:AccUdCompartida' => 'Restaurar unidades compartidas',
+                'RestoreAny:AccUdCompartida' => 'Restaurar unidades compartidas (en bloque)',
+                'ForceDelete:AccUdCompartida' => 'Eliminar unidades compartidas permanentemente',
+                'ForceDeleteAny:AccUdCompartida' => 'Eliminar unidades compartidas permanentemente (en bloque)',
+            ],
+        ],
 
-        // Categorías de software: se gestionan desde el formulario de software.
-        'Create:CategoriaSoftware' => 'Crear categorías de software',
-        'Update:CategoriaSoftware' => 'Editar categorías de software',
-        'Delete:CategoriaSoftware' => 'Eliminar categorías de software',
+        'Categorías de software' => [
+            'description' => 'Se gestionan desde el formulario de software.',
+            'entity' => SoftwareResource::class,
+            'permissions' => [
+                'Create:CategoriaSoftware' => 'Crear categorías de software',
+                'Update:CategoriaSoftware' => 'Editar categorías de software',
+                'Delete:CategoriaSoftware' => 'Eliminar categorías de software',
+            ],
+        ],
 
-        // Máquinas virtuales y recursos VPN: se gestionan desde el formulario de acceso virtual.
-        'Create:Virtual' => 'Crear máquinas virtuales',
-        'Update:Virtual' => 'Editar máquinas virtuales',
-        'Delete:Virtual' => 'Eliminar máquinas virtuales',
-        'Create:RecursoVpn' => 'Crear recursos VPN',
-        'Update:RecursoVpn' => 'Editar recursos VPN',
-        'Delete:RecursoVpn' => 'Eliminar recursos VPN',
+        'Máquinas virtuales y recursos VPN' => [
+            'description' => 'Se gestionan desde el formulario de acceso virtual.',
+            'entity' => AccesoVirtualResource::class,
+            'permissions' => [
+                'Create:Virtual' => 'Crear máquinas virtuales',
+                'Update:Virtual' => 'Editar máquinas virtuales',
+                'Delete:Virtual' => 'Eliminar máquinas virtuales',
+                'Create:RecursoVpn' => 'Crear recursos VPN',
+                'Update:RecursoVpn' => 'Editar recursos VPN',
+                'Delete:RecursoVpn' => 'Eliminar recursos VPN',
+            ],
+        ],
 
-        // Catálogos de hardware: se gestionan desde los selectores del formulario de equipo.
-        'Create:ModeloLaptop' => 'Crear modelos de laptop',
-        'Update:ModeloLaptop' => 'Editar modelos de laptop',
-        'Delete:ModeloLaptop' => 'Eliminar modelos de laptop',
-        'Create:Microprocesador' => 'Crear microprocesadores',
-        'Update:Microprocesador' => 'Editar microprocesadores',
-        'Delete:Microprocesador' => 'Eliminar microprocesadores',
-        'Create:MemoriaRam' => 'Crear memorias RAM',
-        'Update:MemoriaRam' => 'Editar memorias RAM',
-        'Delete:MemoriaRam' => 'Eliminar memorias RAM',
-        'Create:TarjetaVideo' => 'Crear tarjetas de video',
-        'Update:TarjetaVideo' => 'Editar tarjetas de video',
-        'Delete:TarjetaVideo' => 'Eliminar tarjetas de video',
+        'Catálogos de hardware' => [
+            'description' => 'Se gestionan desde los selectores del formulario de equipo.',
+            'entity' => EquipoResource::class,
+            'permissions' => [
+                'Create:ModeloLaptop' => 'Crear modelos de laptop',
+                'Update:ModeloLaptop' => 'Editar modelos de laptop',
+                'Delete:ModeloLaptop' => 'Eliminar modelos de laptop',
+                'Create:Microprocesador' => 'Crear microprocesadores',
+                'Update:Microprocesador' => 'Editar microprocesadores',
+                'Delete:Microprocesador' => 'Eliminar microprocesadores',
+                'Create:MemoriaRam' => 'Crear memorias RAM',
+                'Update:MemoriaRam' => 'Editar memorias RAM',
+                'Delete:MemoriaRam' => 'Eliminar memorias RAM',
+                'Create:TarjetaVideo' => 'Crear tarjetas de video',
+                'Update:TarjetaVideo' => 'Editar tarjetas de video',
+                'Delete:TarjetaVideo' => 'Eliminar tarjetas de video',
+            ],
+        ],
 
-        // Centro de Informes: descargar cada informe (ver se asigna en la pestaña Páginas).
-        'Export:InformePersonal' => 'Descargar informe de personal',
-        'Export:InformeAltasBajas' => 'Descargar informe de altas y bajas',
-        'Export:InformeMatrizPerfiles' => 'Descargar matriz de perfiles',
-        'Export:InformeAccesos' => 'Descargar informe de accesos',
-        'Export:InformeSoftwareLicencias' => 'Descargar informe de software y licencias',
-        'Export:InformeEquipos' => 'Descargar informe de equipos',
-        'Export:InformeCelulares' => 'Descargar informe de celulares',
+        'Descargas de informes' => [
+            'description' => 'Descargar cada informe. Ver cada informe se asigna en sus páginas.',
+            'entity' => InformesCluster::class,
+            'permissions' => [
+                'Export:InformePersonal' => 'Descargar informe de personal',
+                'Export:InformeAltasBajas' => 'Descargar informe de altas y bajas',
+                'Export:InformeMatrizPerfiles' => 'Descargar matriz de perfiles',
+                'Export:InformeAccesos' => 'Descargar informe de accesos',
+                'Export:InformeSoftwareLicencias' => 'Descargar informe de software y licencias',
+                'Export:InformeEquipos' => 'Descargar informe de equipos',
+                'Export:InformeCelulares' => 'Descargar informe de celulares',
+            ],
+        ],
     ],
 
     /*

@@ -8,7 +8,7 @@ use App\Models\Equipo;
 use App\Models\LicenciaUsuario;
 use App\Models\Software;
 use App\Support\Informes\IndicadoresDeControl;
-use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
+use CapitalSafi\Shield\Traits\HasWidgetShield;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;

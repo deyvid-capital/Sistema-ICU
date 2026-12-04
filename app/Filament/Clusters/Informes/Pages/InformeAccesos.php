@@ -13,7 +13,7 @@ use App\Filament\Clusters\Informes\Tablas\Accesos\AccesosUnidadesCompartidasTabl
 use App\Filament\Clusters\Informes\Tablas\Accesos\AccesosVirtualTabla;
 use App\Filament\Clusters\Informes\Tablas\Accesos\AccesosVpnTabla;
 use BackedEnum;
-use BezhanSalleh\FilamentShield\Traits\HasPageShield;
+use CapitalSafi\Shield\Traits\HasPageShield;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 
