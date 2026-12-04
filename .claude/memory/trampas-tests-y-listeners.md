@@ -42,3 +42,6 @@ Relacionado: [[suite-completa-verde]], [[control-acceso-seguridad-usuarios]]
 **`DashboardWidgetsTest` falla según el orden (visto el 2026-12-02):** tres tests de charts (`datosDe(): ... null given`) fallan cuando corren en lote junto con tests de permisos, Shield o navegación. Solos pasan 16/16, y pasaba igual sin los cambios del día (comprobado con `git stash`). Algún test anterior deja estado de permisos y el widget no se puede ver. No es regresión; falta aislarlo (probable `forgetCachedPermissions` o `Gate::before` en su setUp).
 
 **Modelo nuevo con `LogsIcuActivity`:** hay que agregarlo a `DominioActividad::mapaDeModelos()`; si no, falla `tests/Unit/Enums/DominioActividadTest` (solo se ve en la suite completa). Pasó con `GuiaEdicion` el 2026-11-11 (quedó en Documentos).
+
+**Assets de Filament en `public/`: no commitear los cambios que aparezcan modificados sin más.** El 2026-12-02 se commitearon (5520781) 25 archivos modificados que eran una copia **vieja**: se perdió `getColumnKey` de `tables.js` y la consola dio «getColumnKey is not defined» en las tablas. Antes de commitear `public/js|css/filament`, correr `sail artisan filament:assets` y comparar **todos** con `vendor/filament/*/dist` (no solo uno o dos); si `git diff` contra el último commit bueno queda vacío, no hay nada que commitear.
+

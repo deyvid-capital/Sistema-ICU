@@ -3,7 +3,7 @@
 - [Control de acceso y seguridad de usuarios](control-acceso-seguridad-usuarios.md) — cómo está montado login/2FA/sesiones/notificaciones/roles para el super-admin
 - [Suite completa verde](suite-completa-verde.md) — ~870 tests verdes al 2026-11-26, todo fallo es regresión; memory_limit=1G y nunca dos corridas a la vez
 - [Trampas de tests y listeners](trampas-tests-y-listeners.md) — listeners duplicados por autodescubrimiento y skipAuthorization global de Filament
-- [Permisos memorizados en User](permisos-memorizados-en-user.md) — memo de hasPermissionTo por instancia; reglas anti-escalada al modificarlo
+- [Permisos rápidos en User](permisos-memorizados-en-user.md) — HasFastPermissionChecks del fork Shield (2 consultas por request); reglas anti-escalada al modificarlo
 - [Firma digital: avance](firma-digital-avance.md) — fases 1-7 hechas (7 sin commit), decisiones, almacenamiento público/confidencial y pendientes
 - [Dashboard y widgets](dashboard-widgets.md) — 8 widgets del dashboard; super_admin no salta Shield: re-correr RolesPermissionsSeeder tras crear widgets
 - [Matriz de perfiles (Excel)](matriz-perfiles-excel.md) — reglas por cargo: internet con siglas del área, software usuario+cargo sin excepciones, descarga síncrona
@@ -24,3 +24,4 @@
 - [Bitácora 2026-11-27/12-01](cambios-sistema-2026-11-27-12-01.md) — limpieza de resources, celulares uuid, Microsoft 365, área/cargo y fondo DAZA con CrudSelect; commits
 - [Centro de Informes](centro-de-informes.md) — 2026-12-01: módulo de informes solo lectura (riesgos/auditoría); plan y checklist en Docs/Centro-de-Informes; decisiones del usuario
 - [Bitácora 2026-12-02](cambios-sistema-2026-12-02.md) — Centro de Informes y C12; recibos; selects legibles; aviso de fin de excepciones; Azure AD y unidades compartidas solo desde el usuario
+- [Plugin Shield](plugin-shield.md) — fork capitalsafi/filament-shield (2026-12-02): permisos agrupados por ubicación, grupos en custom_permissions, consultas rápidas; en origin y app conectada (ad7c2ab); T0–T4 por revisar
