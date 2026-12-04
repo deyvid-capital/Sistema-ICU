@@ -173,10 +173,31 @@ class EditorsTest extends TestCase
         $global = Livewire::test(ManageAppearance::class);
         $this->assertSame([], $global->instance()->getFormActions());
         $global->assertSee(__('Save changes'));
+        $global->assertSee('fi-studio-save-bar', false);
+        // Filament sticky + z-index bajo el sidebar: la barra no debe ser
+        // position:sticky propia con el mismo stacking que el drawer.
+        $global->assertSee('filamentActionsSchemaComponent', false);
 
         $personal = Livewire::test(MyAppearance::class);
         $this->assertSame([], $personal->instance()->getFormActions());
         $personal->assertSee(__('Save changes'));
+        $personal->assertSee('fi-studio-save-bar', false);
+    }
+
+    public function test_save_bar_stylesheet_stacks_below_the_sidebar_drawer(): void
+    {
+        $css = file_get_contents(dirname(__DIR__, 2).'/resources/dist/apariencia.css');
+
+        $this->assertIsString($css);
+        $this->assertStringContainsString('.fi-studio-save-bar.fi-sticky > .fi-ac', $css);
+        $this->assertMatchesRegularExpression(
+            '/\.fi-studio-save-bar\.fi-sticky\s*>\s*\.fi-ac\s*\{[^}]*z-index:\s*20/s',
+            $css,
+        );
+        $this->assertDoesNotMatchRegularExpression(
+            '/\.fi-studio-save-bar[^{]*\{[^}]*z-index:\s*30/s',
+            $css,
+        );
     }
 
     public function test_registered_pages_render_the_full_panel_layout_and_assets(): void

@@ -51,6 +51,7 @@ class StudioAppearanceEditor
                 static::resetAppearanceAction($forUser),
                 static::saveAppearanceAction(),
             ])
+                ->sticky()
                 ->alignment(Alignment::Start)
                 ->extraAttributes(['class' => 'fi-studio-save-bar'])
                 ->columnSpanFull(),

@@ -875,22 +875,21 @@ html[data-studio-skin] .fi-studio-preview-actions .fi-btn.fi-color:hover {
     justify-content: flex-start;
     gap: 0.75rem 1.25rem;
     margin-bottom: 0.75rem;
-    padding: 0.75rem 1rem;
-    border-radius: 0.875rem;
-    background: color-mix(in oklab, var(--studio-surface, #fff) 92%, transparent);
-    box-shadow: 0 0 0 1px var(--studio-border, var(--gray-200));
-}
-
-.dark .fi-studio-save-bar.fi-sc-actions,
-.dark .fi-studio-save-bar {
-    background: color-mix(in oklab, var(--studio-surface, #122130) 92%, transparent);
-    box-shadow: 0 0 0 1px var(--studio-border, var(--gray-700));
 }
 
 .fi-studio-save-bar > .fi-ac {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.875rem;
+    background: color-mix(in oklab, var(--studio-surface, #fff) 92%, transparent);
+    box-shadow: 0 0 0 1px var(--studio-border, var(--gray-200));
+}
+
+.dark .fi-studio-save-bar > .fi-ac {
+    background: color-mix(in oklab, var(--studio-surface, #122130) 92%, transparent);
+    box-shadow: 0 0 0 1px var(--studio-border, var(--gray-700));
 }
 
 .fi-studio-save-bar__actions {
@@ -905,13 +904,24 @@ html[data-studio-skin] .fi-studio-preview-actions .fi-btn.fi-color:hover {
     color: var(--studio-muted-text-color, var(--gray-500));
 }
 
+/*
+ | Barra fija (Filament ->sticky()): z-index por debajo del sidebar drawer
+ | para que Restablecer/Guardar no tape los enlaces del menú.
+ */
+.fi-studio-save-bar.fi-sticky > .fi-ac {
+    z-index: 20;
+}
+
 @media (max-width: 48rem) {
     .fi-studio-save-bar.fi-sc-actions,
     .fi-studio-save-bar {
-        position: sticky;
-        bottom: 0.75rem;
-        z-index: 30;
         order: 99;
+    }
+
+    /* Con el drawer móvil abierto, no pintar la barra encima de los enlaces. */
+    body:has(.fi-sidebar.fi-sidebar-open) .fi-main .fi-studio-save-bar.fi-sticky > .fi-ac {
+        opacity: 0;
+        pointer-events: none;
     }
 }
 
