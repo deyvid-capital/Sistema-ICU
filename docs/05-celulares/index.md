@@ -4,7 +4,7 @@ grupo: Celulares
 icono: heroicon-o-device-phone-mobile
 permiso:
   - ViewAny:Celular
-  - ViewAny:AsigCelular
+  - ViewAny:EntregaCelular
   - ViewAny:CargadorCel
   - ViewAny:AsigCargadorCel
   - ViewAny:EntregaCelular

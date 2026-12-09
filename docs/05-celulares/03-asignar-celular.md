@@ -1,6 +1,6 @@
 ---
 titulo: Asignar un celular
-permiso: Create:AsigCelular
+permiso: Create:EntregaCelular
 resumen: Entregar un celular a un usuario durante un periodo.
 ---
 

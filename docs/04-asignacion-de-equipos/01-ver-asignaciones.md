@@ -1,6 +1,6 @@
 ---
 titulo: Ver asignaciones
-permiso: ViewAny:AsignacionEquipo
+permiso: ViewAny:EntregaEquipo
 resumen: Consultar quién tiene cada equipo y desde cuándo.
 ---
 

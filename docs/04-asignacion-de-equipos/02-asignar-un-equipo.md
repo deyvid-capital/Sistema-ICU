@@ -1,6 +1,6 @@
 ---
 titulo: Asignar un equipo
-permiso: Create:AsignacionEquipo
+permiso: Create:EntregaEquipo
 resumen: Dar un equipo disponible a un usuario.
 ---
 

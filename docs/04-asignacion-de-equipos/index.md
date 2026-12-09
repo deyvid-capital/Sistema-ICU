@@ -3,7 +3,7 @@ titulo: Asignación de equipos
 grupo: Equipos
 icono: heroicon-o-clipboard-document-list
 permiso:
-  - ViewAny:AsignacionEquipo
+  - ViewAny:EntregaEquipo
   - ViewAny:AsignacionCargador
   - ViewAny:EntregaEquipo
   - ViewAny:RecepcionEquipo

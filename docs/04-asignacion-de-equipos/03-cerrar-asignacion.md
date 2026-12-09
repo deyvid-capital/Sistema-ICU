@@ -1,6 +1,6 @@
 ---
 titulo: Cerrar una asignación
-permiso: Update:AsignacionEquipo
+permiso: Create:RecepcionEquipo
 resumen: Poner fecha de baja cuando el usuario deja el equipo.
 ---
 

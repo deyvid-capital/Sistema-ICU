@@ -2,19 +2,16 @@
 titulo: Eliminar y restaurar
 permiso:
   - Delete:Celular
-  - Delete:AsigCelular
   - Delete:CargadorCel
   - Delete:AsigCargadorCel
   - Delete:EntregaCelular
   - Delete:RecepcionCelular
   - Restore:Celular
-  - Restore:AsigCelular
   - Restore:CargadorCel
   - Restore:AsigCargadorCel
   - Restore:EntregaCelular
   - Restore:RecepcionCelular
   - ForceDelete:Celular
-  - ForceDelete:AsigCelular
   - ForceDelete:CargadorCel
   - ForceDelete:AsigCargadorCel
   - ForceDelete:EntregaCelular

@@ -1,21 +1,18 @@
 ---
 titulo: Eliminar y restaurar
 permiso:
-  - Delete:AsignacionEquipo
   - Delete:AsignacionCargador
   - Delete:EntregaEquipo
   - Delete:RecepcionEquipo
   - Delete:NotaSalidaEquipo
   - Delete:NotaRecepcionEquipo
   - Delete:MantenimientoEquipo
-  - Restore:AsignacionEquipo
   - Restore:AsignacionCargador
   - Restore:EntregaEquipo
   - Restore:RecepcionEquipo
   - Restore:NotaSalidaEquipo
   - Restore:NotaRecepcionEquipo
   - Restore:MantenimientoEquipo
-  - ForceDelete:AsignacionEquipo
   - ForceDelete:AsignacionCargador
   - ForceDelete:EntregaEquipo
   - ForceDelete:RecepcionEquipo

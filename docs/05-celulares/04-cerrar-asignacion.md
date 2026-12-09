@@ -1,6 +1,6 @@
 ---
 titulo: Cerrar una asignación
-permiso: Update:AsigCelular
+permiso: Create:RecepcionCelular
 resumen: Poner fecha de fin cuando el usuario deja el celular.
 ---
 
