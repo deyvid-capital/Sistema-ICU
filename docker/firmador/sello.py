@@ -24,6 +24,7 @@ ALTO_LOGO = 35
 TAMANO_LETRA = 9.5
 INTERLINEADO = 1.4
 COLOR_TEXTO = HexColor("#1F3A8A")
+COLOR_FONDO = HexColor("#FFFFFF")
 FUENTE_TITULO = "Times-Bold"
 FUENTE_TEXTO = "Times-Roman"
 TITULO = "Firmado digitalmente por:"
@@ -74,6 +75,9 @@ def dibujar_sello(datos: DatosSello, logo: bytes | None) -> bytes:
 
     salida = io.BytesIO()
     c = canvas.Canvas(salida, pagesize=(ancho, alto))
+
+    c.setFillColor(COLOR_FONDO)
+    c.rect(0, 0, ancho, alto, stroke=0, fill=1)
 
     y = alto - 2
     if logo:
