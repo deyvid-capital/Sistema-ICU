@@ -2,21 +2,28 @@
 
 namespace App\Filament\Resources\EntregaEquipos\Schemas;
 
+use App\Enums\AccesorioEquipo;
+use App\Enums\EstadoEquipo;
 use App\Filament\Forms\Selectores;
+use App\Filament\Resources\Concerns\CamposDeAsignacion;
 use App\Filament\Resources\Concerns\ConfiguresFormularioEquipoNumeroField;
-use App\Models\AsignacionEquipo;
 use App\Models\EntregaEquipo;
-use App\Rules\NotTrashed;
-use Filament\Forms\Components\DatePicker;
+use App\Services\Asignaciones\AsignacionesEquipo;
+use Closure;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Illuminate\Validation\Rules\Unique;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
+/**
+ * Entrega de un equipo: un solo formulario que abre la asignación.
+ * El equipo y el usuario se eligen al crear y ya no se cambian.
+ */
 class EntregaEquipoForm
 {
     use ConfiguresFormularioEquipoNumeroField;
@@ -26,43 +33,40 @@ class EntregaEquipoForm
         return $schema
             ->components([
                 Section::make('Formulario de entrega')
-                    ->description('Registra la entrega de un equipo asociada a una asignación activa.')
+                    ->description('Al guardar, el equipo queda asignado al usuario desde la fecha de entrega.')
                     ->icon(Heroicon::OutlinedArrowUpTray)
                     ->columnSpanFull()
                     ->schema([
                         Grid::make(2)
                             ->schema([
-                                Selectores::asignacionEquipo()
+                                CamposDeAsignacion::usuario(AsignacionesEquipo::class),
+                                Selectores::equipo(
+                                    modifyQueryUsing: fn (Builder $query, ?Model $record): Builder => $record === null
+                                        ? $query->where('estado', EstadoEquipo::SinAsignar)
+                                        : $query->withTrashed(),
+                                )
                                     ->required()
-                                    ->rule(new NotTrashed(AsignacionEquipo::class))
-                                    ->unique(
-                                        table: 'entregas_equipos',
-                                        column: 'asignacion_id',
-                                        ignoreRecord: true,
-                                        modifyRuleUsing: fn (Unique $rule): Unique => $rule->whereNull('deleted_at'),
-                                    )
-                                    ->columnSpanFull(),
-                                static::formularioEquipoNumeroField(EntregaEquipo::class, 'entregas_equipos'),
-                                DatePicker::make('fecha')
-                                    ->label('Fecha')
-                                    ->default(now())
-                                    ->required()
+                                    ->helperText(fn (?Model $record): ?string => $record === null
+                                        ? 'Solo se listan equipos «Sin asignar». Busca por service tag o nombre.'
+                                        : null)
+                                    ->disabledOn('edit')
+                                    ->dehydrated(fn (?Model $record): bool => $record === null)
                                     ->live()
-                                    ->afterStateUpdated(
-                                        static::syncFormularioEquipoNumeroOnFechaChange(EntregaEquipo::class),
+                                    ->rule(
+                                        fn (): Closure => CamposDeAsignacion::regla(fn (mixed $valor): ?string => app(AsignacionesEquipo::class)->errorDispositivo($valor)),
+                                        fn (?Model $record): bool => $record === null,
                                     ),
-                                Toggle::make('mouse')
-                                    ->label('Mouse')
-                                    ->default(false)
-                                    ->inline(false),
-                                Toggle::make('cooler')
-                                    ->label('Cooler')
-                                    ->default(false)
-                                    ->inline(false),
-                                Toggle::make('audifonos')
-                                    ->label('Audífonos')
-                                    ->default(false)
-                                    ->inline(false),
+                                static::formularioEquipoNumeroField(EntregaEquipo::class, 'entregas_equipos'),
+                                CamposDeAsignacion::fechaEntrega(
+                                    AsignacionesEquipo::class,
+                                    static::syncFormularioEquipoNumeroOnFechaChange(EntregaEquipo::class),
+                                ),
+                                CheckboxList::make('accesorios')
+                                    ->label('Accesorios entregados')
+                                    ->options(AccesorioEquipo::class)
+                                    ->default([])
+                                    ->columns(3)
+                                    ->columnSpanFull(),
                                 Textarea::make('observaciones')
                                     ->label('Observaciones')
                                     ->nullable()
@@ -70,7 +74,6 @@ class EntregaEquipoForm
                                     ->maxLength(500)
                                     ->helperText('Máximo 500 caracteres')
                                     ->columnSpanFull(),
-
                                 RichEditor::make('nota')
                                     ->label('Nota')
                                     ->columnSpanFull()

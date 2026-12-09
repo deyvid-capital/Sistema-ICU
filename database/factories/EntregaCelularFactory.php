@@ -16,12 +16,15 @@ class EntregaCelularFactory extends Factory
     /**
      * @return array<string, mixed>
      */
+    /**
+     * La fecha de la entrega es la fecha de alta de su asignación.
+     */
     public function definition(): array
     {
         return [
-            'asignacion_cel_id' => AsigCelular::factory(),
+            'asignacion_id' => AsigCelular::factory(),
             'numero' => fake()->unique()->numerify('###-2026'),
-            'fecha' => fake()->date(),
+            'fecha' => fn (array $attributes) => AsigCelular::query()->find($attributes['asignacion_id'])?->fecha_inicio ?? today(),
             'nota' => fake()->optional()->paragraph(),
             'observaciones' => fake()->optional()->sentence(),
         ];

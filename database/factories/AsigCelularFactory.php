@@ -22,8 +22,18 @@ class AsigCelularFactory extends Factory
         return [
             'celular_id' => Celular::factory(),
             'usuario_id' => User::factory(),
-            'fecha_ini' => fake()->date(),
+            'fecha_inicio' => fake()->dateTimeBetween('-1 year', '-1 month')->format('Y-m-d'),
             'fecha_fin' => null,
         ];
+    }
+
+    /**
+     * Asignación ya recibida (sin crear la recepción; ver RecepcionCelularFactory).
+     */
+    public function cerrada(?string $fechaFin = null): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'fecha_fin' => $fechaFin ?? fake()->dateTimeBetween($attributes['fecha_inicio'], 'now')->format('Y-m-d'),
+        ]);
     }
 }

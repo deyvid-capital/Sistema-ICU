@@ -3,61 +3,68 @@
 namespace Tests\Feature;
 
 use App\Enums\EstadoEquipo;
-use App\Filament\Resources\AsignacionEquipos\AsignacionEquipoWorkflow;
-use App\Models\AsignacionEquipo;
+use App\Models\EntregaEquipo;
 use App\Models\Equipo;
 use App\Models\User;
+use App\Services\Asignaciones\AsignacionesEquipo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/**
+ * El estado del equipo lo mantiene el gestor de entregas y recepciones
+ * (antes AsignacionEquipoWorkflow).
+ */
 class AsignacionEquipoWorkflowTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_detects_active_equipo_assignment(): void
+    private function gestor(): AsignacionesEquipo
     {
-        $equipo = Equipo::factory()->create(['estado' => EstadoEquipo::Asignado]);
-        $usuario = User::factory()->create();
-
-        AsignacionEquipo::factory()->create([
-            'service_tag' => $equipo->service_tag,
-            'usuario_id' => $usuario->id,
-            'fecha_fin' => null,
-        ]);
-
-        $this->assertNotNull(AsignacionEquipoWorkflow::asignacionActivaDelEquipo($equipo->service_tag));
+        return app(AsignacionesEquipo::class);
     }
 
-    public function test_rejects_blocked_equipo(): void
+    private function entregar(Equipo $equipo): EntregaEquipo
     {
-        $equipo = Equipo::factory()->create(['estado' => EstadoEquipo::EnMantenimiento]);
+        return $this->gestor()->entregar($equipo->service_tag, User::factory()->create()->id, [
+            'fecha' => now()->subDays(5)->toDateString(),
+        ]);
+    }
 
-        $this->assertTrue(AsignacionEquipoWorkflow::equipoEstaBloqueado($equipo));
+    public function test_detects_active_equipo_assignment(): void
+    {
+        $equipo = Equipo::factory()->create(['estado' => EstadoEquipo::SinAsignar]);
+        $entrega = $this->entregar($equipo);
+
+        $this->assertTrue($this->gestor()->asignacionActiva($equipo->service_tag)->is($entrega->asignacion));
     }
 
     public function test_updates_estado_to_asignado(): void
     {
         $equipo = Equipo::factory()->create(['estado' => EstadoEquipo::SinAsignar]);
 
-        AsignacionEquipoWorkflow::actualizarEstadoEquipo($equipo->service_tag);
+        $this->entregar($equipo);
 
         $this->assertSame(EstadoEquipo::Asignado, $equipo->fresh()->estado);
     }
 
-    public function test_updates_estado_to_sin_asignar_when_closed_and_no_other_active(): void
+    public function test_updates_estado_to_sin_asignar_when_received(): void
     {
-        $equipo = Equipo::factory()->create(['estado' => EstadoEquipo::Asignado]);
+        $equipo = Equipo::factory()->create(['estado' => EstadoEquipo::SinAsignar]);
+        $entrega = $this->entregar($equipo);
 
-        AsignacionEquipoWorkflow::actualizarEstadoEquipo($equipo->service_tag, cerrada: true);
+        $this->gestor()->recibir($entrega->asignacion, ['fecha' => now()->toDateString()]);
 
         $this->assertSame(EstadoEquipo::SinAsignar, $equipo->fresh()->estado);
+        $this->assertNull($this->gestor()->asignacionActiva($equipo->service_tag));
     }
 
     public function test_does_not_change_estado_when_blocked(): void
     {
-        $equipo = Equipo::factory()->create(['estado' => EstadoEquipo::Resguardo]);
+        $equipo = Equipo::factory()->create(['estado' => EstadoEquipo::SinAsignar]);
+        $entrega = $this->entregar($equipo);
+        $equipo->fresh()->update(['estado' => EstadoEquipo::Resguardo]);
 
-        AsignacionEquipoWorkflow::actualizarEstadoEquipo($equipo->service_tag);
+        $this->gestor()->recibir($entrega->asignacion, ['fecha' => now()->toDateString()]);
 
         $this->assertSame(EstadoEquipo::Resguardo, $equipo->fresh()->estado);
     }

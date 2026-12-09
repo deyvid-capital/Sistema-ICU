@@ -18,6 +18,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 class RecepcionCelularResource extends Resource
@@ -77,5 +78,23 @@ class RecepcionCelularResource extends Resource
             'view' => ViewRecepcionCelular::route('/{record}'),
             'edit' => EditRecepcionCelular::route('/{record}/edit'),
         ];
+    }
+
+    /**
+     * Con el PDF firmado o en firma digital el documento queda cerrado.
+     */
+    public static function canEdit(Model $record): bool
+    {
+        return parent::canEdit($record) && ! $record->estaBloqueadoPorFirma();
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return parent::canDelete($record) && ! $record->estaBloqueadoPorFirma();
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return false;
     }
 }

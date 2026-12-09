@@ -2,6 +2,7 @@
 
 namespace App\Services\Movimientos;
 
+use App\Enums\OrigenRecepcion;
 use App\Filament\Resources\AsignacionCargadors\AsignacionCargadorWorkflow;
 use App\Models\AccesoDaza;
 use App\Models\AccesoInternet;
@@ -18,7 +19,8 @@ use App\Models\Movimiento;
 use App\Models\SoftwareExc;
 use App\Models\SoftwareUsuario;
 use App\Models\UsuarioFortitoken;
-use App\Services\SincronizarAsignacionEquipo;
+use App\Services\Asignaciones\AsignacionesCelular;
+use App\Services\Asignaciones\AsignacionesEquipo;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
@@ -26,7 +28,8 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Da de baja todo lo que un colaborador tiene asignado: desactiva sus accesos
- * y cierra con `fecha_fin` sus asignaciones de equipo, celular y cargador.
+ * registra la recepción automática de sus equipos y celulares y cierra con
+ * `fecha_fin` sus asignaciones de cargador.
  *
  * La cascada es unidireccional: un Alta posterior no reactiva nada por sí sola
  * (existe la acción manual «Reasignar todo», ver ReasignarTrasReingreso), y eliminar
@@ -53,7 +56,10 @@ class ProcesarBajaColaborador
         AccUdCompartida::class,
     ];
 
-    public function __construct(private SincronizarAsignacionEquipo $sincronizador) {}
+    public function __construct(
+        private AsignacionesEquipo $equipos,
+        private AsignacionesCelular $celulares,
+    ) {}
 
     public function paraMovimiento(Movimiento $movimiento): ResumenBajaColaborador
     {
@@ -125,8 +131,8 @@ class ProcesarBajaColaborador
     }
 
     /**
-     * Se itera porque cada equipo debe pasar por SincronizarAsignacionEquipo,
-     * que respeta los estados Mantenimiento / Resguardo / Baja del equipo.
+     * Cada equipo recibe su recepción automática (origen «baja del colaborador»);
+     * el gestor respeta los estados Mantenimiento / Resguardo / Baja del equipo.
      *
      * @return array{equipos: int, cargadores: int}
      */
@@ -141,8 +147,7 @@ class ProcesarBajaColaborador
         $serviceTags = [];
 
         foreach ($asignaciones as $asignacion) {
-            $asignacion->update(['fecha_fin' => $this->fechaCierre($fechaBaja, $asignacion->fecha_inicio)]);
-            $this->sincronizador->sincronizarEstadoEquipo($asignacion);
+            $this->equipos->cerrarAutomaticamente($asignacion, $fechaBaja, OrigenRecepcion::BajaColaborador);
             $serviceTags[] = $asignacion->service_tag;
         }
 
@@ -189,7 +194,7 @@ class ProcesarBajaColaborador
             ->get();
 
         foreach ($asignaciones as $asignacion) {
-            $asignacion->update(['fecha_fin' => $this->fechaCierre($fechaBaja, $asignacion->fecha_ini)]);
+            $this->celulares->cerrarAutomaticamente($asignacion, $fechaBaja, OrigenRecepcion::BajaColaborador);
         }
 
         return $asignaciones->count();

@@ -78,7 +78,7 @@ class Celular extends Model
     {
         return $this->hasOne(AsigCelular::class, 'celular_id', 'id')
             ->whereNull('fecha_fin')
-            ->latest('fecha_ini');
+            ->latest('fecha_inicio');
     }
 
     /**

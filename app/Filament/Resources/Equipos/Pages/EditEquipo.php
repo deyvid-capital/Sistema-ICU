@@ -76,9 +76,9 @@ class EditEquipo extends EditRecord
 
         Notification::make()
             ->success()
-            ->title('Asignación terminada')
-            ->body('Se terminó la asignación de '.CambiarEstadoEquipo::descripcionAsignacion($cerrada)
-                .' con fecha '.$cerrada->fecha_fin->format('d/m/Y').'.')
+            ->title('Recepción registrada')
+            ->body('Se registró la recepción automática del equipo (entregado a '.CambiarEstadoEquipo::descripcionAsignacion($cerrada)
+                .') con fecha '.$cerrada->fecha_fin->format('d/m/Y').'.')
             ->send();
     }
 

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\CelularFormularioPdfTipo;
+use App\Models\Concerns\EsDocumentoDeAsignacion;
 use App\Models\Concerns\HasDocumentoOficialCelularPdf;
 use App\Models\Concerns\LogsIcuActivity;
 use Database\Factories\EntregaCelularFactory;
@@ -11,18 +12,23 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 
+/**
+ * Formulario de entrega de un celular. Al registrarla se abre la asignación
+ * (App\Services\Asignaciones\AsignacionesCelular::entregar).
+ */
 class EntregaCelular extends Model
 {
     /** @use HasFactory<EntregaCelularFactory> */
-    use HasDocumentoOficialCelularPdf;
+    use EsDocumentoDeAsignacion;
 
+    use HasDocumentoOficialCelularPdf;
     use HasFactory;
     use LogsIcuActivity;
 
     protected $table = 'entregas_celulares';
 
     protected $fillable = [
-        'asignacion_cel_id',
+        'asignacion_id',
         'numero',
         'fecha',
         'nota',
@@ -36,25 +42,16 @@ class EntregaCelular extends Model
         ];
     }
 
-    /**
-     * Get the phone assignment that owns the delivery.
-     */
     public function asignacion(): BelongsTo
     {
-        return $this->belongsTo(AsigCelular::class, 'asignacion_cel_id');
+        return $this->belongsTo(AsigCelular::class, 'asignacion_id');
     }
 
-    /**
-     * Get all of the delivery's PDF files.
-     */
     public function pdfs(): MorphMany
     {
         return $this->morphMany(PdfCelular::class, 'documento');
     }
 
-    /**
-     * Get all of the delivery's signers.
-     */
     public function firmantes(): MorphMany
     {
         return $this->morphMany(Firmante::class, 'documento');

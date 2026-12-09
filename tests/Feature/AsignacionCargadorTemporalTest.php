@@ -7,10 +7,11 @@ use App\Enums\EstadoEquipo;
 use App\Enums\ModoAsignacionCargador;
 use App\Exceptions\EquipoOrigenConUsuarioException;
 use App\Filament\Resources\AsignacionCargadors\AsignacionCargadorWorkflow;
-use App\Filament\Resources\AsignacionEquipos\AsignacionEquipoResource;
+use App\Filament\Resources\EntregaEquipos\EntregaEquipoResource;
 use App\Models\AsignacionCargador;
 use App\Models\AsignacionEquipo;
 use App\Models\Cargador;
+use App\Models\EntregaEquipo;
 use App\Models\Equipo;
 use App\Models\User;
 use App\Services\MovimientoCargador;
@@ -72,6 +73,7 @@ class AsignacionCargadorTemporalTest extends TestCase
             'usuario_id' => $usuario->id,
             'fecha_fin' => null,
         ]);
+        $entrega = EntregaEquipo::factory()->create(['asignacion_id' => $asignacionUsuario->id]);
 
         try {
             app(MovimientoCargador::class)->prestarOCeder(
@@ -91,7 +93,7 @@ class AsignacionCargadorTemporalTest extends TestCase
         $this->assertNotNull($notification);
         $this->assertStringContainsString('Ana Ruiz', (string) data_get($notification->data, 'body'));
         $this->assertSame(
-            AsignacionEquipoResource::getUrl('view', ['record' => $asignacionUsuario]),
+            EntregaEquipoResource::getUrl('view', ['record' => $entrega]),
             data_get($notification->data, 'actions.0.url'),
         );
     }

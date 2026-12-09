@@ -3,6 +3,7 @@
 namespace Tests\Unit\Services\Formularios;
 
 use App\Models\EntregaEquipo;
+use App\Models\NotaRecepcionEquipo;
 use App\Models\RecepcionEquipo;
 use App\Services\Formularios\FormularioEquipoNumeroGenerator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -33,14 +34,26 @@ class FormularioEquipoNumeroGeneratorTest extends TestCase
         $this->assertSame('006-2026', $generator->next(RecepcionEquipo::class, 2026));
     }
 
+    /**
+     * Las entregas ya no tienen papelera; las notas de recepción sí, y sus
+     * números eliminados siguen contando para no repetirse.
+     */
     public function test_it_includes_soft_deleted_numbers_in_sequence(): void
+    {
+        $nota = NotaRecepcionEquipo::factory()->create(['numero' => '001-2026']);
+        $nota->delete();
+
+        $generator = app(FormularioEquipoNumeroGenerator::class);
+
+        $this->assertSame('002-2026', $generator->next(NotaRecepcionEquipo::class, 2026));
+    }
+
+    public function test_a_deleted_entrega_frees_its_number(): void
     {
         $entrega = EntregaEquipo::factory()->create(['numero' => '001-2026']);
         $entrega->delete();
 
-        $generator = app(FormularioEquipoNumeroGenerator::class);
-
-        $this->assertSame('002-2026', $generator->next(EntregaEquipo::class, 2026));
+        $this->assertSame('001-2026', app(FormularioEquipoNumeroGenerator::class)->next(EntregaEquipo::class, 2026));
     }
 
     public function test_it_validates_format_and_resuggest_rules(): void

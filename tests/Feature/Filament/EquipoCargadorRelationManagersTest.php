@@ -18,6 +18,7 @@ use App\Models\AsignacionCargador;
 use App\Models\Cargador;
 use App\Models\Equipo;
 use App\Models\User;
+use App\Services\Asignaciones\AsignacionesEquipo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Livewire;
@@ -40,27 +41,22 @@ class EquipoCargadorRelationManagersTest extends TestCase
         $this->actingAs(User::factory()->create());
     }
 
-    public function test_creating_an_asignacion_through_equipo_usuario_relation_manager_sets_service_tag_and_syncs_estado(): void
+    /**
+     * Desde el equipo las entregas solo se consultan: se registran en «Entregas de equipo».
+     */
+    public function test_equipo_usuario_relation_manager_lists_deliveries_read_only(): void
     {
         $equipo = Equipo::factory()->create(['estado' => EstadoEquipo::SinAsignar]);
-        $user = User::factory()->create();
+        $entrega = app(AsignacionesEquipo::class)->entregar($equipo->service_tag, User::factory()->create()->id, ['fecha' => now()->subDay()->toDateString()]);
 
         Livewire::test(AsignacionesUsuarioRelationManager::class, [
             'ownerRecord' => $equipo,
             'pageClass' => EditEquipo::class,
         ])
-            ->callTableAction('create', data: [
-                'usuario_id' => $user->id,
-                'fecha_inicio' => now()->toDateString(),
-            ])
-            ->assertHasNoTableActionErrors();
-
-        $this->assertDatabaseHas('asignaciones_equipos', [
-            'service_tag' => $equipo->service_tag,
-            'usuario_id' => $user->id,
-        ]);
-
-        $this->assertSame(EstadoEquipo::Asignado, $equipo->fresh()->estado);
+            ->assertCanSeeTableRecords([$entrega->asignacion])
+            ->assertTableActionDoesNotExist('create')
+            ->assertTableActionDoesNotExist('edit')
+            ->assertTableActionDoesNotExist('delete');
     }
 
     /**
@@ -103,26 +99,18 @@ class EquipoCargadorRelationManagersTest extends TestCase
         $this->assertSame(EstadoCargador::Asignado, $cargador->fresh()->estado);
     }
 
-    public function test_creating_an_asignacion_through_user_equipo_relation_manager_sets_usuario_id_and_syncs_estado(): void
+    public function test_user_equipo_relation_manager_lists_deliveries_read_only(): void
     {
         $user = User::factory()->create();
         $equipo = Equipo::factory()->create(['estado' => EstadoEquipo::SinAsignar]);
+        $entrega = app(AsignacionesEquipo::class)->entregar($equipo->service_tag, $user->id, ['fecha' => now()->subDay()->toDateString()]);
 
         Livewire::test(AsignacionesEquipoRelationManager::class, [
             'ownerRecord' => $user,
             'pageClass' => ManageUserRecursos::class,
         ])
-            ->callTableAction('create', data: [
-                'service_tag' => $equipo->service_tag,
-                'fecha_inicio' => now()->toDateString(),
-            ])
-            ->assertHasNoTableActionErrors();
-
-        $this->assertDatabaseHas('asignaciones_equipos', [
-            'usuario_id' => $user->id,
-            'service_tag' => $equipo->service_tag,
-        ]);
-
-        $this->assertSame(EstadoEquipo::Asignado, $equipo->fresh()->estado);
+            ->assertCanSeeTableRecords([$entrega->asignacion])
+            ->assertTableActionDoesNotExist('create')
+            ->assertTableActionDoesNotExist('edit');
     }
 }

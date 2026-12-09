@@ -134,14 +134,19 @@ class FirmaEnModulosTest extends TestCase
         Bus::assertDispatched(GenerateEquipoFormularioPdfJob::class, fn (GenerateEquipoFormularioPdfJob $job): bool => $job->record->is($sinFirma) && ! $job->reemplazarFirmado);
     }
 
-    public function test_guardar_y_generar_no_regenera_un_firmado(): void
+    /**
+     * Una entrega con PDF firmado queda cerrada: ni siquiera se abre su edición,
+     * así que tampoco se puede «Guardar y generar PDF».
+     */
+    public function test_una_entrega_firmada_no_se_puede_editar_ni_regenerar_al_guardar(): void
     {
         Bus::fake([GenerateEquipoFormularioPdfJob::class]);
         $firmada = $this->entregaConPdf(EstadoFirmaOrigen::Firmado);
 
+        $this->assertFalse(EntregaEquipoResource::canEdit($firmada));
+
         Livewire::test(EditEntregaEquipo::class, ['record' => $firmada->getKey()])
-            ->call('saveAndGeneratePdf')
-            ->assertNotified('Se guardaron los cambios, pero el PDF no se regeneró');
+            ->assertForbidden();
 
         Bus::assertNotDispatched(GenerateEquipoFormularioPdfJob::class);
     }

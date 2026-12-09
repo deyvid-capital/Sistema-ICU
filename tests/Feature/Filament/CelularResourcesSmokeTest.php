@@ -64,18 +64,20 @@ class CelularResourcesSmokeTest extends TestCase
     {
         $asignacion = AsigCelular::factory()->create();
         $entrega = EntregaCelular::factory()->create([
-            'asignacion_cel_id' => $asignacion->id,
+            'asignacion_id' => $asignacion->id,
             'numero' => '010-2026',
         ]);
 
         Livewire::test(ListEntregaCelulars::class)
             ->assertCanSeeTableRecords([$entrega]);
 
-        $otraAsignacion = AsigCelular::factory()->create();
+        $celular = Celular::factory()->create();
+        $usuario = User::factory()->create();
 
         Livewire::test(CreateEntregaCelular::class)
             ->fillForm([
-                'asignacion_cel_id' => $otraAsignacion->id,
+                'celular_id' => $celular->id,
+                'usuario_id' => $usuario->id,
                 'numero' => '011-2026',
                 'fecha' => now()->toDateString(),
                 'observaciones' => 'OK',
@@ -85,7 +87,7 @@ class CelularResourcesSmokeTest extends TestCase
             ->assertHasNoFormErrors();
 
         $this->assertDatabaseHas('entregas_celulares', [
-            'asignacion_cel_id' => $otraAsignacion->id,
+            'asignacion_id' => AsigCelular::query()->where('celular_id', $celular->id)->value('id'),
             'numero' => '011-2026',
         ]);
     }

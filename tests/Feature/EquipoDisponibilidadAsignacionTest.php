@@ -3,101 +3,65 @@
 namespace Tests\Feature;
 
 use App\Enums\EstadoEquipo;
-use App\Models\AsignacionEquipo;
 use App\Models\Equipo;
 use App\Models\User;
-use App\Rules\EquipoDisponibleParaAsignacion;
+use App\Services\Asignaciones\AsignacionesEquipo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Validator;
 use Tests\TestCase;
 
+/**
+ * Qué equipos se pueden entregar (antes la regla EquipoDisponibleParaAsignacion).
+ */
 class EquipoDisponibilidadAsignacionTest extends TestCase
 {
     use RefreshDatabase;
 
+    private function error(Equipo $equipo): ?string
+    {
+        return app(AsignacionesEquipo::class)->errorDispositivo($equipo->service_tag);
+    }
+
     public function test_rejects_equipment_in_maintenance(): void
     {
-        $equipo = Equipo::factory()->create([
-            'estado' => EstadoEquipo::EnMantenimiento,
-        ]);
+        $equipo = Equipo::factory()->create(['estado' => EstadoEquipo::EnMantenimiento]);
 
-        $validator = Validator::make(
-            ['service_tag' => $equipo->service_tag],
-            ['service_tag' => [new EquipoDisponibleParaAsignacion]],
-        );
-
-        $this->assertTrue($validator->fails());
-        $this->assertStringContainsString('En mantenimiento', $validator->errors()->first('service_tag'));
+        $this->assertStringContainsString('En mantenimiento', (string) $this->error($equipo));
     }
 
     public function test_rejects_equipment_in_resguardo(): void
     {
-        $equipo = Equipo::factory()->create([
-            'estado' => EstadoEquipo::Resguardo,
-        ]);
+        $equipo = Equipo::factory()->create(['estado' => EstadoEquipo::Resguardo]);
 
-        $validator = Validator::make(
-            ['service_tag' => $equipo->service_tag],
-            ['service_tag' => [new EquipoDisponibleParaAsignacion]],
-        );
-
-        $this->assertTrue($validator->fails());
-        $this->assertStringContainsString('Resguardo', $validator->errors()->first('service_tag'));
+        $this->assertStringContainsString('Resguardo', (string) $this->error($equipo));
     }
 
-    public function test_rejects_equipment_with_open_assignment_without_end_date(): void
+    public function test_rejects_equipment_already_delivered_and_says_to_whom(): void
     {
-        $equipo = Equipo::factory()->create([
-            'estado' => EstadoEquipo::SinAsignar,
-        ]);
+        $equipo = Equipo::factory()->create(['estado' => EstadoEquipo::SinAsignar]);
+        $usuario = User::factory()->create(['name' => 'Ana Ruiz']);
+        app(AsignacionesEquipo::class)->entregar($equipo->service_tag, $usuario->id, ['fecha' => now()->subDay()->toDateString()]);
 
-        AsignacionEquipo::factory()->create([
-            'service_tag' => $equipo->service_tag,
-            'usuario_id' => User::factory(),
-            'fecha_fin' => null,
-        ]);
+        $error = (string) $this->error($equipo->fresh());
 
-        $validator = Validator::make(
-            ['service_tag' => $equipo->service_tag],
-            ['service_tag' => [new EquipoDisponibleParaAsignacion]],
-        );
-
-        $this->assertTrue($validator->fails());
-        $this->assertStringContainsString('sin fecha de fin', $validator->errors()->first('service_tag'));
+        $this->assertStringContainsString('Ana Ruiz', $error);
+        $this->assertStringContainsString('Registra su recepción', $error);
     }
 
-    public function test_allows_available_equipment_with_closed_previous_assignment(): void
+    public function test_allows_available_equipment_with_received_previous_delivery(): void
     {
-        $equipo = Equipo::factory()->create([
-            'estado' => EstadoEquipo::SinAsignar,
-        ]);
+        $equipo = Equipo::factory()->create(['estado' => EstadoEquipo::SinAsignar]);
+        $entrega = app(AsignacionesEquipo::class)->entregar($equipo->service_tag, User::factory()->create()->id, ['fecha' => now()->subDays(5)->toDateString()]);
+        app(AsignacionesEquipo::class)->recibir($entrega->asignacion, ['fecha' => now()->subDay()->toDateString()]);
 
-        AsignacionEquipo::factory()->create([
-            'service_tag' => $equipo->service_tag,
-            'usuario_id' => User::factory(),
-            'fecha_fin' => now()->subDay()->toDateString(),
-        ]);
-
-        $validator = Validator::make(
-            ['service_tag' => $equipo->service_tag],
-            ['service_tag' => [new EquipoDisponibleParaAsignacion]],
-        );
-
-        $this->assertFalse($validator->fails());
+        $this->assertNull($this->error($equipo->fresh()));
     }
 
-    public function test_rejects_equipment_already_asignado(): void
+    public function test_rejects_trashed_or_missing_equipment(): void
     {
-        $equipo = Equipo::factory()->create([
-            'estado' => EstadoEquipo::Asignado,
-        ]);
+        $equipo = Equipo::factory()->create(['estado' => EstadoEquipo::SinAsignar]);
+        $equipo->delete();
 
-        $validator = Validator::make(
-            ['service_tag' => $equipo->service_tag],
-            ['service_tag' => [new EquipoDisponibleParaAsignacion]],
-        );
-
-        $this->assertTrue($validator->fails());
-        $this->assertStringContainsString('Asignado', $validator->errors()->first('service_tag'));
+        $this->assertStringContainsString('papelera', (string) $this->error($equipo));
+        $this->assertNotNull(app(AsignacionesEquipo::class)->errorDispositivo('NO-EXISTE'));
     }
 }

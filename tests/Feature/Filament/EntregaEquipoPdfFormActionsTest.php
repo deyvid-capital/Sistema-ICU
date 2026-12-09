@@ -2,13 +2,15 @@
 
 namespace Tests\Feature\Filament;
 
+use App\Enums\AccesorioEquipo;
 use App\Enums\EquipoFormularioPdfTipo;
+use App\Enums\EstadoEquipo;
 use App\Filament\Resources\EntregaEquipos\EntregaEquipoResource;
 use App\Filament\Resources\EntregaEquipos\Pages\CreateEntregaEquipo;
 use App\Filament\Resources\EntregaEquipos\Pages\EditEntregaEquipo;
 use App\Jobs\GenerateEquipoFormularioPdfJob;
-use App\Models\AsignacionEquipo;
 use App\Models\EntregaEquipo;
+use App\Models\Equipo;
 use App\Models\PdfEquipo;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -37,16 +39,13 @@ class EntregaEquipoPdfFormActionsTest extends TestCase
     {
         Bus::fake([GenerateEquipoFormularioPdfJob::class]);
 
-        $asignacion = AsignacionEquipo::factory()->create();
-
         Livewire::test(CreateEntregaEquipo::class)
             ->fillForm([
-                'asignacion_id' => $asignacion->id,
+                'usuario_id' => User::factory()->create()->id,
+                'service_tag' => Equipo::factory()->create(['estado' => EstadoEquipo::SinAsignar])->service_tag,
                 'numero' => '010-2026',
                 'fecha' => now()->toDateString(),
-                'mouse' => false,
-                'cooler' => false,
-                'audifonos' => false,
+                'accesorios' => [],
             ])
             ->call('createAndGeneratePdf')
             ->assertHasNoFormErrors();
@@ -66,16 +65,13 @@ class EntregaEquipoPdfFormActionsTest extends TestCase
     {
         Bus::fake([GenerateEquipoFormularioPdfJob::class]);
 
-        $asignacion = AsignacionEquipo::factory()->create();
-
         Livewire::test(CreateEntregaEquipo::class)
             ->fillForm([
-                'asignacion_id' => $asignacion->id,
+                'usuario_id' => User::factory()->create()->id,
+                'service_tag' => Equipo::factory()->create(['estado' => EstadoEquipo::SinAsignar])->service_tag,
                 'numero' => '011-2026',
                 'fecha' => now()->toDateString(),
-                'mouse' => false,
-                'cooler' => false,
-                'audifonos' => false,
+                'accesorios' => [],
             ])
             ->call('create')
             ->assertHasNoFormErrors();
@@ -89,17 +85,17 @@ class EntregaEquipoPdfFormActionsTest extends TestCase
 
         $entrega = EntregaEquipo::factory()->create([
             'numero' => '012-2026',
-            'mouse' => false,
+            'accesorios' => [],
         ]);
 
         Livewire::test(EditEntregaEquipo::class, ['record' => $entrega->getKey()])
             ->fillForm([
-                'mouse' => true,
+                'accesorios' => [AccesorioEquipo::Mouse->value],
             ])
             ->call('saveAndGeneratePdf')
             ->assertHasNoFormErrors();
 
-        $this->assertTrue($entrega->fresh()->mouse);
+        $this->assertTrue($entrega->fresh()->incluyeAccesorio(AccesorioEquipo::Mouse));
 
         Bus::assertDispatched(
             GenerateEquipoFormularioPdfJob::class,

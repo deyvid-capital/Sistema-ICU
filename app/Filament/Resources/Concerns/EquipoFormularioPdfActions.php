@@ -4,9 +4,7 @@ namespace App\Filament\Resources\Concerns;
 
 use App\Enums\EquipoFormularioPdfTipo;
 use App\Jobs\GenerateEquipoFormularioPdfJob;
-use App\Models\AsignacionEquipo;
 use App\Models\Concerns\HasDocumentoOficialPdf;
-use App\Models\EntregaEquipo;
 use App\Models\User;
 use App\Services\Firma\DocumentosEnFirma;
 use Closure;
@@ -51,21 +49,6 @@ class EquipoFormularioPdfActions
         $resolveDocument ??= fn (Model $record): Model => $record;
 
         return fn (Model $record): mixed => self::documentoOficial($resolveDocument($record));
-    }
-
-    /**
-     * Acciones PDF del formulario de entrega asociado a una asignación.
-     *
-     * @return array<int, Action>
-     */
-    public static function makeForAsignacionEntrega(): array
-    {
-        return self::make(
-            EquipoFormularioPdfTipo::Entrega,
-            fn (Model $record): ?EntregaEquipo => $record instanceof AsignacionEquipo
-                ? $record->entrega
-                : null,
-        );
     }
 
     /**

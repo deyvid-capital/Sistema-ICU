@@ -18,9 +18,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 use UnitEnum;
 
 class RecepcionEquipoResource extends Resource
@@ -82,16 +80,21 @@ class RecepcionEquipoResource extends Resource
         ];
     }
 
-    public static function getRecordRouteBindingEloquentQuery(): Builder
-    {
-        return parent::getRecordRouteBindingEloquentQuery()
-            ->withoutGlobalScopes([
-                SoftDeletingScope::class,
-            ]);
-    }
-
+    /**
+     * Con el PDF firmado o en firma digital el documento queda cerrado.
+     */
     public static function canEdit(Model $record): bool
     {
-        return parent::canEdit($record) && ! $record->trashed();
+        return parent::canEdit($record) && ! $record->estaBloqueadoPorFirma();
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return parent::canDelete($record) && ! $record->estaBloqueadoPorFirma();
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return false;
     }
 }

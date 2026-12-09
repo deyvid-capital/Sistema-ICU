@@ -16,8 +16,8 @@ class AsigCelularObserver
     public function created(AsigCelular $asignacion): void
     {
         NotifyAdmins::dispatch(
-            title: 'Asignación de celular registrada',
-            body: "Celular #{$asignacion->celular_id} asignado a {$this->usuario($asignacion)} por {$this->actor()}.",
+            title: 'Nueva entrega de celular',
+            body: "Celular #{$asignacion->celular_id} entregado a {$this->usuario($asignacion)} por {$this->actor()}.",
             icon: 'heroicon-o-device-phone-mobile',
             color: 'info',
             severity: CriticalEventNotification::SEVERIDAD_MEDIA,
@@ -27,8 +27,8 @@ class AsigCelularObserver
     public function deleted(AsigCelular $asignacion): void
     {
         NotifyAdmins::dispatch(
-            title: 'Asignación de celular eliminada',
-            body: "Se eliminó la asignación del celular #{$asignacion->celular_id} ({$this->usuario($asignacion)}) — por {$this->actor()}.",
+            title: 'Entrega de celular eliminada',
+            body: "Se eliminó la entrega del celular #{$asignacion->celular_id} ({$this->usuario($asignacion)}) — por {$this->actor()}.",
             icon: 'heroicon-o-trash',
             color: 'danger',
             severity: CriticalEventNotification::SEVERIDAD_MEDIA,

@@ -41,6 +41,7 @@ use App\Models\SitioSharepoint;
 use App\Models\TarjetaVideo;
 use App\Models\User;
 use App\Models\Virtual;
+use App\Services\Formularios\FormularioEquipoNumeroGenerator;
 use App\Services\Movimientos\ProcesarBajaColaborador;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -302,13 +303,18 @@ class GuiaDemoSeeder extends Seeder
             ]);
 
             if ($asignadoA !== null) {
-                AsignacionEquipo::query()->create([
+                // Toda asignación nace de una entrega con la misma fecha.
+                $asignacion = AsignacionEquipo::query()->create([
                     'service_tag' => $serviceTag,
                     'usuario_id' => $usuarios[$asignadoA]->getKey(),
                     'fecha_inicio' => $hoy->copy()->subMonths(6 + $indice),
                     'fecha_fin' => null,
-                    'motivo' => 'Asignación inicial',
-                    'observaciones' => null,
+                ]);
+
+                $asignacion->entrega()->create([
+                    'numero' => app(FormularioEquipoNumeroGenerator::class)->next(EntregaEquipo::class, (int) $asignacion->fecha_inicio->format('Y')),
+                    'fecha' => $asignacion->fecha_inicio,
+                    'accesorios' => [],
                 ]);
             }
         }
@@ -413,34 +419,21 @@ class GuiaDemoSeeder extends Seeder
             ->whereNull('fecha_fin')
             ->firstOrFail();
 
-        EntregaEquipo::query()->create([
-            'asignacion_id' => $asignacionLucia->getKey(),
-            'numero' => '001-2026',
-            'fecha' => $hoy->copy()->subMonths(5)->addDays(2),
-            'mouse' => true,
-            'cooler' => false,
-            'audifonos' => false,
-            'observaciones' => null,
-            'nota' => null,
-        ]);
+        $asignacionLucia->entrega->update(['accesorios' => ['mouse']]);
 
         $asignacionCerrada = AsignacionEquipo::query()->create([
             'service_tag' => 'EB3V6M4',
             'usuario_id' => User::query()->where('email', '!=', self::EMAIL_ADMIN)->value('id'),
             'fecha_inicio' => $hoy->copy()->subMonths(10),
             'fecha_fin' => $hoy->copy()->subMonths(2),
-            'motivo' => 'Préstamo temporal',
-            'observaciones' => null,
         ]);
 
         // El equipo debe seguir Sin asignar (ya lo está en equipos()); no tocamos estado.
         EntregaEquipo::query()->create([
             'asignacion_id' => $asignacionCerrada->getKey(),
-            'numero' => '002-2026',
-            'fecha' => $hoy->copy()->subMonths(10)->addDay(),
-            'mouse' => false,
-            'cooler' => false,
-            'audifonos' => false,
+            'numero' => app(FormularioEquipoNumeroGenerator::class)->next(EntregaEquipo::class, (int) $asignacionCerrada->fecha_inicio->format('Y')),
+            'fecha' => $asignacionCerrada->fecha_inicio,
+            'accesorios' => [],
             'observaciones' => null,
             'nota' => null,
         ]);
@@ -448,7 +441,7 @@ class GuiaDemoSeeder extends Seeder
         RecepcionEquipo::query()->create([
             'asignacion_id' => $asignacionCerrada->getKey(),
             'numero' => '001-2026',
-            'fecha' => $hoy->copy()->subMonths(2),
+            'fecha' => $asignacionCerrada->fecha_fin,
             'observaciones' => null,
         ]);
 
@@ -553,21 +546,21 @@ class GuiaDemoSeeder extends Seeder
         $asignacionLucia = AsigCelular::query()->create([
             'celular_id' => $ids['CEL-DEMO-01'],
             'usuario_id' => $usuarios['Lucía Fernández Rojas']->getKey(),
-            'fecha_ini' => $hoy->copy()->subMonths(4),
+            'fecha_inicio' => $hoy->copy()->subMonths(4),
             'fecha_fin' => null,
         ]);
 
-        AsigCelular::query()->create([
+        $asignacionMartin = AsigCelular::query()->create([
             'celular_id' => $ids['CEL-DEMO-02'],
             'usuario_id' => $usuarios['Martín Quiroga Paz']->getKey(),
-            'fecha_ini' => $hoy->copy()->subMonths(3),
+            'fecha_inicio' => $hoy->copy()->subMonths(3),
             'fecha_fin' => null,
         ]);
 
         $asignacionCerrada = AsigCelular::query()->create([
             'celular_id' => $ids['CEL-DEMO-03'],
             'usuario_id' => $usuarios['Camila Arce Villarroel']->getKey(),
-            'fecha_ini' => $hoy->copy()->subMonths(8),
+            'fecha_inicio' => $hoy->copy()->subMonths(8),
             'fecha_fin' => $hoy->copy()->subMonths(1),
         ]);
 
@@ -579,25 +572,33 @@ class GuiaDemoSeeder extends Seeder
         ]);
 
         EntregaCelular::query()->create([
-            'asignacion_cel_id' => $asignacionLucia->getKey(),
+            'asignacion_id' => $asignacionLucia->getKey(),
             'numero' => '001-2026',
-            'fecha' => $hoy->copy()->subMonths(4)->addDay(),
+            'fecha' => $asignacionLucia->fecha_inicio,
             'observaciones' => null,
             'nota' => null,
         ]);
 
         EntregaCelular::query()->create([
-            'asignacion_cel_id' => $asignacionCerrada->getKey(),
+            'asignacion_id' => $asignacionMartin->getKey(),
+            'numero' => '003-2026',
+            'fecha' => $asignacionMartin->fecha_inicio,
+            'observaciones' => null,
+            'nota' => null,
+        ]);
+
+        EntregaCelular::query()->create([
+            'asignacion_id' => $asignacionCerrada->getKey(),
             'numero' => '002-2026',
-            'fecha' => $hoy->copy()->subMonths(8)->addDay(),
+            'fecha' => $asignacionCerrada->fecha_inicio,
             'observaciones' => null,
             'nota' => null,
         ]);
 
         RecepcionCelular::query()->create([
-            'asignacion_cel_id' => $asignacionCerrada->getKey(),
+            'asignacion_id' => $asignacionCerrada->getKey(),
             'numero' => '001-2026',
-            'fecha' => $hoy->copy()->subMonths(1),
+            'fecha' => $asignacionCerrada->fecha_fin,
             'nota' => 'Devuelto en buen estado.',
         ]);
     }

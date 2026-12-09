@@ -4,18 +4,18 @@ namespace Tests\Feature\Filament;
 
 use App\Enums\EstadoEquipo;
 use App\Filament\Forms\Components\CrudSelect;
-use App\Filament\Resources\AsigCelulars\AsigCelularResource;
-use App\Filament\Resources\AsigCelulars\Pages\CreateAsigCelular;
-use App\Filament\Resources\AsignacionEquipos\AsignacionEquipoResource;
-use App\Filament\Resources\AsignacionEquipos\Pages\CreateAsignacionEquipo;
 use App\Filament\Resources\EntregaCelulars\EntregaCelularResource;
 use App\Filament\Resources\EntregaCelulars\Pages\CreateEntregaCelular;
+use App\Filament\Resources\EntregaEquipos\EntregaEquipoResource;
+use App\Filament\Resources\EntregaEquipos\Pages\CreateEntregaEquipo;
+use App\Filament\Resources\RecepcionCelulars\Pages\CreateRecepcionCelular;
+use App\Filament\Resources\RecepcionCelulars\RecepcionCelularResource;
 use App\Models\Area;
-use App\Models\AsigCelular;
 use App\Models\Cargo;
 use App\Models\Celular;
 use App\Models\Equipo;
 use App\Models\User;
+use App\Services\Asignaciones\AsignacionesCelular;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Livewire;
@@ -29,9 +29,9 @@ class SelectoresTest extends TestCase
     {
         parent::setUp();
 
-        AsignacionEquipoResource::skipAuthorization();
-        AsigCelularResource::skipAuthorization();
+        EntregaEquipoResource::skipAuthorization();
         EntregaCelularResource::skipAuthorization();
+        RecepcionCelularResource::skipAuthorization();
         Gate::before(fn (): bool => true);
 
         $this->actingAs(User::factory()->create());
@@ -93,32 +93,44 @@ class SelectoresTest extends TestCase
     {
         $celular = Celular::factory()->create(['marca' => 'Samsung', 'modelo' => 'Galaxy S21', 'imei' => '350000000000001']);
 
-        $opcion = $this->opcion('celular_id', (string) $celular->getKey(), CreateAsigCelular::class);
+        $opcion = $this->opcion('celular_id', (string) $celular->getKey(), CreateEntregaCelular::class);
 
         $this->assertSame('Samsung Galaxy S21', $opcion['label']);
         $this->assertSame('IMEI: 350000000000001', $opcion['description']);
     }
 
-    public function test_el_selector_de_asignacion_de_celular_muestra_usuario_y_fecha(): void
+    public function test_el_selector_de_entrega_de_celular_muestra_usuario_numero_y_fecha(): void
     {
         $celular = Celular::factory()->create(['marca' => 'Apple', 'modelo' => 'iPhone 13']);
         $usuario = User::factory()->create(['name' => 'Luis Paz']);
-        $asignacion = AsigCelular::factory()->create([
-            'celular_id' => $celular->getKey(),
-            'usuario_id' => $usuario->getKey(),
-            'fecha_ini' => '2026-11-03',
+        $entrega = app(AsignacionesCelular::class)->entregar($celular->getKey(), $usuario->getKey(), [
+            'numero' => '007-2026',
+            'fecha' => '2026-11-03',
         ]);
 
-        $opcion = $this->opcion('asignacion_cel_id', (string) $asignacion->getKey(), CreateEntregaCelular::class);
+        $opcion = $this->opcion('asignacion_id', (string) $entrega->asignacion_id, CreateRecepcionCelular::class);
 
         $this->assertSame('Apple iPhone 13', $opcion['label']);
-        $this->assertSame('Luis Paz · Inicio: 03/11/2026', $opcion['description']);
+        $this->assertSame('Luis Paz · Entrega N° 007-2026 del 03/11/2026', $opcion['description']);
+    }
+
+    public function test_la_recepcion_solo_ofrece_entregas_pendientes(): void
+    {
+        $gestor = app(AsignacionesCelular::class);
+        $pendiente = $gestor->entregar(Celular::factory()->create()->getKey(), User::factory()->create()->getKey(), ['fecha' => '2026-11-03']);
+        $recibida = $gestor->entregar(Celular::factory()->create()->getKey(), User::factory()->create()->getKey(), ['fecha' => '2026-11-03']);
+        $gestor->recibir($recibida->asignacion, ['fecha' => '2026-11-04']);
+
+        $valores = array_column($this->opciones('asignacion_id', CreateRecepcionCelular::class), 'value');
+
+        $this->assertContains((string) $pendiente->asignacion_id, $valores);
+        $this->assertNotContains((string) $recibida->asignacion_id, $valores);
     }
 
     /**
      * @param  class-string  $pagina
      */
-    private function campo(string $nombre, string $pagina = CreateAsignacionEquipo::class): CrudSelect
+    private function campo(string $nombre, string $pagina = CreateEntregaEquipo::class): CrudSelect
     {
         $livewire = Livewire::test($pagina)->instance();
 
@@ -128,7 +140,7 @@ class SelectoresTest extends TestCase
     /**
      * @return list<array<string, mixed>>
      */
-    private function opciones(string $campo, string $pagina = CreateAsignacionEquipo::class): array
+    private function opciones(string $campo, string $pagina = CreateEntregaEquipo::class): array
     {
         return $this->campo($campo, $pagina)->getOptionsForJs();
     }
@@ -136,7 +148,7 @@ class SelectoresTest extends TestCase
     /**
      * @return array<string, mixed>
      */
-    private function opcion(string $campo, string $valor, string $pagina = CreateAsignacionEquipo::class): array
+    private function opcion(string $campo, string $valor, string $pagina = CreateEntregaEquipo::class): array
     {
         $opcion = collect($this->opciones($campo, $pagina))->firstWhere('value', $valor);
 

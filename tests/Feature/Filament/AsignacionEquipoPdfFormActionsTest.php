@@ -4,20 +4,24 @@ namespace Tests\Feature\Filament;
 
 use App\Enums\EquipoFormularioPdfTipo;
 use App\Enums\EstadoEquipo;
-use App\Filament\Resources\AsignacionEquipos\AsignacionEquipoResource;
-use App\Filament\Resources\AsignacionEquipos\Pages\CreateAsignacionEquipo;
-use App\Filament\Resources\AsignacionEquipos\Pages\EditAsignacionEquipo;
+use App\Filament\Resources\EntregaEquipos\EntregaEquipoResource;
+use App\Filament\Resources\EntregaEquipos\Pages\CreateEntregaEquipo;
+use App\Filament\Resources\EntregaEquipos\Pages\EditEntregaEquipo;
 use App\Jobs\GenerateEquipoFormularioPdfJob;
 use App\Models\AsignacionEquipo;
-use App\Models\EntregaEquipo;
 use App\Models\Equipo;
 use App\Models\User;
+use App\Services\Asignaciones\AsignacionesEquipo;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Livewire;
 use Tests\TestCase;
 
+/**
+ * «Crear y generar PDF» desde la entrega, que ahora es el único formulario que
+ * abre la asignación (antes desde el formulario de asignación).
+ */
 class AsignacionEquipoPdfFormActionsTest extends TestCase
 {
     use RefreshDatabase;
@@ -26,32 +30,27 @@ class AsignacionEquipoPdfFormActionsTest extends TestCase
     {
         parent::setUp();
 
-        AsignacionEquipoResource::skipAuthorization();
+        EntregaEquipoResource::skipAuthorization();
         config(['app.env' => 'local']);
         Gate::before(fn () => true);
 
         $this->actingAs(User::factory()->create());
     }
 
-    public function test_create_and_generate_pdf_dispatches_job_for_entrega(): void
+    public function test_create_and_generate_pdf_opens_asignacion_and_dispatches_job_for_entrega(): void
     {
         Bus::fake([GenerateEquipoFormularioPdfJob::class]);
 
         $equipo = Equipo::factory()->create(['estado' => EstadoEquipo::SinAsignar]);
         $usuario = User::factory()->create();
 
-        Livewire::test(CreateAsignacionEquipo::class)
+        Livewire::test(CreateEntregaEquipo::class)
             ->fillForm([
                 'usuario_id' => $usuario->id,
                 'service_tag' => $equipo->service_tag,
-                'fecha_inicio' => now()->toDateString(),
-                'entrega' => [
-                    'numero' => '020-2026',
-                    'fecha' => now()->toDateString(),
-                    'mouse' => false,
-                    'cooler' => false,
-                    'audifonos' => false,
-                ],
+                'numero' => '020-2026',
+                'fecha' => now()->toDateString(),
+                'accesorios' => [],
             ])
             ->call('createAndGeneratePdf')
             ->assertHasNoFormErrors();
@@ -71,74 +70,28 @@ class AsignacionEquipoPdfFormActionsTest extends TestCase
         );
     }
 
-    public function test_save_and_generate_pdf_dispatches_job_for_related_entrega(): void
+    public function test_save_and_generate_pdf_works_for_received_entrega_when_equipo_was_delivered_again(): void
     {
         Bus::fake([GenerateEquipoFormularioPdfJob::class]);
 
-        $equipo = Equipo::factory()->create(['estado' => EstadoEquipo::Asignado]);
-        $usuario = User::factory()->create();
-        $asignacion = AsignacionEquipo::factory()->create([
-            'service_tag' => $equipo->service_tag,
-            'usuario_id' => $usuario->id,
-            'fecha_fin' => null,
-        ]);
-        $entrega = EntregaEquipo::factory()->create([
-            'asignacion_id' => $asignacion->id,
-            'numero' => '021-2026',
-        ]);
+        $equipo = Equipo::factory()->create(['estado' => EstadoEquipo::SinAsignar]);
+        $gestor = app(AsignacionesEquipo::class);
 
-        Livewire::test(EditAsignacionEquipo::class, ['record' => $asignacion->getKey()])
+        $antigua = $gestor->entregar($equipo->service_tag, User::factory()->create()->id, ['fecha' => now()->subMonths(2)->toDateString()]);
+        $gestor->recibir($antigua->asignacion, ['fecha' => now()->subMonth()->toDateString()]);
+        $gestor->entregar($equipo->service_tag, User::factory()->create()->id, ['fecha' => now()->subWeek()->toDateString()]);
+
+        Livewire::test(EditEntregaEquipo::class, ['record' => $antigua->getKey()])
+            ->fillForm(['observaciones' => 'Regenerar PDF histórico'])
             ->call('saveAndGeneratePdf')
             ->assertHasNoFormErrors()
             ->assertNotified();
 
         Bus::assertDispatched(
             GenerateEquipoFormularioPdfJob::class,
-            fn (GenerateEquipoFormularioPdfJob $job): bool => $job->record->is($entrega)
+            fn (GenerateEquipoFormularioPdfJob $job): bool => $job->record->is($antigua)
                 && $job->tipo === EquipoFormularioPdfTipo::Entrega,
         );
-    }
-
-    public function test_save_and_generate_pdf_works_for_closed_assignment_when_equipo_reassigned(): void
-    {
-        Bus::fake([GenerateEquipoFormularioPdfJob::class]);
-
-        $equipo = Equipo::factory()->create(['estado' => EstadoEquipo::Asignado]);
-        $usuarioAnterior = User::factory()->create();
-        $usuarioActual = User::factory()->create();
-
-        $asignacionAntigua = AsignacionEquipo::factory()->create([
-            'service_tag' => $equipo->service_tag,
-            'usuario_id' => $usuarioAnterior->id,
-            'fecha_inicio' => now()->subMonths(2)->toDateString(),
-            'fecha_fin' => now()->subMonth()->toDateString(),
-        ]);
-        $entregaAntigua = EntregaEquipo::factory()->create([
-            'asignacion_id' => $asignacionAntigua->id,
-            'numero' => '022-2026',
-        ]);
-
-        AsignacionEquipo::factory()->create([
-            'service_tag' => $equipo->service_tag,
-            'usuario_id' => $usuarioActual->id,
-            'fecha_inicio' => now()->subWeek()->toDateString(),
-            'fecha_fin' => null,
-        ]);
-
-        Livewire::test(EditAsignacionEquipo::class, ['record' => $asignacionAntigua->getKey()])
-            ->fillForm([
-                'motivo' => 'Regenerar PDF histórico',
-            ])
-            ->call('saveAndGeneratePdf')
-            ->assertHasNoFormErrors()
-            ->assertNotified();
-
-        Bus::assertDispatched(
-            GenerateEquipoFormularioPdfJob::class,
-            fn (GenerateEquipoFormularioPdfJob $job): bool => $job->record->is($entregaAntigua)
-                && $job->tipo === EquipoFormularioPdfTipo::Entrega,
-        );
-
         $this->assertSame(EstadoEquipo::Asignado, $equipo->fresh()->estado);
     }
 
@@ -146,23 +99,13 @@ class AsignacionEquipoPdfFormActionsTest extends TestCase
     {
         Bus::fake([GenerateEquipoFormularioPdfJob::class]);
 
-        $equipo = Equipo::factory()->create(['estado' => EstadoEquipo::Asignado]);
-        $asignacion = AsignacionEquipo::factory()->create([
-            'service_tag' => $equipo->service_tag,
-            'usuario_id' => User::factory(),
-            'fecha_fin' => null,
-        ]);
-        EntregaEquipo::factory()->create([
-            'asignacion_id' => $asignacion->id,
-            'numero' => '023-2026',
-        ]);
+        $equipo = Equipo::factory()->create(['estado' => EstadoEquipo::SinAsignar]);
+        $entrega = app(AsignacionesEquipo::class)->entregar($equipo->service_tag, User::factory()->create()->id, ['fecha' => now()->subDay()->toDateString()]);
 
-        Livewire::test(EditAsignacionEquipo::class, ['record' => $asignacion->getKey()])
-            ->fillForm([
-                'fecha_inicio' => null,
-            ])
+        Livewire::test(EditEntregaEquipo::class, ['record' => $entrega->getKey()])
+            ->fillForm(['fecha' => null])
             ->call('saveAndGeneratePdf')
-            ->assertHasFormErrors(['fecha_inicio' => 'required']);
+            ->assertHasFormErrors(['fecha' => 'required']);
 
         Bus::assertNotDispatched(GenerateEquipoFormularioPdfJob::class);
     }

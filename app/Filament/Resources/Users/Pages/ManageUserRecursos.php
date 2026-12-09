@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users\Pages;
 
+use App\Filament\Resources\Users\RelationManagers\AsignacionesCelularRelationManager;
 use App\Filament\Resources\Users\RelationManagers\AsignacionesEquipoRelationManager;
 use App\Filament\Resources\Users\RelationManagers\AzureAdRelationManager;
 use App\Filament\Resources\Users\RelationManagers\UnidadesCompartidasRelationManager;
@@ -9,7 +10,7 @@ use Filament\Support\Icons\Heroicon;
 
 class ManageUserRecursos extends ManageUserRelations
 {
-    protected static ?string $navigationLabel = 'Carpetas, AD y equipos';
+    protected static ?string $navigationLabel = 'Carpetas, AD, equipos y celulares';
 
     protected static ?int $navigationSort = 6;
 
@@ -21,6 +22,7 @@ class ManageUserRecursos extends ManageUserRelations
             UnidadesCompartidasRelationManager::class,
             AzureAdRelationManager::class,
             AsignacionesEquipoRelationManager::class,
+            AsignacionesCelularRelationManager::class,
         ];
     }
 
@@ -33,6 +35,7 @@ class ManageUserRecursos extends ManageUserRelations
             'unidadesCompartidas',
             'azureAd',
             'asignacionesEquipos',
+            'asignacionesCelulares',
         ];
     }
 }

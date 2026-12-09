@@ -16,13 +16,24 @@ class RecepcionCelularFactory extends Factory
     /**
      * @return array<string, mixed>
      */
+    /**
+     * La fecha de la recepción es la fecha de baja de su asignación; si la
+     * asignación seguía abierta, se cierra con esa fecha.
+     */
     public function definition(): array
     {
         return [
-            'asignacion_cel_id' => AsigCelular::factory(),
+            'asignacion_id' => AsigCelular::factory()->cerrada(),
             'numero' => fake()->unique()->numerify('###-2026'),
-            'fecha' => fake()->date(),
+            'fecha' => fn (array $attributes) => (AsigCelular::query()->find($attributes['asignacion_id'])?->fecha_fin) ?? today(),
             'nota' => fake()->optional()->sentence(),
         ];
+    }
+
+    public function configure(): static
+    {
+        return $this->afterCreating(function (RecepcionCelular $recepcion): void {
+            $recepcion->asignacion()->whereNull('fecha_fin')->update(['fecha_fin' => $recepcion->fecha]);
+        });
     }
 }

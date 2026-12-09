@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\EstadoCertificadoFirma;
+use App\Enums\OrigenRecepcion;
 use App\Models\Concerns\CascadesDependentSoftDeletes;
+// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Models\Concerns\LogsIcuActivity;
 use App\Models\Concerns\PreventsForceDeleteWithDependents;
+use App\Services\Asignaciones\AsignacionesCelular;
+use App\Services\Asignaciones\AsignacionesEquipo;
 use CapitalSafi\Breezy\Contracts\TwoFactorAuthenticatable as TwoFactorAuthenticatableContract;
 use CapitalSafi\Breezy\Support\UserSessions;
 use CapitalSafi\Breezy\Traits\TwoFactorAuthenticatable;
@@ -81,25 +84,28 @@ class User extends Authenticatable implements FilamentUser, TwoFactorAuthenticat
                 return;
             }
 
-            $user->cerrarAsignacionesCelularAbiertas();
+            $user->recibirDispositivosEntregados();
         });
     }
 
     /**
-     * Las asignaciones de celular no tienen papelera: al mandar al usuario a la
-     * papelera se cierran con fecha de hoy (o la de inicio, si es posterior),
-     * para que el celular quede libre y el historial se conserve.
+     * Las asignaciones no tienen papelera: al mandar al usuario a la papelera se
+     * registra la recepción automática de sus equipos y celulares con fecha de
+     * hoy, para que queden libres y el historial se conserve.
      */
-    protected function cerrarAsignacionesCelularAbiertas(): void
+    protected function recibirDispositivosEntregados(): void
     {
         $hoy = today();
 
-        $this->asignacionesCelulares()
-            ->whereNull('fecha_fin')
-            ->get()
-            ->each(fn (AsigCelular $asignacion): bool => $asignacion->update([
-                'fecha_fin' => $asignacion->fecha_ini?->greaterThan($hoy) ? $asignacion->fecha_ini : $hoy,
-            ]));
+        $this->asignacionesEquipos()->whereNull('fecha_fin')->get()->each(
+            fn (AsignacionEquipo $asignacion) => app(AsignacionesEquipo::class)
+                ->cerrarAutomaticamente($asignacion, $hoy, OrigenRecepcion::UsuarioEliminado),
+        );
+
+        $this->asignacionesCelulares()->whereNull('fecha_fin')->get()->each(
+            fn (AsigCelular $asignacion) => app(AsignacionesCelular::class)
+                ->cerrarAutomaticamente($asignacion, $hoy, OrigenRecepcion::UsuarioEliminado),
+        );
     }
 
     /**
@@ -142,7 +148,6 @@ class User extends Authenticatable implements FilamentUser, TwoFactorAuthenticat
             'licenciasUsuarios',
             'azureAd',
             'unidadesCompartidas',
-            'asignacionesEquipos',
         ];
     }
 

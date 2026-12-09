@@ -19,7 +19,7 @@ trait ConfirmsCierreAsignacionEquipo
             ->requiresConfirmation()
             ->modalIcon(Heroicon::OutlinedExclamationTriangle)
             ->modalIconColor('warning')
-            ->modalHeading('Terminar asignación actual')
+            ->modalHeading('Registrar recepción del equipo')
             ->modalDescription(fn (array $arguments): string => $this->descripcionCierreAsignacionEquipo($arguments))
             ->modalSubmitActionLabel('Aceptar')
             ->modalCancelActionLabel('Rechazar')
@@ -38,7 +38,7 @@ trait ConfirmsCierreAsignacionEquipo
         $estado = EstadoEquipo::tryFrom((string) ($arguments['estado'] ?? ''));
 
         if (! $equipo instanceof Equipo || $estado === null) {
-            return 'Al continuar se cerrará la asignación vigente de este equipo.';
+            return 'Al continuar se registrará la recepción automática de este equipo.';
         }
 
         $activa = app(CambiarEstadoEquipo::class)->asignacionActiva($equipo);
@@ -49,7 +49,7 @@ trait ConfirmsCierreAsignacionEquipo
 
         $descripcion = CambiarEstadoEquipo::descripcionAsignacion($activa);
 
-        return "El equipo pasará a «{$estado->getLabel()}» y se terminará la asignación actual de {$descripcion}, "
-            .'con fecha de fin '.now()->format('d/m/Y').'.';
+        return "El equipo pasará a «{$estado->getLabel()}» y se registrará automáticamente su recepción "
+            ."(entregado a {$descripcion}) con fecha ".now()->format('d/m/Y').'.';
     }
 }

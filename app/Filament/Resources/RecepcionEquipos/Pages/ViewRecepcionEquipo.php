@@ -5,7 +5,6 @@ namespace App\Filament\Resources\RecepcionEquipos\Pages;
 use App\Enums\EquipoFormularioPdfTipo;
 use App\Filament\Resources\Concerns\EquipoFormularioPdfActions;
 use App\Filament\Resources\RecepcionEquipos\RecepcionEquipoResource;
-use App\Models\RecepcionEquipo;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
@@ -21,8 +20,7 @@ class ViewRecepcionEquipo extends ViewRecord
             ActionGroup::make([
                 ...EquipoFormularioPdfActions::make(EquipoFormularioPdfTipo::Recepcion),
                 EditAction::make()
-                    ->label('Editar')
-                    ->visible(fn (RecepcionEquipo $record): bool => ! $record->trashed()),
+                    ->label('Editar'),
             ])
                 ->label('Acciones')
                 ->icon(Heroicon::OutlinedEllipsisVertical)

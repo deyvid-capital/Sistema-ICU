@@ -3,11 +3,11 @@
 namespace App\Services;
 
 use App\Enums\EstadoEquipo;
-use App\Filament\Resources\AsignacionEquipos\AsignacionEquipoWorkflow;
+use App\Enums\OrigenRecepcion;
 use App\Models\AsignacionEquipo;
 use App\Models\Equipo;
+use App\Services\Asignaciones\AsignacionesEquipo;
 use Carbon\CarbonImmutable;
-use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
@@ -16,10 +16,12 @@ use RuntimeException;
  *
  * «Asignado» es el único estado derivado de las asignaciones; cualquier otro
  * estado elegido manualmente es excluyente con una asignación abierta, así que
- * al aplicarlo se cierra la asignación activa con la fecha del día.
+ * al aplicarlo se registra la recepción automática del equipo con la fecha del día.
  */
 class CambiarEstadoEquipo
 {
+    public function __construct(private AsignacionesEquipo $asignaciones) {}
+
     /**
      * Asignación abierta del equipo, con usuario y área precargados.
      */
@@ -87,32 +89,15 @@ class CambiarEstadoEquipo
             return null;
         }
 
-        $fechaFin = $this->fechaCierre($activa->fecha_inicio);
+        $hoy = CarbonImmutable::today();
 
-        $activa->update([
-            'fecha_fin' => $fechaFin,
-            'observaciones' => AsignacionEquipoWorkflow::appendObservacion(
-                $activa->observaciones,
-                AsignacionEquipoWorkflow::notaCierrePorEstado($nuevo, $fechaFin),
-            ),
-        ]);
+        $this->asignaciones->cerrarAutomaticamente(
+            $activa,
+            $hoy,
+            OrigenRecepcion::CambioEstado,
+            "Recepción automática: el equipo pasó a «{$nuevo->getLabel()}» el {$hoy->format('d/m/Y')}.",
+        );
 
-        return $activa;
-    }
-
-    /**
-     * Cierra en la fecha de hoy, nunca antes del inicio de la asignación.
-     */
-    private function fechaCierre(?CarbonInterface $fechaInicio): CarbonImmutable
-    {
-        $hoy = CarbonImmutable::now()->startOfDay();
-
-        if ($fechaInicio === null) {
-            return $hoy;
-        }
-
-        return $hoy->lt($fechaInicio)
-            ? CarbonImmutable::parse($fechaInicio)
-            : $hoy;
+        return $activa->refresh();
     }
 }

@@ -5,7 +5,7 @@ namespace App\Services;
 use App\Enums\EstadoCargador;
 use App\Enums\ModoAsignacionCargador;
 use App\Exceptions\EquipoOrigenConUsuarioException;
-use App\Filament\Resources\AsignacionEquipos\AsignacionEquipoResource;
+use App\Filament\Resources\EntregaEquipos\EntregaEquipoResource;
 use App\Models\AsignacionCargador;
 use App\Models\AsignacionEquipo;
 use App\Models\Cargador;
@@ -173,7 +173,9 @@ class MovimientoCargador
     private function notificarOrigenConUsuario(User $actor, Equipo $equipo, AsignacionEquipo $asignacion): void
     {
         $nombre = $asignacion->usuario?->name ?? 'un usuario';
-        $url = AsignacionEquipoResource::getUrl('view', ['record' => $asignacion]);
+        $url = $asignacion->entrega
+            ? EntregaEquipoResource::getUrl('view', ['record' => $asignacion->entrega])
+            : EntregaEquipoResource::getUrl('index');
 
         $actor->notifyNow(Notification::make()
             ->title('No se puede usar ese cargador')

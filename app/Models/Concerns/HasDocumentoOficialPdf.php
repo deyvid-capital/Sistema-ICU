@@ -6,6 +6,7 @@ use App\Enums\EquipoFormularioPdfTipo;
 use App\Models\PdfEquipo;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 trait HasDocumentoOficialPdf
 {
@@ -15,12 +16,34 @@ trait HasDocumentoOficialPdf
 
     protected static function bootHasDocumentoOficialPdf(): void
     {
-        static::forceDeleting(function (Model $model): void {
+        // Con papelera los PDF se borran al eliminar definitivamente; sin papelera
+        // (entregas y recepciones) se van al eliminar, junto con sus firmantes.
+        if (in_array(SoftDeletes::class, class_uses_recursive(static::class), true)) {
+            static::forceDeleting(function (Model $model): void {
+                $model->pdfs()
+                    ->withTrashed()
+                    ->get()
+                    ->each
+                    ->forceDelete();
+            });
+
+            return;
+        }
+
+        static::deleting(function (Model $model): void {
             $model->pdfs()
                 ->withTrashed()
                 ->get()
                 ->each
                 ->forceDelete();
+
+            if (method_exists($model, 'firmantes')) {
+                $model->firmantes()
+                    ->withTrashed()
+                    ->get()
+                    ->each
+                    ->forceDelete();
+            }
         });
     }
 

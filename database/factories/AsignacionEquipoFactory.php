@@ -17,12 +17,20 @@ class AsignacionEquipoFactory extends Factory
     public function definition(): array
     {
         return [
-            'service_tag' => Equipo::query()->inRandomOrder()->value('service_tag') ?? Equipo::factory(),
-            'usuario_id' => User::query()->inRandomOrder()->value('id') ?? User::factory(),
-            'fecha_inicio' => fake()->dateTimeBetween('-1 year', 'now'),
-            'fecha_fin' => fake()->optional(0.3)->dateTimeBetween('now', '+1 year'),
-            'motivo' => fake()->optional()->sentence(3),
-            'observaciones' => fake()->optional()->sentence(),
+            'service_tag' => Equipo::factory(),
+            'usuario_id' => User::factory(),
+            'fecha_inicio' => fake()->dateTimeBetween('-1 year', '-1 month')->format('Y-m-d'),
+            'fecha_fin' => null,
         ];
+    }
+
+    /**
+     * Asignación ya recibida (sin crear la recepción; ver RecepcionEquipoFactory).
+     */
+    public function cerrada(?string $fechaFin = null): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'fecha_fin' => $fechaFin ?? fake()->dateTimeBetween($attributes['fecha_inicio'], 'now')->format('Y-m-d'),
+        ]);
     }
 }

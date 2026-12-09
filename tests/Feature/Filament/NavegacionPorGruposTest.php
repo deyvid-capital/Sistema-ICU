@@ -4,10 +4,10 @@ namespace Tests\Feature\Filament;
 
 use App\Enums\GrupoNavegacion;
 use App\Filament\Resources\AccesoDazas\AccesoDazaResource;
-use App\Filament\Resources\AsignacionEquipos\AsignacionEquipoResource;
-use App\Filament\Resources\AsignacionEquipos\Pages\ListAsignacionEquipos;
 use App\Filament\Resources\Cargadors\CargadorResource;
 use App\Filament\Resources\Celulares\CelularResource;
+use App\Filament\Resources\EntregaEquipos\EntregaEquipoResource;
+use App\Filament\Resources\EntregaEquipos\Pages\ListEntregaEquipos;
 use App\Filament\Resources\Equipos\EquipoResource;
 use App\Filament\Resources\Equipos\Pages\ListEquipos;
 use App\Filament\Resources\Fondos\FondoResource;
@@ -15,6 +15,8 @@ use App\Filament\Resources\Licencias\LicenciaResource;
 use App\Filament\Resources\MantenimientoEquipos\MantenimientoEquipoResource;
 use App\Filament\Resources\PdfCelulars\PdfCelularResource;
 use App\Filament\Resources\PdfEquipos\PdfEquipoResource;
+use App\Filament\Resources\RecepcionEquipos\Pages\ListRecepcionEquipos;
+use App\Filament\Resources\RecepcionEquipos\RecepcionEquipoResource;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\User;
 use Filament\Facades\Filament;
@@ -54,7 +56,8 @@ class NavegacionPorGruposTest extends TestCase
             'fondos' => [FondoResource::class, GrupoNavegacion::Recursos],
             'equipos' => [EquipoResource::class, GrupoNavegacion::Equipos],
             'cargadores' => [CargadorResource::class, GrupoNavegacion::Equipos],
-            'asignacion de equipos' => [AsignacionEquipoResource::class, GrupoNavegacion::Asignacion],
+            'entregas de equipo' => [EntregaEquipoResource::class, GrupoNavegacion::Asignacion],
+            'recepciones de equipo' => [RecepcionEquipoResource::class, GrupoNavegacion::Asignacion],
             'mantenimientos' => [MantenimientoEquipoResource::class, GrupoNavegacion::Asignacion],
             'celulares' => [CelularResource::class, GrupoNavegacion::Celulares],
         ];
@@ -74,7 +77,7 @@ class NavegacionPorGruposTest extends TestCase
     {
         $this->assertStringEndsWith('/admin/equipos', EquipoResource::getUrl('index'));
         $this->assertStringEndsWith('/admin/cargadors', CargadorResource::getUrl('index'));
-        $this->assertStringNotContainsString('asignacion-formularios', AsignacionEquipoResource::getUrl('index'));
+        $this->assertStringNotContainsString('asignacion-formularios', EntregaEquipoResource::getUrl('index'));
     }
 
     public function test_el_menu_muestra_los_grupos_en_el_orden_del_enum(): void
@@ -113,7 +116,14 @@ class NavegacionPorGruposTest extends TestCase
     public function test_los_listados_cargan(): void
     {
         Livewire::test(ListEquipos::class)->assertOk();
-        Livewire::test(ListAsignacionEquipos::class)->assertOk();
+        Livewire::test(ListEntregaEquipos::class)->assertOk();
+        Livewire::test(ListRecepcionEquipos::class)->assertOk();
+    }
+
+    public function test_las_asignaciones_ya_no_tienen_menu_propio(): void
+    {
+        $this->assertFalse(class_exists('App\\Filament\\Resources\\AsignacionEquipos\\AsignacionEquipoResource'));
+        $this->assertFalse(class_exists('App\\Filament\\Resources\\AsigCelulars\\AsigCelularResource'));
     }
 
     public function test_resources_ocultos_no_registran_navegacion(): void

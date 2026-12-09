@@ -3,17 +3,18 @@
 namespace App\Services\Movimientos;
 
 use App\Enums\EstadoCargador;
-use App\Enums\EstadoEquipo;
+use App\Enums\OrigenRecepcion;
 use App\Filament\Resources\AsignacionCargadors\AsignacionCargadorWorkflow;
 use App\Models\AccesoSistema;
-use App\Models\AsigCelular;
 use App\Models\AsignacionCargador;
-use App\Models\AsignacionEquipo;
 use App\Models\Movimiento;
 use App\Models\SoftwareExc;
 use App\Models\User;
-use App\Services\SincronizarAsignacionEquipo;
+use App\Services\Asignaciones\AsignacionesCelular;
+use App\Services\Asignaciones\AsignacionesEquipo;
+use App\Services\Asignaciones\GestorAsignaciones;
 use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -24,15 +25,20 @@ use Illuminate\Support\Facades\DB;
  *
  * Qué devuelve, sin filtrar:
  * - Todos sus accesos inactivos vuelven a estar activos.
- * - Se reabren las asignaciones de equipo, cargador y celular, y las
- *   excepciones de software, que se cerraron en la fecha de la Baja.
+ * - Se reabren las entregas de equipo y celular que la Baja recibió
+ *   automáticamente (se elimina esa recepción automática), las asignaciones
+ *   de cargador y las excepciones de software que se cerraron en la fecha
+ *   de la Baja.
  *
- * Único límite: lo que hoy tiene otra persona, o no está disponible, no se
- * toca y se informa en el resumen.
+ * Único límite: lo que hoy tiene otra persona, no está disponible o tiene
+ * la recepción firmada no se toca y se informa en el resumen.
  */
 class ReasignarTrasReingreso
 {
-    public function __construct(private SincronizarAsignacionEquipo $sincronizador) {}
+    public function __construct(
+        private AsignacionesEquipo $asignacionesEquipo,
+        private AsignacionesCelular $asignacionesCelular,
+    ) {}
 
     /**
      * Está de Alta y antes tuvo una Baja.
@@ -78,13 +84,14 @@ class ReasignarTrasReingreso
         $omitidos = [];
 
         $accesos = $this->accesos($usuarioId, $fecha, $aplicar);
-        [$equipos, $serviceTags] = $this->equipos($usuarioId, $fecha, $aplicar, $omitidos);
+        [$equipos, $serviceTags] = $this->dispositivos($this->asignacionesEquipo, $usuario, $baja, $aplicar, $omitidos);
+        [$celulares] = $this->dispositivos($this->asignacionesCelular, $usuario, $baja, $aplicar, $omitidos);
 
         return new ResumenReasignacion(
             accesos: $accesos,
             equipos: $equipos,
             cargadores: $this->cargadores($serviceTags, $fecha, $aplicar, $omitidos),
-            celulares: $this->celulares($usuarioId, $fecha, $aplicar, $omitidos),
+            celulares: $celulares,
             excepcionesSoftware: $this->excepcionesSoftware($usuarioId, $fecha, $aplicar),
             omitidos: $omitidos,
         );
@@ -116,46 +123,45 @@ class ReasignarTrasReingreso
     }
 
     /**
+     * Entregas que la Baja cerró con una recepción automática.
+     *
      * @param  list<string>  $omitidos
-     * @return array{0: int, 1: list<string>} cantidad y service tags devueltos
+     * @return array{0: int, 1: list<string>} cantidad e ids de los dispositivos devueltos
      */
-    private function equipos(string $usuarioId, CarbonInterface $fecha, bool $aplicar, array &$omitidos): array
+    private function dispositivos(GestorAsignaciones $gestor, User $usuario, Movimiento $baja, bool $aplicar, array &$omitidos): array
     {
-        $serviceTags = [];
+        $relacion = $gestor->nombreDispositivo() === 'equipo' ? 'asignacionesEquipos' : 'asignacionesCelulares';
+        $campo = $gestor->campoDispositivo();
+        $devueltos = [];
 
-        $cerradas = AsignacionEquipo::query()
-            ->where('usuario_id', $usuarioId)
-            ->whereDate('fecha_fin', $fecha)
-            ->with('equipo')
+        $cerradas = $usuario->{$relacion}()
+            ->whereHas('recepcion', fn ($query) => $query
+                ->where('origen', OrigenRecepcion::BajaColaborador)
+                ->where('created_at', '>=', $baja->created_at))
+            ->with(['recepcion', 'dispositivo'])
             ->get();
 
         foreach ($cerradas as $asignacion) {
-            $equipo = $asignacion->equipo;
-            $estado = $equipo?->estado instanceof EstadoEquipo
-                ? $equipo->estado
-                : EstadoEquipo::tryFrom((string) $equipo?->estado);
+            $id = (string) $asignacion->{$campo};
 
-            $libre = $equipo !== null
-                && ! $equipo->trashed()
-                && ($estado?->isDisponibleParaAsignacion() ?? false)
-                && ! in_array($asignacion->service_tag, $serviceTags, true)
-                && ! AsignacionEquipo::query()->where('service_tag', $asignacion->service_tag)->whereNull('fecha_fin')->exists();
+            $libre = ! in_array($id, $devueltos, true)
+                && ($aplicar ? $gestor->reabrirTrasBaja($asignacion) : $gestor->sePuedeReabrirTrasBaja($asignacion));
 
             if (! $libre) {
-                $omitidos[] = "equipo {$asignacion->service_tag}";
+                $omitidos[] = $gestor->nombreDispositivo().' '.$this->etiqueta($asignacion);
 
                 continue;
             }
 
-            if ($aplicar) {
-                $asignacion->update(['fecha_fin' => null]);
-                $this->sincronizador->sincronizarEstadoEquipo($asignacion);
-            }
-
-            $serviceTags[] = $asignacion->service_tag;
+            $devueltos[] = $id;
         }
 
-        return [count($serviceTags), $serviceTags];
+        return [count($devueltos), $devueltos];
+    }
+
+    private function etiqueta(Model $asignacion): string
+    {
+        return (string) ($asignacion->service_tag ?? $asignacion->celular?->etiqueta ?? $asignacion->getKey());
     }
 
     /**
@@ -199,40 +205,6 @@ class ReasignarTrasReingreso
             }
 
             $devueltos[] = $asignacion->serial_cargador;
-        }
-
-        return count($devueltos);
-    }
-
-    /**
-     * @param  list<string>  $omitidos
-     */
-    private function celulares(string $usuarioId, CarbonInterface $fecha, bool $aplicar, array &$omitidos): int
-    {
-        $devueltos = [];
-
-        $cerradas = AsigCelular::query()
-            ->where('usuario_id', $usuarioId)
-            ->whereDate('fecha_fin', $fecha)
-            ->with('celular')
-            ->get();
-
-        foreach ($cerradas as $asignacion) {
-            $libre = $asignacion->celular !== null
-                && ! in_array($asignacion->celular_id, $devueltos, true)
-                && ! AsigCelular::query()->where('celular_id', $asignacion->celular_id)->whereNull('fecha_fin')->exists();
-
-            if (! $libre) {
-                $omitidos[] = "celular {$asignacion->celular?->etiqueta}";
-
-                continue;
-            }
-
-            if ($aplicar) {
-                $asignacion->update(['fecha_fin' => null]);
-            }
-
-            $devueltos[] = $asignacion->celular_id;
         }
 
         return count($devueltos);

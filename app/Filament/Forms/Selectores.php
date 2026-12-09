@@ -9,6 +9,7 @@ use App\Models\Cargador;
 use App\Models\Celular;
 use App\Models\Equipo;
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Closure;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
@@ -110,19 +111,20 @@ class Selectores
     }
 
     /**
-     * Asignación de equipo en dos líneas: «S.T.: …» y, debajo, «usuario · Alta: dd/mm/aaaa».
+     * Entrega de equipo (su asignación) en dos líneas: «S.T.: …» y, debajo,
+     * «usuario · Entrega N° … del dd/mm/aaaa».
      *
      * @param  Closure(Builder, ?Model): Builder|null  $modifyQueryUsing  Filtra las asignaciones ofrecidas.
      */
     public static function asignacionEquipo(string $campo = 'asignacion_id', ?Closure $modifyQueryUsing = null): CrudSelect
     {
         return CrudSelect::make($campo)
-            ->label('Asignación')
+            ->label('Entrega')
             ->optionsFromModel(
                 AsignacionEquipo::class,
                 'service_tag',
                 function (Builder $query, ?Model $record) use ($modifyQueryUsing): Builder {
-                    $query->with('usuario')->orderByDesc('fecha_inicio');
+                    $query->with(['usuario', 'entrega'])->orderByDesc('fecha_inicio');
 
                     return $modifyQueryUsing ? $modifyQueryUsing($query, $record) : $query;
                 },
@@ -132,12 +134,12 @@ class Selectores
             ->optionDescription(fn (?Model $record): ?string => $record instanceof AsignacionEquipo
                 ? collect([
                     $record->usuario?->name ?? 'Sin usuario',
-                    $record->fecha_inicio ? 'Alta: '.$record->fecha_inicio->format('d/m/Y') : null,
+                    self::descripcionEntrega($record->entrega?->numero, $record->fecha_inicio),
                 ])->filter()->implode(' · ')
                 : null)
-            ->placeholder('Elige una asignación')
-            ->noOptionsMessage('No hay asignaciones disponibles.')
-            ->noSearchResultsMessage('Ninguna asignación coincide con el service tag o el usuario.')
+            ->placeholder('Elige una entrega')
+            ->noOptionsMessage('No hay entregas pendientes de recepción.')
+            ->noSearchResultsMessage('Ninguna entrega coincide con el service tag o el usuario.')
             ->readOnlyOptions();
     }
 
@@ -172,19 +174,20 @@ class Selectores
     }
 
     /**
-     * Asignación de celular en dos líneas: el celular y, debajo, «usuario · Inicio: dd/mm/aaaa».
+     * Entrega de celular (su asignación) en dos líneas: el celular y, debajo,
+     * «usuario · Entrega N° … del dd/mm/aaaa».
      *
      * @param  Closure(Builder, ?Model): Builder|null  $modifyQueryUsing  Filtra las asignaciones ofrecidas.
      */
-    public static function asignacionCelular(string $campo = 'asignacion_cel_id', ?Closure $modifyQueryUsing = null): CrudSelect
+    public static function asignacionCelular(string $campo = 'asignacion_id', ?Closure $modifyQueryUsing = null): CrudSelect
     {
         return CrudSelect::make($campo)
-            ->label('Asignación')
+            ->label('Entrega')
             ->optionsFromModel(
                 AsigCelular::class,
-                'fecha_ini',
+                'fecha_inicio',
                 function (Builder $query, ?Model $record) use ($modifyQueryUsing): Builder {
-                    $query->with(['celular', 'usuario'])->reorder()->orderByDesc('fecha_ini');
+                    $query->with(['celular', 'usuario', 'entrega'])->reorder()->orderByDesc('fecha_inicio');
 
                     return $modifyQueryUsing ? $modifyQueryUsing($query, $record) : $query;
                 },
@@ -194,12 +197,23 @@ class Selectores
             ->optionDescription(fn (?Model $record): ?string => $record instanceof AsigCelular
                 ? collect([
                     $record->usuario?->name ?? 'Sin usuario',
-                    $record->fecha_ini ? 'Inicio: '.$record->fecha_ini->format('d/m/Y') : null,
+                    self::descripcionEntrega($record->entrega?->numero, $record->fecha_inicio),
                 ])->filter()->implode(' · ')
                 : null)
-            ->placeholder('Elige una asignación')
-            ->noOptionsMessage('No hay asignaciones de celular.')
-            ->noSearchResultsMessage('Ninguna asignación coincide con el celular o el usuario.')
+            ->placeholder('Elige una entrega')
+            ->noOptionsMessage('No hay entregas de celular pendientes de recepción.')
+            ->noSearchResultsMessage('Ninguna entrega coincide con el celular o el usuario.')
             ->readOnlyOptions();
+    }
+
+    private static function descripcionEntrega(?string $numero, ?CarbonInterface $fecha): ?string
+    {
+        if ($fecha === null) {
+            return null;
+        }
+
+        return filled($numero)
+            ? "Entrega N° {$numero} del {$fecha->format('d/m/Y')}"
+            : 'Entrega del '.$fecha->format('d/m/Y');
     }
 }

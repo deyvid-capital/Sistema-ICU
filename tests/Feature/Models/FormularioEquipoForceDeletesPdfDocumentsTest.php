@@ -4,8 +4,9 @@ namespace Tests\Feature\Models;
 
 use App\Enums\EquipoFormularioPdfTipo;
 use App\Models\EntregaEquipo;
+use App\Models\Firmante;
 use App\Models\NotaSalidaEquipo;
-use App\Models\PdfEquipo;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -14,28 +15,11 @@ class FormularioEquipoForceDeletesPdfDocumentsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_soft_deleting_formulario_keeps_pdf_file_for_restore(): void
-    {
-        Storage::fake('local');
-
-        $path = 'pdf-equipos/entrega/FUE-001-2026.pdf';
-        Storage::disk('local')->put($path, 'contenido-pdf');
-
-        $entrega = EntregaEquipo::factory()->create(['numero' => '001-2026']);
-        $pdf = $entrega->pdfs()->create([
-            'nombre' => EquipoFormularioPdfTipo::Entrega->nombreOficial(),
-            'fecha' => $entrega->fecha,
-            'url' => $path,
-        ]);
-
-        $entrega->delete();
-
-        $this->assertTrue($entrega->trashed());
-        $this->assertNotNull(PdfEquipo::withTrashed()->find($pdf->id));
-        Storage::disk('local')->assertExists($path);
-    }
-
-    public function test_force_deleting_entrega_removes_pdf_records_and_files(): void
+    /**
+     * Las entregas no tienen papelera: al eliminarlas se van sus PDF (registro y
+     * archivo) y sus firmantes, de forma definitiva.
+     */
+    public function test_deleting_entrega_removes_pdf_records_files_and_firmantes(): void
     {
         Storage::fake('local');
 
@@ -48,12 +32,19 @@ class FormularioEquipoForceDeletesPdfDocumentsTest extends TestCase
             'fecha' => $entrega->fecha,
             'url' => $path,
         ]);
+        $firmante = Firmante::query()->create([
+            'usuario_id' => User::factory()->create()->getKey(),
+            'fecha' => now(),
+            'posicion' => 'izquierda',
+            'documento_id' => $entrega->getKey(),
+            'documento_type' => EntregaEquipo::class,
+        ]);
 
         $entrega->delete();
-        $entrega->forceDelete();
 
         Storage::disk('local')->assertMissing($path);
         $this->assertDatabaseMissing('pdf_equipos', ['id' => $pdf->id]);
+        $this->assertDatabaseMissing('firmantes', ['id' => $firmante->id]);
         $this->assertDatabaseMissing('entregas_equipos', ['id' => $entrega->id]);
     }
 

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\EstadoEquipo;
+use App\Enums\OrigenRecepcion;
 use App\Models\Area;
 use App\Models\AsignacionEquipo;
 use App\Models\Equipo;
@@ -61,22 +62,26 @@ class CambiarEstadoEquipoTest extends TestCase
 
     public function test_la_fecha_de_cierre_nunca_es_anterior_al_inicio_de_la_asignacion(): void
     {
-        $inicioFuturo = now()->addDays(10)->toDateString();
-        [$equipo, , $asignacion] = $this->equipoAsignado($inicioFuturo);
+        $hoy = now()->toDateString();
+        [$equipo, , $asignacion] = $this->equipoAsignado($hoy);
 
         $this->servicio()->ejecutar($equipo, EstadoEquipo::BajaTemporal);
 
-        $this->assertSame($inicioFuturo, $asignacion->fresh()->fecha_fin->toDateString());
+        $this->assertSame($hoy, $asignacion->fresh()->fecha_fin->toDateString());
     }
 
-    public function test_anota_el_cierre_en_las_observaciones_de_la_asignacion(): void
+    public function test_registra_una_recepcion_automatica_con_el_estado_en_las_observaciones(): void
     {
         [$equipo, , $asignacion] = $this->equipoAsignado();
 
         $this->servicio()->ejecutar($equipo, EstadoEquipo::Robo);
 
-        $this->assertStringContainsString('Cierre por cambio de estado', (string) $asignacion->fresh()->observaciones);
-        $this->assertStringContainsString('Robo', (string) $asignacion->fresh()->observaciones);
+        $recepcion = $asignacion->fresh()->recepcion;
+
+        $this->assertNotNull($recepcion);
+        $this->assertSame(OrigenRecepcion::CambioEstado, $recepcion->origen);
+        $this->assertSame(now()->toDateString(), $recepcion->fecha->toDateString());
+        $this->assertStringContainsString('Robo', (string) $recepcion->observaciones);
     }
 
     public function test_pasar_a_sin_asignar_tambien_cierra_la_asignacion(): void

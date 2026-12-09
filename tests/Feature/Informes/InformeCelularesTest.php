@@ -63,7 +63,7 @@ class InformeCelularesTest extends TestCase
         AsigCelular::factory()->create([
             'celular_id' => $celular->id,
             'usuario_id' => $this->personaActiva(['name' => 'Ceci Celular'])->id,
-            'fecha_ini' => '2026-04-02',
+            'fecha_inicio' => '2026-04-02',
         ]);
 
         $csv = $this->descargarCsv(Livewire::test(CelularesTabla::class));

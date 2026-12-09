@@ -2,17 +2,18 @@
 
 namespace Tests\Feature\Filament;
 
-use App\Filament\Resources\AsigCelulars\Pages\CreateAsigCelular;
-use App\Filament\Resources\AsigCelulars\Pages\EditAsigCelular;
 use App\Filament\Resources\Celulares\Pages\EditCelular;
 use App\Filament\Resources\Celulares\RelationManagers\CargadoresRelationManager;
+use App\Filament\Resources\EntregaCelulars\Pages\CreateEntregaCelular;
+use App\Filament\Resources\EntregaCelulars\Pages\EditEntregaCelular;
 use App\Models\AsigCargadorCel;
 use App\Models\AsigCelular;
 use App\Models\CargadorCel;
 use App\Models\Celular;
+use App\Models\EntregaCelular;
 use App\Models\User;
 use App\Rules\CargadorCelSinAsignar;
-use App\Rules\CelularDisponibleParaAsignacion;
+use App\Services\Asignaciones\AsignacionesCelular;
 use Filament\Actions\CreateAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\Testing\TestAction;
@@ -23,7 +24,7 @@ use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
- * Un celular no admite dos asignaciones activas y un cargador de celular
+ * Un celular no admite dos entregas abiertas y un cargador de celular
  * solo puede estar en un celular a la vez.
  */
 class CelularAsignacionUnicaTest extends TestCase
@@ -39,86 +40,82 @@ class CelularAsignacionUnicaTest extends TestCase
         $this->actingAs(User::factory()->create());
     }
 
-    public function test_no_se_asigna_un_celular_que_ya_tiene_una_asignacion_activa(): void
+    private function entregar(Celular $celular, string $fecha): EntregaCelular
     {
-        $activa = AsigCelular::factory()->create(['fecha_fin' => null]);
-
-        Livewire::test(CreateAsigCelular::class)
-            ->fillForm([
-                'celular_id' => $activa->celular_id,
-                'usuario_id' => User::factory()->create()->getKey(),
-                'fecha_ini' => '2026-06-15',
-            ])
-            ->call('create')
-            ->assertHasFormErrors(['celular_id'])
-            ->assertNotified('No se puede asignar el celular');
-
-        $this->assertSame(1, AsigCelular::query()->where('celular_id', $activa->celular_id)->count());
+        return app(AsignacionesCelular::class)->entregar($celular->id, User::factory()->create()->id, ['fecha' => $fecha]);
     }
 
-    public function test_se_asigna_un_celular_cuya_asignacion_anterior_ya_se_cerro(): void
+    /**
+     * @param  array<string, mixed>  $datos
+     */
+    private function crearEntrega(Celular $celular, array $datos = []): Testable
     {
-        $cerrada = AsigCelular::factory()->create(['fecha_ini' => '2026-01-10', 'fecha_fin' => '2026-03-10']);
-
-        Livewire::test(CreateAsigCelular::class)
+        return Livewire::test(CreateEntregaCelular::class)
             ->fillForm([
-                'celular_id' => $cerrada->celular_id,
+                'celular_id' => $celular->id,
                 'usuario_id' => User::factory()->create()->getKey(),
-                'fecha_ini' => '2026-06-15',
+                'numero' => '090-2026',
+                'fecha' => now()->toDateString(),
+                ...$datos,
             ])
-            ->call('create')
-            ->assertHasNoFormErrors();
-
-        $this->assertSame(2, AsigCelular::query()->where('celular_id', $cerrada->celular_id)->count());
+            ->call('create');
     }
 
-    public function test_se_puede_registrar_una_asignacion_ya_cerrada_aunque_haya_otra_activa(): void
+    public function test_no_se_entrega_un_celular_que_ya_esta_entregado(): void
     {
-        $activa = AsigCelular::factory()->create(['fecha_fin' => null]);
+        $celular = Celular::factory()->create();
+        $this->entregar($celular, now()->subDays(3)->toDateString());
 
-        Livewire::test(CreateAsigCelular::class)
-            ->fillForm([
-                'celular_id' => $activa->celular_id,
-                'usuario_id' => User::factory()->create()->getKey(),
-                'fecha_ini' => '2025-01-10',
-                'fecha_fin' => '2025-03-10',
-            ])
-            ->call('create')
-            ->assertHasNoFormErrors();
+        $this->crearEntrega($celular)->assertHasFormErrors(['celular_id']);
+
+        $this->assertSame(1, AsigCelular::query()->where('celular_id', $celular->id)->count());
     }
 
-    public function test_una_asignacion_eliminada_no_bloquea_el_celular(): void
+    public function test_se_entrega_un_celular_cuya_entrega_anterior_ya_se_recibio(): void
     {
-        $eliminada = AsigCelular::factory()->create(['fecha_fin' => null]);
-        $eliminada->delete();
+        $celular = Celular::factory()->create();
+        $anterior = $this->entregar($celular, now()->subDays(10)->toDateString());
+        app(AsignacionesCelular::class)->recibir($anterior->asignacion, ['fecha' => now()->subDays(5)->toDateString()]);
 
-        Livewire::test(CreateAsigCelular::class)
-            ->fillForm([
-                'celular_id' => $eliminada->celular_id,
-                'usuario_id' => User::factory()->create()->getKey(),
-                'fecha_ini' => '2026-06-15',
-            ])
-            ->call('create')
-            ->assertHasNoFormErrors();
+        $this->crearEntrega($celular)->assertHasNoFormErrors();
+
+        $this->assertSame(2, AsigCelular::query()->where('celular_id', $celular->id)->count());
     }
 
-    public function test_editar_la_asignacion_activa_no_choca_consigo_misma_pero_no_puede_tomar_un_celular_ocupado(): void
+    public function test_una_entrega_nueva_no_puede_ser_anterior_a_la_ultima_recepcion(): void
     {
-        $propia = AsigCelular::factory()->create(['fecha_ini' => '2026-01-10', 'fecha_fin' => null]);
-        $ajena = AsigCelular::factory()->create(['fecha_fin' => null]);
+        $celular = Celular::factory()->create();
+        $anterior = $this->entregar($celular, now()->subDays(10)->toDateString());
+        app(AsignacionesCelular::class)->recibir($anterior->asignacion, ['fecha' => now()->subDays(5)->toDateString()]);
 
-        Livewire::test(EditAsigCelular::class, ['record' => $propia->getKey()])
-            ->fillForm(['fecha_ini' => '2026-02-01'])
+        $this->crearEntrega($celular, ['fecha' => now()->subDays(7)->toDateString()])
+            ->assertHasFormErrors(['fecha']);
+    }
+
+    public function test_una_entrega_eliminada_no_bloquea_el_celular(): void
+    {
+        $celular = Celular::factory()->create();
+        app(AsignacionesCelular::class)->eliminarEntrega($this->entregar($celular, now()->subDay()->toDateString()));
+
+        $this->crearEntrega($celular)->assertHasNoFormErrors();
+    }
+
+    public function test_al_editar_la_entrega_el_celular_y_el_usuario_no_cambian(): void
+    {
+        $celular = Celular::factory()->create();
+        $entrega = $this->entregar($celular, now()->subDays(10)->toDateString());
+        $otro = Celular::factory()->create();
+
+        Livewire::test(EditEntregaCelular::class, ['record' => $entrega->getKey()])
+            ->assertFormFieldDisabled('celular_id')
+            ->assertFormFieldDisabled('usuario_id')
+            ->fillForm(['celular_id' => $otro->id, 'fecha' => now()->subDays(9)->toDateString()])
             ->call('save')
             ->assertHasNoFormErrors();
 
-        Livewire::test(EditAsigCelular::class, ['record' => $propia->getKey()])
-            ->fillForm(['celular_id' => $ajena->celular_id])
-            ->call('save')
-            ->assertHasFormErrors(['celular_id'])
-            ->assertNotified('No se puede asignar el celular');
-
-        $this->assertSame($propia->celular_id, $propia->fresh()->celular_id);
+        $asignacion = $entrega->asignacion->fresh();
+        $this->assertSame($celular->id, $asignacion->celular_id);
+        $this->assertSame(now()->subDays(9)->toDateString(), $asignacion->fecha_inicio->toDateString());
     }
 
     public function test_el_formulario_solo_ofrece_cargadores_de_celular_sin_asignar(): void
@@ -224,7 +221,10 @@ class CelularAsignacionUnicaTest extends TestCase
 
     public function test_los_mensajes_dicen_que_hacer(): void
     {
-        $this->assertStringContainsString('Ciérrela antes de crear una nueva', CelularDisponibleParaAsignacion::MENSAJE);
+        $celular = Celular::factory()->create();
+        $this->entregar($celular, now()->subDay()->toDateString());
+
+        $this->assertStringContainsString('Registra su recepción', (string) app(AsignacionesCelular::class)->errorDispositivo($celular->id));
         $this->assertStringContainsString('ya está asignado', CargadorCelSinAsignar::MENSAJE);
     }
 

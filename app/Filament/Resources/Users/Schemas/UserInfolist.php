@@ -556,10 +556,14 @@ class UserInfolist
                                                                 ? 'En uso'
                                                                 : 'Devuelto el '.$record->fecha_fin->format('d/m/Y'))
                                                             ->color(fn (AsignacionEquipo $record): string => $record->fecha_fin === null ? 'success' : 'gray'),
-                                                        TextEntry::make('motivo')
-                                                            ->label('Motivo')
-                                                            ->placeholder('—')
-                                                            ->columnSpan(['md' => 2]),
+                                                        TextEntry::make('entrega.numero')
+                                                            ->label('Entrega')
+                                                            ->prefix('N° ')
+                                                            ->placeholder('—'),
+                                                        TextEntry::make('recepcion.numero')
+                                                            ->label('Recepción')
+                                                            ->prefix('N° ')
+                                                            ->placeholder('Pendiente'),
                                                         TextEntry::make('observaciones')
                                                             ->label('Observaciones')
                                                             ->placeholder('Sin observaciones')
@@ -597,7 +601,7 @@ class UserInfolist
                                                                 ? 'En uso'
                                                                 : 'Devuelto el '.$record->fecha_fin->format('d/m/Y'))
                                                             ->color(fn (AsigCelular $record): string => $record->fecha_fin === null ? 'success' : 'gray'),
-                                                        TextEntry::make('fecha_ini')
+                                                        TextEntry::make('fecha_inicio')
                                                             ->label('Desde')
                                                             ->icon(Heroicon::OutlinedCalendarDays)
                                                             ->date('d/m/Y')

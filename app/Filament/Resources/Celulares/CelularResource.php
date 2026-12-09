@@ -8,6 +8,7 @@ use App\Filament\Resources\Celulares\Pages\CreateCelular;
 use App\Filament\Resources\Celulares\Pages\EditCelular;
 use App\Filament\Resources\Celulares\Pages\ListCelulars;
 use App\Filament\Resources\Celulares\Pages\ViewCelular;
+use App\Filament\Resources\Celulares\RelationManagers\AsignacionesRelationManager;
 use App\Filament\Resources\Celulares\RelationManagers\CargadoresRelationManager;
 use App\Filament\Resources\Celulares\Schemas\CelularForm;
 use App\Filament\Resources\Celulares\Schemas\CelularInfolist;
@@ -56,6 +57,7 @@ class CelularResource extends Resource
     public static function getRelations(): array
     {
         return [
+            AsignacionesRelationManager::class,
             CargadoresRelationManager::class,
             ActivitylogRelationManager::class,
         ];

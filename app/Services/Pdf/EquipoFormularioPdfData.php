@@ -2,6 +2,7 @@
 
 namespace App\Services\Pdf;
 
+use App\Enums\AccesorioEquipo;
 use App\Enums\EquipoFormularioPdfTipo;
 use App\Enums\FirmantePosicion;
 use App\Models\EntregaEquipo;
@@ -59,9 +60,9 @@ class EquipoFormularioPdfData
             'usuario' => $this->mapUsuario($usuario),
             'equipo' => $this->mapEquipo($equipo, withGarantia: true),
             'cargador' => $this->mapCargador($equipo),
-            'mouse' => $this->mapAccesorioBoolean((bool) $entrega->mouse),
-            'cooler' => $this->mapAccesorioBoolean((bool) $entrega->cooler),
-            'audifonos' => $this->mapAccesorioBoolean((bool) $entrega->audifonos),
+            'mouse' => $this->mapAccesorioBoolean($entrega->incluyeAccesorio(AccesorioEquipo::Mouse)),
+            'cooler' => $this->mapAccesorioBoolean($entrega->incluyeAccesorio(AccesorioEquipo::Cooler)),
+            'audifonos' => $this->mapAccesorioBoolean($entrega->incluyeAccesorio(AccesorioEquipo::Audifonos)),
             'observaciones' => filled($entrega->observaciones) ? (string) $entrega->observaciones : '—',
             'nota' => filled($entrega->nota) ? (string) $entrega->nota : null,
             'firma_izquierda' => $firmas['izquierda'],

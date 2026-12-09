@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\EntregaCelulars\Schemas;
 
 use App\Filament\Resources\Concerns\HasRegistroInfolistSection;
+use App\Filament\Resources\RecepcionCelulars\RecepcionCelularResource;
+use App\Models\EntregaCelular;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -18,7 +20,7 @@ class EntregaCelularInfolist
             ->columns(1)
             ->components([
                 Section::make('Formulario de entrega de celular')
-                    ->description('Documento de entrega asociado a una asignación de celular.')
+                    ->description('La fecha de entrega es la fecha de alta de la asignación.')
                     ->icon(Heroicon::OutlinedClipboardDocumentCheck)
                     ->columnSpanFull()
                     ->columns(['default' => 1, 'md' => 2])
@@ -40,6 +42,15 @@ class EntregaCelularInfolist
                             ->icon(Heroicon::OutlinedCalendarDays)
                             ->date('d/m/Y')
                             ->placeholder('—'),
+                        TextEntry::make('asignacion.recepcion.numero')
+                            ->label('Recepción')
+                            ->formatStateUsing(fn (string $state, EntregaCelular $record): string => "N° {$state} del ".$record->asignacion->recepcion->fecha->format('d/m/Y'))
+                            ->url(fn (EntregaCelular $record): ?string => $record->asignacion?->recepcion
+                                ? RecepcionCelularResource::getUrl('view', ['record' => $record->asignacion->recepcion])
+                                : null)
+                            ->color('primary')
+                            ->icon(Heroicon::OutlinedArrowDownTray)
+                            ->placeholder('Pendiente: el celular sigue entregado'),
                         TextEntry::make('observaciones')
                             ->label('Observaciones')
                             ->placeholder('Sin observaciones')

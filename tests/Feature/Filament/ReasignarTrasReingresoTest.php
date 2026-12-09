@@ -3,6 +3,7 @@
 namespace Tests\Feature\Filament;
 
 use App\Enums\EstadoEquipo;
+use App\Enums\OrigenRecepcion;
 use App\Filament\Resources\Movimientos\MovimientoResource;
 use App\Filament\Resources\Movimientos\Pages\CreateMovimiento;
 use App\Filament\Resources\Users\Actions\ReasignarTrasReingresoAction;
@@ -77,6 +78,7 @@ class ReasignarTrasReingresoTest extends TestCase
     public function test_reasignar_todo_devuelve_accesos_equipo_y_celular(): void
     {
         [$colaborador, $acceso, $equipo, $celular] = $this->colaboradorConBaja();
+        $this->assertSame(OrigenRecepcion::BajaColaborador, $equipo->refresh()->recepcion->origen);
         $inactivoDeAntes = SoftwareUsuario::factory()->create([
             'usuario_id' => $colaborador->id,
             'id_software' => Software::factory(),
@@ -94,6 +96,8 @@ class ReasignarTrasReingresoTest extends TestCase
         $this->assertNull($equipo->refresh()->fecha_fin);
         $this->assertSame(EstadoEquipo::Asignado, $equipo->equipo->refresh()->estado);
         $this->assertNull($celular->refresh()->fecha_fin);
+        $this->assertNull($equipo->refresh()->recepcion, 'La recepción automática de la Baja se elimina.');
+        $this->assertNull($celular->refresh()->recepcion);
 
         // Ya no queda nada por devolver: la acción desaparece.
         Livewire::test(EditUser::class, ['record' => $colaborador->id])
@@ -237,7 +241,7 @@ class ReasignarTrasReingresoTest extends TestCase
 
         $celular = AsigCelular::factory()->create([
             'usuario_id' => $colaborador->id,
-            'fecha_ini' => '2026-01-10',
+            'fecha_inicio' => '2026-01-10',
             'fecha_fin' => null,
         ]);
 

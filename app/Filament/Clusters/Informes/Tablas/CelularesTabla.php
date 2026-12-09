@@ -55,7 +55,7 @@ class CelularesTabla extends TablaDeInforme
             $this->columnaPersona('Asignado a'),
             $this->columnaArea(),
             $this->columnaEstadoPersona(),
-            ColumnaDeInforme::make('asignacionActiva.fecha_ini', 'Fecha de entrega')->fecha(),
+            ColumnaDeInforme::make('asignacionActiva.fecha_inicio', 'Fecha de entrega')->fecha(),
         ];
     }
 

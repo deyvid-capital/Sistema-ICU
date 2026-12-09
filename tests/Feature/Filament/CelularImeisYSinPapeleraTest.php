@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Filament;
 
+use App\Enums\OrigenRecepcion;
 use App\Filament\Resources\Celulares\Pages\CreateCelular;
 use App\Models\AsigCelular;
 use App\Models\Celular;
@@ -132,12 +133,12 @@ class CelularImeisYSinPapeleraTest extends TestCase
         $this->assertDatabaseMissing('firmantes', ['id' => $firmante->getKey()]);
     }
 
-    public function test_eliminar_un_usuario_cierra_sus_asignaciones_de_celular_sin_borrarlas(): void
+    public function test_eliminar_un_usuario_recibe_sus_celulares_sin_borrar_el_historial(): void
     {
-        $abierta = AsigCelular::factory()->create(['fecha_ini' => today()->subMonth(), 'fecha_fin' => null]);
+        $abierta = AsigCelular::factory()->create(['fecha_inicio' => today()->subMonth(), 'fecha_fin' => null]);
         $cerrada = AsigCelular::factory()->create([
             'usuario_id' => $abierta->usuario_id,
-            'fecha_ini' => today()->subYear(),
+            'fecha_inicio' => today()->subYear(),
             'fecha_fin' => today()->subMonths(6),
         ]);
 
@@ -145,16 +146,17 @@ class CelularImeisYSinPapeleraTest extends TestCase
 
         $this->assertModelExists($abierta);
         $this->assertTrue($abierta->fresh()->fecha_fin->isToday());
+        $this->assertSame(OrigenRecepcion::UsuarioEliminado, $abierta->fresh()->recepcion->origen);
         $this->assertTrue($cerrada->fresh()->fecha_fin->equalTo(today()->subMonths(6)));
     }
 
-    public function test_si_la_asignacion_empieza_en_el_futuro_se_cierra_en_su_fecha_de_inicio(): void
+    public function test_una_entrega_de_hoy_se_recibe_el_mismo_dia_al_eliminar_al_usuario(): void
     {
-        $asignacion = AsigCelular::factory()->create(['fecha_ini' => today()->addWeek(), 'fecha_fin' => null]);
+        $asignacion = AsigCelular::factory()->create(['fecha_inicio' => today(), 'fecha_fin' => null]);
 
         $asignacion->usuario->delete();
 
-        $this->assertTrue($asignacion->fresh()->fecha_fin->equalTo(today()->addWeek()));
+        $this->assertTrue($asignacion->fresh()->fecha_fin->isToday());
     }
 
     /**

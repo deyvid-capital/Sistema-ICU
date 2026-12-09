@@ -3,33 +3,31 @@
 namespace App\Filament\Resources\RecepcionEquipos\Tables;
 
 use App\Enums\EquipoFormularioPdfTipo;
+use App\Enums\OrigenRecepcion;
+use App\Filament\Resources\Concerns\AccionesDocumentoDeAsignacion;
 use App\Filament\Resources\Concerns\EquipoFormularioPdfActions;
 use App\Filament\Resources\Concerns\FirmaEnOrigenActions;
 use App\Filament\Resources\RecepcionEquipos\RecepcionEquipoResource;
 use App\Models\RecepcionEquipo;
+use App\Services\Asignaciones\AsignacionesEquipo;
 use Filament\Actions\ActionGroup;
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteAction;
-use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Actions\ForceDeleteAction;
-use Filament\Actions\ForceDeleteBulkAction;
-use Filament\Actions\RestoreAction;
-use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\TrashedFilter;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class RecepcionEquiposTable
 {
     public static function configure(Table $table): Table
     {
         return $table
-            ->recordUrl(fn (RecepcionEquipo $record): string => $record->trashed()
-                ? RecepcionEquipoResource::getUrl('view', ['record' => $record])
-                : RecepcionEquipoResource::getUrl('edit', ['record' => $record]))
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['asignacion.usuario', 'asignacion.entrega']))
+            ->recordUrl(fn (RecepcionEquipo $record): string => RecepcionEquipoResource::canEdit($record)
+                ? RecepcionEquipoResource::getUrl('edit', ['record' => $record])
+                : RecepcionEquipoResource::getUrl('view', ['record' => $record]))
             ->defaultSort('fecha', 'desc')
             ->striped()
             ->paginated([10, 25, 50])
@@ -49,67 +47,42 @@ class RecepcionEquiposTable
                     ->label('Número')
                     ->searchable()
                     ->placeholder('—'),
+                TextColumn::make('asignacion.fecha_inicio')
+                    ->label('Entregado el')
+                    ->date('d/m/Y')
+                    ->toggleable(),
                 TextColumn::make('fecha')
-                    ->label('Fecha')
+                    ->label('Fecha de recepción')
                     ->date('d/m/Y')
                     ->sortable(),
+                TextColumn::make('origen')
+                    ->label('Origen')
+                    ->badge(),
                 TextColumn::make('created_at')
                     ->label('Registrado')
                     ->since()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('deleted_at')
-                    ->label('Eliminado')
-                    ->dateTime('d/m/Y H:i')
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true)
-                    ->placeholder('—'),
                 FirmaEnOrigenActions::columnaEstado(EquipoFormularioPdfActions::resolverPdf()),
             ])
             ->filters([
                 FirmaEnOrigenActions::filtroEstado('pdfs'),
-                TrashedFilter::make()
-                    ->label('Estado del registro'),
+                SelectFilter::make('origen')
+                    ->label('Origen')
+                    ->options(OrigenRecepcion::class),
             ])
             ->recordActions([
                 ActionGroup::make([
                     ...EquipoFormularioPdfActions::make(EquipoFormularioPdfTipo::Recepcion),
                     ViewAction::make()->label('Ver'),
-                    EditAction::make()
-                        ->label('Editar')
-                        ->visible(fn (RecepcionEquipo $record): bool => ! $record->trashed()),
-                    DeleteAction::make()
-                        ->label('Eliminar')
-                        ->visible(fn (RecepcionEquipo $record): bool => ! $record->trashed())
-                        ->successNotificationTitle('Formulario de recepción eliminado correctamente'),
-                    ForceDeleteAction::make()
-                        ->label('Eliminar permanentemente')
-                        ->visible(fn (RecepcionEquipo $record): bool => $record->trashed())
-                        ->successNotificationTitle('Formulario de recepción eliminado permanentemente'),
-                    RestoreAction::make()
-                        ->label('Restaurar')
-                        ->visible(fn (RecepcionEquipo $record): bool => $record->trashed())
-                        ->successNotificationTitle('Formulario de recepción restaurado correctamente'),
+                    EditAction::make()->label('Editar'),
+                    AccionesDocumentoDeAsignacion::eliminarRecepcion(AsignacionesEquipo::class),
                 ])
                     ->label('Acciones')
                     ->icon(Heroicon::OutlinedEllipsisVertical)
                     ->color('info')
                     ->button()
                     ->tooltip('Acciones'),
-            ])
-            ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make()
-                        ->label('Eliminar seleccionados')
-                        ->successNotificationTitle('Formularios de recepción eliminados correctamente'),
-                    ForceDeleteBulkAction::make()
-                        ->label('Eliminar permanentemente')
-                        ->successNotificationTitle('Formularios de recepción eliminados permanentemente'),
-                    RestoreBulkAction::make()
-                        ->label('Restaurar seleccionados')
-                        ->successNotificationTitle('Formularios de recepción restaurados correctamente'),
-                ])
-                    ->label('Acciones masivas'),
             ]);
     }
 }

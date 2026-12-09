@@ -43,7 +43,7 @@ class CelularFormularioPdfTest extends TestCase
         ]);
 
         $entrega = EntregaCelular::factory()->create([
-            'asignacion_cel_id' => $asignacion->id,
+            'asignacion_id' => $asignacion->id,
             'numero' => '001-2026',
             'fecha' => '2026-04-18',
         ]);
@@ -71,7 +71,7 @@ class CelularFormularioPdfTest extends TestCase
         ]);
 
         $entrega = EntregaCelular::factory()->create([
-            'asignacion_cel_id' => $asignacion->id,
+            'asignacion_id' => $asignacion->id,
         ]);
 
         $payload = app(CelularFormularioPdfData::class)
@@ -91,7 +91,7 @@ class CelularFormularioPdfTest extends TestCase
         ]);
 
         $entrega = EntregaCelular::factory()->create([
-            'asignacion_cel_id' => $asignacion->id,
+            'asignacion_id' => $asignacion->id,
         ]);
 
         $izquierda = User::factory()->create(['name' => 'Firma Izquierda']);

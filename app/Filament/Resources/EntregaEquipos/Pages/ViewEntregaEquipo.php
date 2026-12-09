@@ -5,7 +5,6 @@ namespace App\Filament\Resources\EntregaEquipos\Pages;
 use App\Enums\EquipoFormularioPdfTipo;
 use App\Filament\Resources\Concerns\EquipoFormularioPdfActions;
 use App\Filament\Resources\EntregaEquipos\EntregaEquipoResource;
-use App\Models\EntregaEquipo;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
@@ -21,8 +20,7 @@ class ViewEntregaEquipo extends ViewRecord
             ActionGroup::make([
                 ...EquipoFormularioPdfActions::make(EquipoFormularioPdfTipo::Entrega),
                 EditAction::make()
-                    ->label('Editar')
-                    ->visible(fn (EntregaEquipo $record): bool => ! $record->trashed()),
+                    ->label('Editar'),
             ])
                 ->label('Acciones')
                 ->icon(Heroicon::OutlinedEllipsisVertical)

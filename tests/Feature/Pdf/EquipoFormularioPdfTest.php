@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Pdf;
 
+use App\Enums\AccesorioEquipo;
 use App\Enums\EquipoFormularioPdfTipo;
 use App\Models\AsignacionEquipo;
 use App\Models\Cargo;
@@ -141,9 +142,7 @@ class EquipoFormularioPdfTest extends TestCase
         $entrega = EntregaEquipo::factory()->create([
             'asignacion_id' => $asignacion->id,
             'numero' => '004-2024',
-            'mouse' => true,
-            'cooler' => false,
-            'audifonos' => true,
+            'accesorios' => [AccesorioEquipo::Mouse->value, AccesorioEquipo::Audifonos->value],
         ]);
 
         $payload = app(EquipoFormularioPdfData::class)
@@ -153,6 +152,7 @@ class EquipoFormularioPdfTest extends TestCase
         $this->assertSame('Entrega', $payload['documento']['tipo']);
         $this->assertTrue($payload['documento']['mouse']['incluido']);
         $this->assertFalse($payload['documento']['cooler']['incluido']);
+        $this->assertTrue($payload['documento']['audifonos']['incluido']);
     }
 
     public function test_nota_recepcion_uses_selected_firmante_as_firma_derecha(): void

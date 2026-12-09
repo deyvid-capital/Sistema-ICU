@@ -147,7 +147,7 @@ class BajaColaboradorCascadaTest extends TestCase
         $user = User::factory()->create();
         $asignacion = AsigCelular::factory()->create([
             'usuario_id' => $user->id,
-            'fecha_ini' => '2026-01-10',
+            'fecha_inicio' => '2026-01-10',
             'fecha_fin' => null,
         ]);
 
@@ -180,7 +180,7 @@ class BajaColaboradorCascadaTest extends TestCase
         AsigCelular::factory()->create([
             'usuario_id' => $user->id,
             'celular_id' => $celular->id,
-            'fecha_ini' => '2026-01-10',
+            'fecha_inicio' => '2026-01-10',
             'fecha_fin' => null,
         ]);
         $asignacionCargadorCel = AsigCargadorCel::factory()->create([
