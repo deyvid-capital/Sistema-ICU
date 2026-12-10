@@ -40,7 +40,8 @@ Continúa [[cambios-sistema-2026-12-03]]. Todo quedó **sin commit** ([[no-commi
 - **Sin commit, del usuario:** permisos de seguridad por pestaña (`PermisoSeguridadUsuario`, migración `2026_12_10_160944`, páginas `ManageUser*`, `UserPolicy`, `filament-shield.php` y sus tests).
   - La pestaña del usuario pasó a llamarse «Recursos».
   - El README de Entregas-y-Recepciones ya cita «Recursos» y queda con ese trabajo.
-- Detalle visual anotado por el revisor: en el modal de cambio de estado, el usuario y la fecha en negrita salen en un renglón aparte.
+- `ff1152c`: el aviso del modal de cambio de estado salía partido en renglones (lo anotó el revisor). Ahora se lee como un solo párrafo, y también el de baja definitiva. Lo verifiqué en pantalla.
+- Trampa: el contenido de un `Placeholder` (que es un `TextEntry`) va en un contenedor flex. Un `HtmlString` con texto y `<strong>` sueltos se parte en renglones; hay que envolverlo en un solo elemento (`<span class="block">`).
 
 **Why:** constancia para el otro equipo del usuario.
 
