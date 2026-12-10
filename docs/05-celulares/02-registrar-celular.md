@@ -1,24 +1,26 @@
 ---
 titulo: Registrar un celular
 permiso: Create:Celular
-resumen: Dar de alta un teléfono nuevo en el inventario.
+resumen: Cómo dar de alta un celular nuevo en el inventario.
 ---
 
-Registra un celular cuando llega un aparato nuevo a la organización.
+Registra un celular cuando ingresa un teléfono corporativo nuevo.
 
 ## Paso a paso
 
 1. Entra a **Celulares › Celulares**.
-2. Pulsa **Nuevo celular**.
+2. Pulsa **Nuevo celular**, arriba a la derecha.
 
-   ![Botón Nuevo celular](img/registrar-celular-01.webp)
+   ![Botón Nuevo celular resaltado](img/registrar-celular-01.webp)
 
-3. Completa el **ID** (código interno, no se puede repetir).
-4. Completa **Marca**, **Modelo** e **IMEI** (el IMEI tampoco se puede repetir).
-5. Si aplica, completa **Fecha de compra**, **Precio**, **Procesador**, **Disco**, **RAM**, **Batería** y **Color**.
-6. Pulsa **Crear**.
+3. Completa los datos del equipo:
+   - **Marca** y **Modelo** (obligatorios).
+   - **IMEI:** texto libre; si el equipo tiene doble SIM (dos IMEI), sepáralos con `/`.
+   - **Datos técnicos:** procesador, disco, RAM, batería y color (obligatorios).
+   - **Fecha de compra** y **Precio**, si corresponde.
+4. Pulsa **Crear**.
 
-   ![Formulario de nuevo celular](img/registrar-celular-02.webp)
+   ![Formulario de nuevo celular con el botón Crear resaltado](img/registrar-celular-02.webp)
 
-> [!REGLA]
-> El **ID** y el **IMEI** deben ser únicos.
+> [!NOTA]
+> El identificador del celular se genera automáticamente al guardar; no necesitas escribirlo.
