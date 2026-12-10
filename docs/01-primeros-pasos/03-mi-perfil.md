@@ -19,6 +19,13 @@ Desde ahí puedes:
 - **Activar la verificación en dos pasos (2FA).** Escanea el código QR con una aplicación de autenticación y confirma con el código de 6 dígitos. Guarda los códigos de recuperación en un lugar seguro.
 - **Revisar tus sesiones abiertas.** Verás los navegadores donde tu cuenta está abierta y puedes cerrar las demás sesiones.
 
+## Otras opciones de tu menú de usuario
+
+En el mismo menú de tu nombre también tienes:
+
+- **Mi apariencia:** para elegir el tema visual (claro, oscuro o del sistema) y otras preferencias de pantalla.
+- **Mi firma digital:** para gestionar tu firma digital si tu rol te permite firmar documentos en el sistema.
+
 > [!REGLA]
 > Para cambiar la contraseña siempre se pide la contraseña actual. La nueva debe tener al menos 8 caracteres, con mayúsculas, minúsculas y un número.
 
