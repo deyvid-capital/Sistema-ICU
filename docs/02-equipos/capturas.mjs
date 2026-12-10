@@ -1,5 +1,6 @@
-const LISTADO = '/admin/equipos/equipos';
-const RECIBOS = '/admin/equipos/recibo-equipos';
+const LISTADO = '/admin/equipos';
+const RECIBOS = '/admin/recibo-equipos';
+const SOPORTE_EXTERNO = '/admin/personal-externo-soporte-tecnicos';
 
 export default [
     { archivo: 'ver-y-buscar-01', ir: LISTADO },
@@ -47,6 +48,18 @@ export default [
         archivo: 'recibos-03',
         ir: `${RECIBOS}/create`,
         completa: true,
+        resaltar: 'Crear',
+    },
+    {
+        archivo: 'catalogos-01',
+        ir: `${LISTADO}/create`,
+        resaltar: 'Hardware',
+    },
+    { archivo: 'soporte-externo-01', ir: SOPORTE_EXTERNO },
+    { archivo: 'soporte-externo-02', ir: SOPORTE_EXTERNO, resaltar: 'Crear soporte externo' },
+    {
+        archivo: 'soporte-externo-03',
+        ir: `${SOPORTE_EXTERNO}/create`,
         resaltar: 'Crear',
     },
 ];

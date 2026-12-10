@@ -20,7 +20,7 @@ El listado de equipos muestra todas las laptops y computadoras registradas, con 
 
    ![Menú Acciones con la opción Ver resaltada](img/ver-y-buscar-03.webp)
 
-La ficha muestra los datos del equipo, su hardware, la garantía y, debajo, su historia: a quién estuvo asignado, sus cargadores, recibos y notas de salida y recepción.
+La ficha muestra los datos del equipo, su hardware, la garantía, el enlace a su **Recibo de compra** (si tiene uno asociado) y, debajo, su historial en pestañas: **Entregas y recepciones** (solo de lectura), cargadores y notas de salida y recepción.
 
 ## Qué significa cada estado
 

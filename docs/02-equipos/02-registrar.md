@@ -26,7 +26,7 @@ Registra un equipo cuando llega uno nuevo al inventario.
    ![Formulario de registro de un equipo con el botón Crear resaltado](img/registrar-02.webp)
 
 > [!NOTA]
-> Si el modelo, el procesador, la memoria o la tarjeta de video no aparecen en la lista, primero hay que registrarlos en el módulo **Inventario**.
+> Si el modelo, el microprocesador, la memoria RAM o la tarjeta de video no aparecen en la lista, puedes crearlos, editarlos o eliminarlos directamente desde el propio selector (ver **Catálogos del equipo**).
 
 > [!REGLA]
 > El **Service Tag no se puede repetir**: dos equipos no pueden tener el mismo.
