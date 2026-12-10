@@ -28,4 +28,4 @@
 - [Navegación por grupos (enum)](navegacion-grupos-enum.md) — 2026-12-03: grupos nativos en GrupoNavegacion, sin 7 clusters ni componente sidebar (c23800c); trampas de iconos y URLs
 - [Bitácora 2026-12-03](cambios-sistema-2026-12-03.md) — menú lateral con grupos nativos, fuera los 7 clusters, URLs sin prefijo; pendientes de URLs en skills
 - [Entregas y recepciones](entregas-y-recepciones.md) — 2026-12-09: sin Asignaciones; la entrega abre y la recepción cierra vía GestorAsignaciones; recepciones automáticas con origen; trampas
-- [Bitácora 2026-12-09](cambios-sistema-2026-12-09.md) — sello de firma con fondo blanco, rediseño Entrega → Recepción, suite 1113/1114, reiniciar worker tras cambios de modelo; pendientes de la guía
+- [Bitácora 2026-12-09/10](cambios-sistema-2026-12-09.md) — sello de firma con fondo blanco, rediseño Entrega → Recepción, test de la guía arreglado, T6 para regenerar la guía (la revisa Claude), reiniciar worker tras cambios de modelo

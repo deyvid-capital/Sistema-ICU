@@ -1,6 +1,6 @@
 ---
 name: cambios-sistema-2026-12-09
-description: "Bitácora 2026-12-09: sello de firma con fondo blanco y rediseño Entrega → Recepción (sin Asignaciones) para equipos y celulares; suite 1113/1114; pendientes"
+description: "Bitácora 2026-12-09/10: sello de firma con fondo blanco, rediseño Entrega → Recepción (sin Asignaciones), test de la guía al día con el fork de Shield y tarea T6 para regenerar la guía"
 metadata:
   type: project
 ---
@@ -19,6 +19,15 @@ Continúa [[cambios-sistema-2026-12-03]]. Todo quedó **sin commit** ([[no-commi
   - Arreglar `GuiaUsuarioTest` para que acepte el `HasPageShield` del fork.
   - Pendiente por decisión del usuario (2026-12-09): si al eliminar una entrega o recepción su número puede reutilizarse. Hoy sí, porque ya no hay papelera.
   - Los permisos de Shield de AsignacionEquipo y AsigCelular que quedaron sin uso los limpia el usuario con el seeder de permisos.
+
+- **2026-12-10, commits:**
+  - Sistema: `1d1cc03` (sello), `a8a4189` (entregas y recepciones) y `704429c`. Este último son cambios del usuario: roles administrador, registrador y consultoria; 3 intentos de acceso; composer.lock.
+  - Guía: `eb402bf`, `1fecc54` y `103d2b5`.
+- **Test de la guía arreglado** (`1fecc54`): `GuiaUsuarioTest` acepta el `HasPageShield` del fork y lee los `custom_permissions` agrupados. Detrás del primer error estaba oculto otro, `Export:InformePersonal`. La suite `Documentacion` quedó 43/43. La suite completa no se volvió a correr; debería dar 1114/1114.
+- **T6 de la guía** (`103d2b5` en `TAREAS.md`): poner al día y regenerar todos los capítulos. Instrucciones detalladas, por fases y por capítulo, en `.avance/T6-regenerar-guia.md` del paquete (local, no se versiona). Las hace otro equipo y después yo reviso en `.avance/revision/AAAA-MM-DD-T6.md`.
+  - El capítulo 03 Inventario se elimina.
+  - El 04 y el 05 se reescriben con el flujo Entrega → Recepción.
+  - Las recetas usan URL viejas, de cuando había clusters.
 
 **Why:** constancia para el otro equipo del usuario.
 

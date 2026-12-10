@@ -31,6 +31,8 @@ Estado al 2026-11-13 (fin del día):
 
 - 2026-12-02: capítulo **C12 Centro de Informes** hecho por mí (commit `895227f` del paquete), con capturas. La Matriz de perfiles ya no va en C10. `GuiaUsuarioTest::assertPermisoValido` acepta ahora los permisos de páginas y los personalizados. Falta sembrar software y licencias en `GuiaDemoSeeder`. Ver [[cambios-sistema-2026-12-02]].
 
+- 2026-12-10: tarea **T6**, poner al día y regenerar toda la guía; instrucciones en `.avance/T6-regenerar-guia.md`. La hace otro equipo y yo reviso. El paquete está en `packages/capitalsafi/documentacion-sistema-icu/`. `GuiaUsuarioTest` ya acepta el fork de Shield. Ver [[cambios-sistema-2026-12-09]].
+
 Cómo trabajar:
 - Único contacto con el sistema: `Contracts\Anfitrion` (implementado por `AnfitrionIcu`) y `config/documentacion-icu.php`. Ningún `use App\` en `src/` ni `resources/` del paquete.
 - Tests del paquete corren con la app del sistema: `vendor/bin/sail artisan test --compact --testsuite=Documentacion`. No correrlos mientras la suite completa está en marcha: comparten la base de pruebas.
