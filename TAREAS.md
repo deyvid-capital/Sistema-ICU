@@ -18,6 +18,7 @@ T1 Formato nuevo [x] ──┬──► T3 Contenido por módulo (C1…C12)
                        └──► T4 PDF y capturas [x]
 T2 Pantalla nueva [x] (+ ajuste portada)
 T5 Versiones            ────► al terminar T3
+T6 Poner al día y regenerar todo ──► antes de seguir con C6…C11
 ```
 
 T1, T2 y T4 hechas. Sigue T3 (contenido por módulo).
@@ -137,6 +138,24 @@ cuando ya haya práctica con las recetas.
   Sistema ICU de `path` a repositorio privado con versión fija; token de solo lectura en
   el servidor; anotar en el `CHANGELOG.md` qué versión del sistema documenta cada versión
   del paquete.
+
+## T6. Poner al día y regenerar la guía completa
+
+- [ ] **Skills:** `doc-icu-contenido` y `doc-icu-capturas`
+- **Por qué:** desde la última regeneración (2026-11-24) el sistema cambió el menú (grupos
+  nativos, URL sin prefijo de cluster), quitó Inventario, Cargos, Azure AD y unidades
+  compartidas de su menú, y reemplazó «Asignar» por **Entrega → Recepción** en equipos y
+  celulares.
+- **Archivos:** todos los `docs/<nn>-<capitulo>/` existentes, la skill `doc-icu-capturas`
+  (URL de ejemplo) y el método de cada capítulo en `GuiaDemoSeeder` del Sistema ICU.
+- **Qué:** fase 0 entorno, fase 1 URL de las recetas, fase 2 texto por capítulo (el 03
+  Inventario se elimina y el 04 y el 05 se reescriben), fase 3 datos ficticios, fase 4
+  todas las capturas y fase 5 verificación. Las instrucciones detalladas, con una lista
+  por capítulo, están en `.avance/T6-regenerar-guia.md` (carpeta local; en otra
+  computadora, pedir el archivo al usuario).
+- **Listo cuando:** ninguna receta usa URL viejas; cada capítulo describe la pantalla de
+  hoy; todas las capturas son nuevas y fueron vistas una por una; los tests del paquete
+  están en verde; hay un commit por capítulo y el revisor cerró sus observaciones.
 
 ---
 
