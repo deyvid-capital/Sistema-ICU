@@ -14,4 +14,4 @@ Desde **Asignación › Entregas de equipo** ves todas las entregas registradas 
 
 2. Usa el filtro **Recepción** para ver solo las **pendientes** (equipos actualmente con usuarios) o las **recibidas** (ya devueltas).
 3. Para consultar el historial de un equipo específico, abre su ficha en **Equipos › Equipos › Acciones › Ver** y entra a la pestaña **Entregas y recepciones** (solo de lectura).
-4. Para ver qué equipos tiene un colaborador, abre su ficha en **Usuarios › Usuarios › Acciones › Ver** y entra a **Carpetas, AD, equipos y celulares**.
+4. Para ver qué equipos tiene un colaborador, abre su ficha en **Usuarios › Usuarios › Acciones › Ver** y entra a **Recursos**.
