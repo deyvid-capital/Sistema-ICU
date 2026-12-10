@@ -10,6 +10,10 @@
     Usa las clases del menú de Filament (fi-sidebar-*), así hereda el tema y la
     paleta del sistema. Lo que el usuario pliega se recuerda en su navegador.
     Los datos llegan ya filtrados por permisos desde Contenido\Menu.
+
+    Con el menú lateral plegado ($store.sidebar.isOpen = false) se comporta como
+    los grupos de Filament: sin títulos de grupo, un ícono por capítulo con su
+    nombre al pasar el mouse, y al hacer clic un desplegable con sus páginas.
 --}}
 @props([
     'grupos' => [],
@@ -87,6 +91,7 @@
         >
             <div
                 class="fi-sidebar-group-btn"
+                x-show="$store.sidebar.isOpen"
                 x-on:click="alternar(@js($grupo['clave']), true)"
             >
                 <span class="fi-sidebar-group-label">{{ $grupo['etiqueta'] }}</span>
@@ -104,7 +109,7 @@
 
             <ul
                 id="{{ $idGrupo }}"
-                x-show="abierto(@js($grupo['clave']), true)"
+                x-show="! $store.sidebar.isOpen || abierto(@js($grupo['clave']), true)"
                 x-collapse.duration.200ms
                 class="fi-sidebar-group-items"
             >
@@ -126,6 +131,7 @@
                     >
                         <button
                             type="button"
+                            x-show="$store.sidebar.isOpen"
                             class="fi-sidebar-item-btn guia-menu__capitulo-btn"
                             aria-controls="{{ $idCapitulo }}"
                             x-bind:aria-expanded="abierto(@js($capitulo['clave']), @js($esActivo))"
@@ -138,9 +144,53 @@
                             {{ generate_icon_html(Heroicon::ChevronDown, attributes: (new ComponentAttributeBag)->class(['guia-menu__flecha']), size: IconSize::Small) }}
                         </button>
 
+                        {{-- Menú plegado: ícono del capítulo con sus páginas en un desplegable. --}}
+                        <x-filament::dropdown
+                            :placement="(__('filament-panels::layout.direction') === 'rtl') ? 'left-start' : 'right-start'"
+                            x-show="! $store.sidebar.isOpen"
+                            x-cloak
+                            class="guia-menu__desplegable"
+                        >
+                            <x-slot name="trigger">
+                                <button
+                                    type="button"
+                                    aria-label="{{ $capitulo['titulo'] }}"
+                                    x-data="filamentSidebarTooltip"
+                                    x-tooltip="getTooltip({ content: @js($capitulo['titulo']), allowHTML: false })"
+                                    @class([
+                                        'fi-sidebar-group-dropdown-trigger-btn',
+                                        'guia-menu__disparador--activo' => $esActivo,
+                                    ])
+                                >
+                                    {{ generate_icon_html($capitulo['icono'], size: IconSize::Large) }}
+                                </button>
+                            </x-slot>
+
+                            <x-filament::dropdown.header>
+                                {{ $capitulo['titulo'] }}
+                            </x-filament::dropdown.header>
+
+                            <x-filament::dropdown.list>
+                                @foreach ($capitulo['paginas'] as $pagina)
+                                    @php
+                                        $esPaginaActiva = $pagina['slug'] === $paginaMarcada;
+                                    @endphp
+
+                                    <x-filament::dropdown.list.item
+                                        tag="a"
+                                        :color="$esPaginaActiva ? 'primary' : 'gray'"
+                                        :href="VerPagina::getUrl(['capitulo' => $capitulo['slug'], 'pagina' => $pagina['slug']])"
+                                        :aria-current="$esPaginaActiva ? 'page' : null"
+                                    >
+                                        {{ $pagina['titulo'] }}
+                                    </x-filament::dropdown.list.item>
+                                @endforeach
+                            </x-filament::dropdown.list>
+                        </x-filament::dropdown>
+
                         <ul
                             id="{{ $idCapitulo }}"
-                            x-show="abierto(@js($capitulo['clave']), @js($esActivo))"
+                            x-show="$store.sidebar.isOpen && abierto(@js($capitulo['clave']), @js($esActivo))"
                             x-collapse.duration.200ms
                             @if (! $esActivo) style="display: none" data-guia-plegado @endif
                             class="fi-sidebar-sub-group-items"
@@ -164,7 +214,7 @@
     @endforeach
 
     <li class="fi-sidebar-group">
-        <div class="fi-sidebar-group-btn">
+        <div class="fi-sidebar-group-btn" x-show="$store.sidebar.isOpen">
             <span class="fi-sidebar-group-label">Sistema</span>
         </div>
 

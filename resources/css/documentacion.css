@@ -231,6 +231,22 @@
     @apply -rotate-90;
 }
 
+/*
+ | Menú plegado: el ícono del capítulo abierto se marca como el ítem activo de
+ | Filament, y el desplegable de páginas no se estira a todo el alto.
+ */
+.guia-menu__disparador--activo {
+    @apply bg-gray-100 dark:bg-white/5;
+
+    & .fi-icon {
+        @apply text-primary-600 dark:text-primary-400;
+    }
+}
+
+.guia-menu__desplegable {
+    @apply flex;
+}
+
 /* El menú de Filament queda vacío en este panel: se oculta su lista. */
 .guia-menu ~ .fi-sidebar-nav-groups {
     @apply hidden;
