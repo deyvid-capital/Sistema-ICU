@@ -29,6 +29,19 @@ Continúa [[cambios-sistema-2026-12-03]]. Todo quedó **sin commit** ([[no-commi
   - El 04 y el 05 se reescriben con el flujo Entrega → Recepción.
   - Las recetas usan URL viejas, de cuando había clusters.
 
+- **2026-12-10, T6 de la guía cerrada:**
+  - El otro equipo hizo `e692ceb`..`09108c0` y corrigió con `3942abb`.
+  - Mi revisión está en `.avance/revision/2026-12-10-T6.md`. Corregí yo las dos medias que quedaban, T6-5 (eliminar y restaurar: áreas y cargos sin papelera) y T6-14 (textos del cambio de estado), en `41eca39`.
+  - Pendiente baja T6-9: la captura de la pestaña «Entregas y recepciones» de la ficha del equipo.
+- **2026-12-10, más commits:**
+  - Guía: `1d6603f`, menú lateral plegado (un ícono por capítulo, nombre al pasar el mouse y desplegable de páginas).
+  - Sistema: `9db598c`, `CambiarEstadoEquipoAction` con los textos de la recepción automática; elegir «Asignado» da un error de validación.
+  - Sistema: `2e9679f`, `GuiaDemoSeeder` del equipo con software, licencias, usuarios externos y un recibo con varios equipos.
+- **Sin commit, del usuario:** permisos de seguridad por pestaña (`PermisoSeguridadUsuario`, migración `2026_12_10_160944`, páginas `ManageUser*`, `UserPolicy`, `filament-shield.php` y sus tests).
+  - La pestaña del usuario pasó a llamarse «Recursos».
+  - El README de Entregas-y-Recepciones ya cita «Recursos» y queda con ese trabajo.
+- Detalle visual anotado por el revisor: en el modal de cambio de estado, el usuario y la fecha en negrita salen en un renglón aparte.
+
 **Why:** constancia para el otro equipo del usuario.
 
 **How to apply:** tras `git pull`: `vendor/bin/sail composer dump-autoload`, `vendor/bin/sail artisan migrate`, `vendor/bin/sail artisan optimize:clear`, reiniciar el worker y reconstruir el firmador (`vendor/bin/sail build firmador && vendor/bin/sail up -d firmador`).
