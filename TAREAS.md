@@ -141,7 +141,7 @@ cuando ya haya práctica con las recetas.
 
 ## T6. Poner al día y regenerar la guía completa
 
-- [ ] **Skills:** `doc-icu-contenido` y `doc-icu-capturas`
+- [x] **Skills:** `doc-icu-contenido` y `doc-icu-capturas`
 - **Por qué:** desde la última regeneración (2026-11-24) el sistema cambió el menú (grupos
   nativos, URL sin prefijo de cluster), quitó Inventario, Cargos, Azure AD y unidades
   compartidas de su menú, y reemplazó «Asignar» por **Entrega → Recepción** en equipos y
