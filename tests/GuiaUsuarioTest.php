@@ -3,7 +3,6 @@
 namespace SistemaIcu\Documentacion\Tests;
 
 use App\Models\User;
-use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -514,7 +513,7 @@ class GuiaUsuarioTest extends TestCase
 
         [$habilidad, $modelo] = explode(':', $permiso);
 
-        if (array_key_exists($permiso, (array) config('filament-shield.custom_permissions')) || $this->esPermisoDePagina($habilidad, $modelo)) {
+        if (in_array($permiso, $this->permisosPersonalizados(), true) || $this->esPermisoDePagina($habilidad, $modelo)) {
             return;
         }
 
@@ -528,6 +527,30 @@ class GuiaUsuarioTest extends TestCase
     }
 
     /**
+     * Permisos de `custom_permissions`. El fork de Shield los agrupa
+     * (`'Grupo' => ['permissions' => ['Permiso' => 'Etiqueta']]`); también se acepta
+     * el formato plano del Shield original (`'Permiso' => 'Etiqueta'`).
+     *
+     * @return list<string>
+     */
+    private function permisosPersonalizados(): array
+    {
+        $permisos = [];
+
+        foreach ((array) config('filament-shield.custom_permissions') as $clave => $valor) {
+            if (is_array($valor) && array_key_exists('permissions', $valor)) {
+                array_push($permisos, ...array_keys((array) $valor['permissions']));
+
+                continue;
+            }
+
+            $permisos[] = is_int($clave) ? (string) $valor : (string) $clave;
+        }
+
+        return $permisos;
+    }
+
+    /**
      * `View:<Página>` de una página del panel admin protegida con HasPageShield.
      */
     private function esPermisoDePagina(string $habilidad, string $pagina): bool
@@ -537,7 +560,22 @@ class GuiaUsuarioTest extends TestCase
         }
 
         foreach (Filament::getPanel('admin')->getPages() as $clase) {
-            if (class_basename($clase) === $pagina && in_array(HasPageShield::class, class_uses_recursive($clase), true)) {
+            if (class_basename($clase) === $pagina && $this->usaHasPageShield($clase)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Acepta el trait de Shield original y el del fork (capitalsafi/filament-shield):
+     * los dos se llaman HasPageShield y protegen la página con `View:<Página>`.
+     */
+    private function usaHasPageShield(string $clase): bool
+    {
+        foreach (class_uses_recursive($clase) as $trait) {
+            if (class_basename($trait) === 'HasPageShield') {
                 return true;
             }
         }
