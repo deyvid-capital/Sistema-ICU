@@ -9,7 +9,10 @@ El sistema protege la integridad del inventario impidiendo entregas duplicadas o
 ## Reglas del flujo Entrega → Recepción
 
 > [!REGLA]
-> **Equipo ya entregado:** un equipo solo puede tener una entrega activa a la vez. Solo aparecen disponibles los equipos en estado **Sin asignar**.
+> **Equipo ya entregado o no disponible:** un equipo solo puede tener una entrega activa a la vez. En el selector solo aparecen equipos en estado **Sin asignar** (los que están en mantenimiento, resguardo, baja o en la papelera no aparecen en la lista).
+
+> [!REGLA]
+> **Usuario dado de baja o eliminado:** los usuarios en la papelera no aparecen en el selector. Si eliges un usuario dado de baja, verás *"El usuario está dado de baja. Registra su reingreso antes de entregarle un equipo."*
 
 > [!REGLA]
 > **Fecha futura:** no se permiten fechas futuras. Verás *"La fecha de entrega no puede ser futura."* o *"La fecha de recepción no puede ser futura."*
@@ -18,22 +21,16 @@ El sistema protege la integridad del inventario impidiendo entregas duplicadas o
 > **Recepción anterior a la entrega:** la devolución no puede ser anterior al día de entrega (sí puede ser el mismo día). Verás *"La fecha de recepción no puede ser anterior a la entrega (dd/mm/aaaa)."*
 
 > [!REGLA]
-> **Entrega anterior a la última recepción:** una nueva entrega del mismo equipo no puede tener una fecha anterior a su última recepción.
-
-> [!REGLA]
-> **Usuario dado de baja o en la papelera:** no se puede entregar un equipo a un usuario inactivo o eliminado (*"El usuario está en la papelera."*).
-
-> [!REGLA]
-> **Equipo no disponible:** no se puede entregar un equipo en mantenimiento, resguardo, baja o papelera (*"El equipo está en la papelera."*).
+> **Entrega anterior a la última recepción:** una nueva entrega del mismo equipo no puede tener una fecha anterior a su última recepción. Verás *"El equipo se recibió el dd/mm/aaaa. La nueva entrega no puede ser anterior a esa fecha."*
 
 > [!REGLA]
 > **Equipo y usuario fijos en una entrega:** para cambiar el equipo o el usuario de una entrega ya creada, debes eliminar la entrega y volver a registrarla.
 
 > [!REGLA]
-> **Entrega con recepción no se elimina:** si la entrega ya tiene devolución, verás *"Esta entrega ya tiene recepción. Elimina primero la recepción."*
+> **Entrega con recepción no se elimina:** cuando una entrega ya tiene devolución, la acción **Eliminar** no aparece en pantalla (primero debes eliminar la recepción). Si se intenta por otra vía, el sistema responde *"Esta entrega ya tiene recepción. Elimina primero la recepción."*
 
 > [!REGLA]
-> **PDF firmado o en firma digital:** cuando el documento está firmado o en proceso de firma, no se puede editar ni eliminar. Verás *"El documento tiene un PDF firmado o en firma digital; ya no se puede modificar ni eliminar."*
+> **PDF firmado o en firma digital:** cuando el documento está firmado o en proceso de firma, las acciones **Editar** y **Eliminar** no aparecen en pantalla. Como resguardo, el sistema también bloquea el cambio con *"El documento tiene un PDF firmado o en firma digital; ya no se puede modificar ni eliminar."*
 
 ## Recepciones automáticas
 

@@ -13,8 +13,10 @@ Registra una recepción cuando el colaborador devuelve el celular corporativo.
 
    ![Listado de recepciones de celular con el botón Crear recepción de celular resaltado](img/registrar-recepcion-01.webp)
 
-3. Elige la **Entrega pendiente**, indica la **Fecha de recepción** (igual o posterior a la entrega, nunca futura) y agrega una **Nota** si hace falta.
+3. Elige la **Entrega pendiente**, indica la **Fecha de recepción** (igual o posterior a la entrega, nunca futura) y agrega **Observaciones** si hace falta.
 4. Pulsa **Crear**.
+
+   ![Formulario de nueva recepción de celular con el botón Crear resaltado](img/registrar-recepcion-02.webp)
 
 ## Qué pasa después
 

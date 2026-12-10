@@ -19,7 +19,7 @@ El módulo **Usuarios externos** registra a personas de fuera de la organizació
 
    ![Botón Nuevo usuario externo resaltado](img/usuarios-externos-02.webp)
 
-3. Completa los datos de contacto (**Nombre**, **Empresa**, **Cargo**, **Correo**), el **Responsable interno**, el acceso (**Sitio SharePoint** y/o **OneDrive**, **Permiso**), el **Motivo** y las fechas de **Inicio** y **Fin**.
+3. Completa los datos de contacto (**Nombre del contacto**, **Empresa**, **Cargo**, **Correo**), el **Responsable interno**, el acceso (**Sitio SharePoint** y/o **OneDrive**, **Permiso sobre los documentos**), el **Motivo** y las fechas (**Fecha inicio** y **Fecha fin**).
 4. Pulsa **Crear**.
 
    ![Formulario de usuario externo con el botón Crear resaltado](img/usuarios-externos-03.webp)

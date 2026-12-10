@@ -33,7 +33,21 @@ export default [
     },
     {
         archivo: 'editar-y-estado-02',
-        pasos: async (page, guia) => guia.clic('Cambiar estado'),
+        pasos: async (page, guia) => {
+            await guia.clic('Cambiar estado');
+            await page.evaluate(() => {
+                const modal = document.querySelector('.fi-modal');
+                const btn = modal?.querySelector('button[aria-haspopup="listbox"], [role="combobox"], .fi-select-input-btn');
+                if (btn) btn.click();
+            });
+            await guia.esperar();
+            await page.evaluate(() => {
+                const opciones = [...document.querySelectorAll('[role="option"], .fi-select-input-option')];
+                const mant = opciones.find((el) => /En mantenimiento/i.test(el.textContent ?? ''));
+                if (mant) mant.click();
+            });
+            await guia.esperar();
+        },
         resaltar: 'Aceptar',
     },
     {

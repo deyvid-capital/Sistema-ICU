@@ -16,7 +16,7 @@ Registra un celular cuando ingresa un teléfono corporativo nuevo.
 3. Completa los datos del equipo:
    - **Marca** y **Modelo** (obligatorios).
    - **IMEI:** texto libre; si el equipo tiene doble SIM (dos IMEI), sepáralos con `/`.
-   - **Datos técnicos:** procesador, disco, RAM, batería y color (obligatorios).
+   - **Datos técnicos:** procesador, disco, RAM y batería (obligatorios), y **Color** (opcional).
    - **Fecha de compra** y **Precio**, si corresponde.
 4. Pulsa **Crear**.
 

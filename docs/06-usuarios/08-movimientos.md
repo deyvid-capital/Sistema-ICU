@@ -36,3 +36,6 @@ Un movimiento deja constancia de que un usuario entró (**Alta**) o salió (**Ba
 
 > [!AVISO]
 > Si el usuario está en la papelera, el sistema avisa "No se puede asignar" y no crea el movimiento.
+
+> [!NOTA]
+> La **Baja** registra la **recepción automática** de los equipos y celulares del colaborador (con origen **Automática: baja del colaborador** en Recepciones). Ver **Reglas y errores comunes** en Asignación de equipos y **Reingreso: reasignar todo**.

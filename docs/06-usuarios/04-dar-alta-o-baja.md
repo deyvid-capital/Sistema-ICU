@@ -26,3 +26,6 @@ Da de **Alta** o de **Baja** a un colaborador cuando entra o sale de la organiza
 
 > [!CONSEJO]
 > Usa **Movimientos** cuando necesites dejar fija la fecha y el cargo del alta o la baja.
+
+> [!NOTA]
+> Al procesar una **Baja**, el sistema registra la **recepción automática** de los equipos y celulares entregados al colaborador (en Recepciones aparecerán con origen **Automática: baja del colaborador**). Consulta **Reglas y errores comunes** en Asignación de equipos y **Reingreso: reasignar todo** para más detalles.

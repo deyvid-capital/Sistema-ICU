@@ -1,26 +1,38 @@
 ---
-titulo: Reingreso y Reasignar todo
+titulo: "Reingreso: reasignar todo"
 permiso: Update:User
-resumen: Cómo reactivar los accesos y entregas de un colaborador que vuelve a la organización.
+resumen: Devolver accesos y entregas a quien vuelve tras una baja.
 ---
 
-Cuando un colaborador que fue dado de baja vuelve a ingresar (registra un nuevo movimiento de **Alta**), su ficha muestra el botón **Reasignar todo**.
+Cuando registras un **Alta** de alguien que ya tuvo una **Baja**, el sistema detecta un reingreso. El alta **no** le devuelve nada sola: hay que usar **Reasignar todo** en su ficha.
+
+## Qué verás al dar el alta
+
+Tras crear el movimiento de **Alta**, aparece el aviso **Reingreso detectado**, con el cuerpo del estilo: "(nombre) tuvo una baja antes. Puedes devolverle … con «Reasignar todo» en su ficha." y el botón **Abrir su ficha**.
 
 ## Paso a paso
 
-1. Entra a **Usuarios › Usuarios**, busca al colaborador y abre su ficha (**Acciones › Ver**).
-2. Pulsa **Reasignar todo**, arriba a la derecha.
+1. Abre la ficha del colaborador (**Usuarios › Usuarios › Acciones › Ver**, o **Editar**). El botón **Reasignar todo** solo aparece si está de Alta, tuvo una Baja antes y queda algo por devolver.
 
-   ![Ficha de usuario reingresado con el botón Reasignar todo resaltado](img/reasignar-todo-01.webp)
+   ![Botón Reasignar todo en la ficha](img/reasignar-todo-01.webp)
 
-3. Revisa el resumen en la ventana de confirmación y pulsa **Sí, reasignar todo**.
+2. Pulsa **Reasignar todo**. Confirma en el cuadro cuyo título es **Reasignar todo a (nombre)** y el aviso empieza con "Se le devolverá todo, sin excepción: …".
 
-   ![Ventana de confirmación de Reasignar todo](img/reasignar-todo-02.webp)
+   ![Confirmación de Reasignar todo](img/reasignar-todo-02.webp)
 
-## Qué reabre y qué omite
+3. Confirma con **Sí, reasignar todo**.
+
+## Qué pasa después
+
+- Si había algo que devolver: aviso **Reasignación completa**.
+- Si no quedaba nada: **No había nada que reasignar**.
+- Lo que hoy tiene otra persona (o no está disponible) **no se toca**; el sistema lo lista: "No se devolvió porque hoy lo tiene otra persona o no está disponible: …".
+
+> [!AVISO]
+> La acción reactiva **todos** sus accesos inactivos (software, licencias, sistemas, SharePoint, internet, escritorios virtuales, FortiToken, Azure AD y unidades compartidas) y reabre cargadores y excepciones de software cerrados con su última baja. No se elige uno a uno: es sin excepción, salvo lo que ya no esté libre.
 
 > [!REGLA]
-> **Reasignar todo** reabre **solo** las entregas de equipos y celulares que fueron cerradas automáticamente por la **última Baja** del colaborador (las recepciones manuales nunca se deshacen solas).
+> En **equipos y celulares**, **Reasignar todo** reabre **únicamente** las entregas que fueron cerradas automáticamente por la **última Baja** (las recepciones manuales o firmadas nunca se deshacen solas).
 
-> [!NOTA]
-> Si un equipo o celular ya se entregó a otra persona, cambió de estado (mantenimiento, baja…) o su recepción ya está firmada, el sistema **no** lo reabre y te lo informa como **omitido** al terminar.
+> [!REGLA]
+> Hace falta permiso para editar usuarios (`Update:User`). Sin él no verás el botón.

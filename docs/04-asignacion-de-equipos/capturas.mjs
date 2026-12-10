@@ -17,7 +17,18 @@ export default [
         resaltar: 'Crear',
     },
     { archivo: 'registrar-recepcion-01', ir: RECEPCIONES, resaltar: 'Crear recepción de equipo' },
+    {
+        archivo: 'registrar-recepcion-02',
+        ir: `${RECEPCIONES}/create`,
+        completa: true,
+        resaltar: 'Crear',
+    },
     { archivo: 'notas-de-salida-01', ir: NOTAS_SALIDA, resaltar: 'Crear nota de salida' },
     { archivo: 'notas-de-recepcion-01', ir: NOTAS_RECEPCION, resaltar: 'Crear nota de recepción' },
-    { archivo: 'mantenimiento-01', ir: MANTENIMIENTOS },
+    {
+        archivo: 'mantenimiento-01',
+        ir: `${MANTENIMIENTOS}/create`,
+        completa: true,
+        resaltar: 'Crear',
+    },
 ];

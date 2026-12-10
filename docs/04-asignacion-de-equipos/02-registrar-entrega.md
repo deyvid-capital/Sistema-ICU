@@ -11,7 +11,7 @@ Al registrar una entrega, el equipo queda asignado al usuario desde la fecha ind
 1. En el menú lateral, entra a **Asignación › Entregas de equipo**.
 2. Pulsa **Crear entrega de equipo**, arriba a la derecha.
 3. Completa el formulario:
-   - **Usuario:** elige al colaborador que recibe el equipo (solo usuarios activos).
+   - **Usuario:** elige al colaborador que recibe el equipo (el selector lista a todos los usuarios que no están en la papelera, incluidos los dados de baja; si eliges uno de baja, el sistema rechazará el registro al guardar).
    - **Equipo:** elige el equipo (el selector muestra el Service Tag y el nombre en dos líneas; solo aparecen equipos en estado **Sin asignar**).
    - **Número:** el sistema sugiere el correlativo del año; puedes ajustarlo si corresponde.
    - **Fecha de entrega:** fecha en que se entrega el equipo (no puede ser futura).

@@ -19,4 +19,10 @@ export default [
         resaltar: 'Crear',
     },
     { archivo: 'registrar-recepcion-01', ir: RECEPCIONES, resaltar: 'Crear recepción de celular' },
+    {
+        archivo: 'registrar-recepcion-02',
+        ir: `${RECEPCIONES}/create`,
+        completa: true,
+        resaltar: 'Crear',
+    },
 ];

@@ -18,6 +18,8 @@ Registra una recepción cuando un colaborador devuelve su equipo. Al guardarla, 
 5. Indica la **Fecha de recepción** (puede ser el mismo día de la entrega o posterior, nunca anterior ni futura) y agrega **Observaciones** si hace falta.
 6. Pulsa **Crear**.
 
+   ![Formulario de nueva recepción de equipo con el botón Crear resaltado](img/registrar-recepcion-02.webp)
+
 ## Qué pasa después
 
 El equipo vuelve a estado **Sin asignar** (salvo que estuviera en mantenimiento, resguardo o baja) y queda listo para una nueva entrega.
