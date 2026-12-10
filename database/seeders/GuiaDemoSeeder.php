@@ -2,8 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Enums\EstadoAprobacionExcepcion;
 use App\Enums\EstadoCargador;
 use App\Enums\EstadoEquipo;
+use App\Enums\PermisoDocumentoCompartido;
 use App\Models\AccesoDaza;
 use App\Models\AccesoInternet;
 use App\Models\AccesoSharepoint;
@@ -19,11 +21,14 @@ use App\Models\AzureAd;
 use App\Models\Cargador;
 use App\Models\CargadorCel;
 use App\Models\Cargo;
+use App\Models\CategoriaSoftware;
 use App\Models\Celular;
 use App\Models\EntregaCelular;
 use App\Models\EntregaEquipo;
 use App\Models\Equipo;
 use App\Models\Fondo;
+use App\Models\Licencia;
+use App\Models\LicenciaUsuario;
 use App\Models\MantenimientoEquipo;
 use App\Models\MemoriaRam;
 use App\Models\Microprocesador;
@@ -38,8 +43,13 @@ use App\Models\ReciboEquipo;
 use App\Models\RecursoVpn;
 use App\Models\Sistema;
 use App\Models\SitioSharepoint;
+use App\Models\Software;
+use App\Models\SoftwareCargo;
+use App\Models\SoftwareExc;
+use App\Models\SoftwareUsuario;
 use App\Models\TarjetaVideo;
 use App\Models\User;
+use App\Models\UsuarioExterno;
 use App\Models\Virtual;
 use App\Services\Formularios\FormularioEquipoNumeroGenerator;
 use App\Services\Movimientos\ProcesarBajaColaborador;
@@ -94,6 +104,8 @@ class GuiaDemoSeeder extends Seeder
         $this->sembrarCelulares($usuarios);
         $this->sembrarReingresoParaGuia($usuarios);
         $this->sembrarAccesos($usuarios);
+        $this->sembrarSoftwareYLicencias($usuarios, $cargos);
+        $this->sembrarUsuariosExternos($usuarios);
     }
 
     /**
@@ -331,14 +343,14 @@ class GuiaDemoSeeder extends Seeder
         $directorio = ReciboEquipo::documentDirectory();
 
         $recibos = [
-            ['DM4K7P2', $hoy->copy()->subMonths(5), 'Entrega inicial a Lucía Fernández Rojas.'],
-            ['DM9T3L8', $hoy->copy()->subMonths(4), 'Conformidad de recepción del equipo.'],
-            ['DM2H6R5', $hoy->copy()->subMonths(3), null],
-            ['TP5N8W1', $hoy->copy()->subMonths(2), 'Recibo firmado en papel y digitalizado.'],
+            [['DM4K7P2', 'EB3V6M4'], $hoy->copy()->subMonths(5), 'Compra de lote inicial de equipos.'],
+            [['DM9T3L8'], $hoy->copy()->subMonths(4), 'Conformidad de recepción del equipo.'],
+            [['DM2H6R5'], $hoy->copy()->subMonths(3), null],
+            [['TP5N8W1'], $hoy->copy()->subMonths(2), 'Recibo firmado en papel y digitalizado.'],
         ];
 
-        foreach ($recibos as [$serviceTag, $fecha, $observaciones]) {
-            $ruta = $directorio.'/recibo_'.$fecha->format('Y-m-d').'_'.$serviceTag.'.pdf';
+        foreach ($recibos as [$serviceTags, $fecha, $observaciones]) {
+            $ruta = $directorio.'/recibo_'.$fecha->format('Y-m-d').'_'.$serviceTags[0].'.pdf';
             Storage::disk($disco)->put($ruta, $pdfMinimo);
 
             $recibo = ReciboEquipo::query()->create([
@@ -348,7 +360,7 @@ class GuiaDemoSeeder extends Seeder
             ]);
 
             Equipo::query()
-                ->where('service_tag', $serviceTag)
+                ->whereIn('service_tag', $serviceTags)
                 ->update(['recibo_equipo_id' => $recibo->id]);
         }
     }
@@ -774,6 +786,227 @@ class GuiaDemoSeeder extends Seeder
             'usuario_id' => $diego->getKey(),
             'unidad_compartida' => 'Daza Contingencia (Q)',
             'estado' => true,
+        ]);
+    }
+
+    /**
+     * Software, categorías, licencias, asignaciones y excepciones para informes y capturas.
+     *
+     * @param  array<string, User>  $usuarios
+     * @param  array<string, Cargo>  $cargos
+     */
+    private function sembrarSoftwareYLicencias(array $usuarios, array $cargos): void
+    {
+        $hoy = Carbon::parse(self::HOY);
+        $lucia = $usuarios['Lucía Fernández Rojas'];
+        $diego = $usuarios['Diego Salvatierra Luna'];
+        $camila = $usuarios['Camila Arce Villarroel'];
+        $andres = $usuarios['Andrés Peredo Suárez'];
+
+        $catOfimatica = CategoriaSoftware::query()->create([
+            'codigo' => 'OFIMATICA',
+            'nombre' => 'Ofimática y productividad',
+            'descripcion' => 'Suites de oficina, PDF y colaboración.',
+        ]);
+        $catSeguridad = CategoriaSoftware::query()->create([
+            'codigo' => 'SEGURIDAD',
+            'nombre' => 'Seguridad y red',
+            'descripcion' => 'Clientes VPN, antivirus y cifrado.',
+        ]);
+        $catAnalisis = CategoriaSoftware::query()->create([
+            'codigo' => 'ANALISIS',
+            'nombre' => 'Análisis y finanzas',
+            'descripcion' => 'Herramientas de reportes y datos.',
+        ]);
+
+        $programas = [
+            'Microsoft 365 Apps' => [$catOfimatica, true, $hoy->copy()->subMonths(12)],
+            'Adobe Acrobat Reader' => [$catOfimatica, true, $hoy->copy()->subMonths(10)],
+            'Microsoft Teams' => [$catOfimatica, true, $hoy->copy()->subMonths(12)],
+            '7-Zip' => [$catOfimatica, true, $hoy->copy()->subMonths(9)],
+            'FortiClient VPN' => [$catSeguridad, true, $hoy->copy()->subMonths(11)],
+            'BitLocker Manager' => [$catSeguridad, true, $hoy->copy()->subMonths(8)],
+            'Power BI Desktop' => [$catAnalisis, true, $hoy->copy()->subMonths(7)],
+            'Python 3' => [$catAnalisis, true, $hoy->copy()->subMonths(6)],
+            'WinRAR' => [$catOfimatica, false, $hoy->copy()->subMonths(5)],
+        ];
+
+        $software = [];
+        foreach ($programas as $nombre => [$categoria, $estado, $fechaAut]) {
+            $software[$nombre] = Software::query()->create([
+                'categoria_id' => $categoria->getKey(),
+                'nombre_software' => $nombre,
+                'estado' => $estado,
+                'fecha_autorizacion' => $fechaAut,
+                'descripcion' => 'Software de demostración para la guía.',
+            ]);
+        }
+
+        foreach (['Microsoft 365 Apps', 'Adobe Acrobat Reader', 'FortiClient VPN'] as $nombre) {
+            SoftwareCargo::query()->create([
+                'software_id' => $software[$nombre]->getKey(),
+                'cargo_id' => $cargos['Analista de Soporte']->getKey(),
+            ]);
+            SoftwareCargo::query()->create([
+                'software_id' => $software[$nombre]->getKey(),
+                'cargo_id' => $cargos['Analista de Inversiones']->getKey(),
+            ]);
+        }
+
+        SoftwareCargo::query()->create([
+            'software_id' => $software['Power BI Desktop']->getKey(),
+            'cargo_id' => $cargos['Auditor Senior']->getKey(),
+        ]);
+
+        foreach ([$lucia, $diego, $camila] as $usuario) {
+            SoftwareUsuario::query()->create([
+                'usuario_id' => $usuario->getKey(),
+                'id_software' => $software['Microsoft 365 Apps']->getKey(),
+                'estado' => true,
+            ]);
+            SoftwareUsuario::query()->create([
+                'usuario_id' => $usuario->getKey(),
+                'id_software' => $software['FortiClient VPN']->getKey(),
+                'estado' => true,
+            ]);
+        }
+
+        $licM365 = Licencia::query()->create([
+            'nombre_licencia' => 'Microsoft 365 E3',
+            'categoria' => 'Productividad',
+            'descripcion' => 'Suite corporativa de correo y Office.',
+            'estado' => true,
+            'total_licencias' => 25,
+            'origen' => 'manual',
+        ]);
+        $licPowerBi = Licencia::query()->create([
+            'nombre_licencia' => 'Power BI Pro',
+            'categoria' => 'Análisis',
+            'descripcion' => 'Publicación de tableros financieros.',
+            'estado' => true,
+            'total_licencias' => 10,
+            'origen' => 'manual',
+        ]);
+        $licAdobe = Licencia::query()->create([
+            'nombre_licencia' => 'Adobe Acrobat Pro',
+            'categoria' => 'Documentos',
+            'descripcion' => 'Edición avanzada de archivos PDF.',
+            'estado' => true,
+            'total_licencias' => 5,
+            'origen' => 'manual',
+        ]);
+
+        foreach ([$lucia, $diego, $camila, $andres] as $usuario) {
+            LicenciaUsuario::query()->create([
+                'usuario_id' => $usuario->getKey(),
+                'licencia_id' => $licM365->getKey(),
+                'fecha' => $hoy->copy()->subMonths(6),
+                'estado' => true,
+                'origen' => 'manual',
+            ]);
+        }
+
+        LicenciaUsuario::query()->create([
+            'usuario_id' => $andres->getKey(),
+            'licencia_id' => $licPowerBi->getKey(),
+            'fecha' => $hoy->copy()->subMonths(3),
+            'estado' => true,
+            'origen' => 'manual',
+        ]);
+        LicenciaUsuario::query()->create([
+            'usuario_id' => $camila->getKey(),
+            'licencia_id' => $licAdobe->getKey(),
+            'fecha' => $hoy->copy()->subMonths(2),
+            'estado' => true,
+            'origen' => 'manual',
+        ]);
+
+        SoftwareExc::query()->create([
+            'usuario_id' => $andres->getKey(),
+            'software_id' => $software['Python 3']->getKey(),
+            'area_aprobadora_id' => $lucia->id_area,
+            'aprobador_id' => $lucia->getKey(),
+            'tipo_excepcion' => 'Temporal',
+            'motivo' => 'Automatización de reportes financieros trimestrales.',
+            'fecha_inicio' => $hoy->copy()->subMonth(),
+            'fecha_fin' => $hoy->copy()->addMonths(2),
+            'estado_aprobacion' => EstadoAprobacionExcepcion::Aprobada,
+            'decidido_por_id' => $lucia->getKey(),
+            'decidido_at' => $hoy->copy()->subMonth(),
+            'comentario_decision' => 'Aprobada por 3 meses.',
+        ]);
+
+        SoftwareExc::query()->create([
+            'usuario_id' => $camila->getKey(),
+            'software_id' => $software['Power BI Desktop']->getKey(),
+            'area_aprobadora_id' => $lucia->id_area,
+            'aprobador_id' => $lucia->getKey(),
+            'tipo_excepcion' => 'Temporal',
+            'motivo' => 'Consulta de indicadores operativos del semestre.',
+            'fecha_inicio' => $hoy->copy()->subDays(5),
+            'fecha_fin' => $hoy->copy()->addMonth(),
+            'estado_aprobacion' => EstadoAprobacionExcepcion::Pendiente,
+        ]);
+    }
+
+    /**
+     * Usuarios externos con acceso temporal para el capítulo Usuarios.
+     *
+     * @param  array<string, User>  $usuarios
+     */
+    private function sembrarUsuariosExternos(array $usuarios): void
+    {
+        $hoy = Carbon::parse(self::HOY);
+        $lucia = $usuarios['Lucía Fernández Rojas'];
+        $camila = $usuarios['Camila Arce Villarroel'];
+        $sitio = SitioSharepoint::query()->first();
+
+        UsuarioExterno::query()->create([
+            'numero' => '001-2026',
+            'nombre_contacto' => 'Sofía Paredes Luján',
+            'empresa' => 'Auditoría Sur S.R.L.',
+            'cargo' => 'Auditora Senior',
+            'correo' => 'sofia.paredes@example.com',
+            'responsable_id' => $lucia->getKey(),
+            'sitio_sharepoint_id' => $sitio?->getKey(),
+            'onedrive' => null,
+            'fecha_inicio' => $hoy->copy()->subMonths(2),
+            'fecha_fin' => $hoy->copy()->addMonths(1),
+            'motivo' => 'Revisión de estados financieros anuales.',
+            'estado' => true,
+            'permiso' => PermisoDocumentoCompartido::Lectura,
+        ]);
+
+        UsuarioExterno::query()->create([
+            'numero' => '002-2026',
+            'nombre_contacto' => 'Ricardo Torrez Méndez',
+            'empresa' => 'Consultora Andina',
+            'cargo' => 'Consultor de Procesos',
+            'correo' => 'ricardo.torrez@example.com',
+            'responsable_id' => $camila->getKey(),
+            'sitio_sharepoint_id' => $sitio?->getKey(),
+            'onedrive' => 'Carpeta Procesos 2026',
+            'fecha_inicio' => $hoy->copy()->subMonth(),
+            'fecha_fin' => $hoy->copy()->addDays(20),
+            'motivo' => 'Levantamiento de procedimientos operativos.',
+            'estado' => true,
+            'permiso' => PermisoDocumentoCompartido::Edicion,
+        ]);
+
+        UsuarioExterno::query()->create([
+            'numero' => '003-2026',
+            'nombre_contacto' => 'Valeria Roca Siles',
+            'empresa' => 'Estudio Legal Altiplano',
+            'cargo' => 'Abogada Externa',
+            'correo' => 'valeria.roca@example.com',
+            'responsable_id' => $lucia->getKey(),
+            'sitio_sharepoint_id' => null,
+            'onedrive' => 'Carpeta Contratos Legales',
+            'fecha_inicio' => $hoy->copy()->subMonths(4),
+            'fecha_fin' => $hoy->copy()->subDays(10),
+            'motivo' => 'Revisión contractual de proveedores.',
+            'estado' => false,
+            'permiso' => PermisoDocumentoCompartido::Lectura,
         ]);
     }
 }
