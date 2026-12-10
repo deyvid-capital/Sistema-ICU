@@ -142,6 +142,8 @@ cuando ya haya práctica con las recetas.
 ## T6. Poner al día y regenerar la guía completa
 
 - [x] **Skills:** `doc-icu-contenido` y `doc-icu-capturas`
+- **Cerrada 2026-12-10.** Pendiente baja (T6-9): captura de la pestaña «Entregas y
+  recepciones» de la ficha del equipo para la página 04/01.
 - **Por qué:** desde la última regeneración (2026-11-24) el sistema cambió el menú (grupos
   nativos, URL sin prefijo de cluster), quitó Inventario, Cargos, Azure AD y unidades
   compartidas de su menú, y reemplazó «Asignar» por **Entrega → Recepción** en equipos y

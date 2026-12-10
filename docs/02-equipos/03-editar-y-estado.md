@@ -31,10 +31,10 @@ En **Acciones**, la opción **Actividades** muestra quién cambió qué en el eq
 > El **Service Tag no se puede cambiar** después de registrar el equipo.
 
 > [!AVISO]
-> Si el equipo está **Asignado** a un usuario y lo pasas a otro estado (mantenimiento, resguardo, baja…), el sistema registra la **recepción automática** del equipo con fecha de hoy. En la ventana de confirmación verás el mensaje: *"Se terminará la asignación actual de [usuario], con fecha de fin [fecha]."*, y al aceptar aparecerá el aviso *"El equipo [Service Tag] quedó en «[Nuevo estado]». Se terminó la asignación de [usuario] con fecha [fecha]."* (o *"Se registró la recepción automática del equipo (entregado a [usuario])."* si cambias el estado desde el formulario de edición).
+> Si el equipo está **Asignado** a un usuario y lo pasas a otro estado (mantenimiento, resguardo, baja…), el sistema registra la **recepción automática** del equipo con fecha de hoy. En la ventana de confirmación verás: *"El equipo está entregado a [usuario — área]. Se registrará su recepción automática con fecha [fecha]."* Al aceptar aparece el aviso *"El equipo [Service Tag] quedó en «[Nuevo estado]». Se registró la recepción automática del equipo (entregado a [usuario — área]) con fecha [fecha]."*
 
 > [!REGLA]
-> El estado **Asignado** no se puede elegir a mano; se obtiene al registrar una entrega en **Asignación › Entregas de equipos**.
+> El estado **Asignado** no se puede elegir a mano; se obtiene al registrar una entrega en **Asignación › Entregas de equipos**. Si lo dejas elegido y pulsas **Aceptar**, el sistema muestra: *"Elige otro estado. «Asignado» lo pone la entrega del equipo."*
 
 > [!NOTA]
 > Reactivar un equipo que estaba en una baja definitiva queda registrado en el historial de actividad.
