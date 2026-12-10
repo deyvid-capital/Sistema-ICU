@@ -5,6 +5,7 @@ namespace App\Filament\Actions;
 use App\Enums\EstadoEquipo;
 use App\Models\Equipo;
 use App\Services\CambiarEstadoEquipo;
+use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
@@ -16,9 +17,9 @@ use Illuminate\Support\HtmlString;
 /**
  * Cambia el estado de un equipo desde la tabla.
  *
- * El propio formulario del modal hace de confirmación: cuando el equipo tiene
- * una asignación abierta, se muestra el usuario y su área junto al aviso de
- * que la asignación terminará hoy. Los botones son «Aceptar» y «Rechazar».
+ * El propio formulario del modal hace de confirmación: cuando el equipo está
+ * entregado, se muestra el usuario y su área junto al aviso de que se registrará
+ * la recepción automática con fecha de hoy. Los botones son «Aceptar» y «Rechazar».
  */
 class CambiarEstadoEquipoAction
 {
@@ -41,7 +42,14 @@ class CambiarEstadoEquipoAction
                     ->native(false)
                     ->required()
                     ->live()
-                    ->options(fn (Equipo $record): array => static::opciones($record)),
+                    ->options(fn (Equipo $record): array => static::opciones($record))
+                    // «Asignado» solo aparece para que el select no arranque vacío:
+                    // ese estado lo pone la entrega, no se elige a mano.
+                    ->rule(fn (): Closure => function (string $attribute, mixed $value, Closure $fail): void {
+                        if (! (EstadoEquipo::tryFrom((string) $value)?->esSeleccionableManualmente() ?? false)) {
+                            $fail('Elige otro estado. «Asignado» lo pone la entrega del equipo.');
+                        }
+                    }),
                 Placeholder::make('aviso_definitivo')
                     ->hiddenLabel()
                     ->visible(fn (Equipo $record): bool => $record->estado?->esDefinitivo() ?? false)
@@ -63,9 +71,9 @@ class CambiarEstadoEquipoAction
                 $body = "El equipo {$record->getKey()} quedó en «{$nuevo->getLabel()}».";
 
                 if ($cerrada !== null) {
-                    $body .= ' Se terminó la asignación de '
+                    $body .= ' Se registró la recepción automática del equipo (entregado a '
                         .CambiarEstadoEquipo::descripcionAsignacion($cerrada)
-                        .' con fecha '.$cerrada->fecha_fin->format('d/m/Y').'.';
+                        .') con fecha '.$cerrada->fecha_fin->format('d/m/Y').'.';
                 }
 
                 Notification::make()
@@ -115,8 +123,8 @@ class CambiarEstadoEquipoAction
         $fecha = now()->format('d/m/Y');
 
         return new HtmlString(
-            "Se terminará la asignación actual de <strong>{$descripcion}</strong>, "
-            ."con fecha de fin <strong>{$fecha}</strong>."
+            "El equipo está entregado a <strong>{$descripcion}</strong>. "
+            ."Se registrará su recepción automática con fecha <strong>{$fecha}</strong>."
         );
     }
 }

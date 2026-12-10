@@ -100,6 +100,21 @@ class CambiarEstadoEquipoActionTest extends TestCase
         $this->assertSame(EstadoEquipo::SinAsignar, $equipo->fresh()->estado);
     }
 
+    public function test_aceptar_con_asignado_preseleccionado_da_un_error_de_validacion(): void
+    {
+        [$equipo, , $asignacion] = $this->equipoAsignado();
+
+        Livewire::test(ListEquipos::class)
+            ->callAction(
+                TestAction::make('cambiarEstado')->table($equipo),
+                ['estado' => EstadoEquipo::Asignado->value],
+            )
+            ->assertHasActionErrors(['estado']);
+
+        $this->assertNull($asignacion->fresh()->fecha_fin);
+        $this->assertSame(EstadoEquipo::Asignado, $equipo->fresh()->estado);
+    }
+
     public function test_el_formulario_de_edicion_revierte_el_estado_hasta_que_se_confirma(): void
     {
         [$equipo, , $asignacion] = $this->equipoAsignado();
