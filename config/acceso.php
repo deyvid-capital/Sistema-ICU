@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'max_intentos_fallidos' => (int) env('AUTH_MAX_INTENTOS_FALLIDOS', 5),
+    'max_intentos_fallidos' => (int) env('AUTH_MAX_INTENTOS_FALLIDOS', 3),
 
     /*
     |--------------------------------------------------------------------------

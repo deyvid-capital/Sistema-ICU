@@ -609,7 +609,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/capitalsafi/filament-shield",
-                "reference": "d764bd99a778eccdc838b0e650460b8a75ecc68a"
+                "reference": "e342fb79331688d25fad8c8619705f78834c4003"
             },
             "require": {
                 "bezhansalleh/filament-plugin-essentials": "^1.0",
@@ -695,11 +695,11 @@
                     "role": "Autor del original"
                 }
             ],
-            "description": "Roles y permisos (spatie/laravel-permission) para paneles Filament de Capital SAFI, con permisos agrupados por ubicación y consultas rápidas. Fork de bezhansalleh/filament-shield (MIT).",
+            "description": "Roles y permisos (spatie/laravel-permission) para paneles Filament de Capital SAFI / Sistema ICU: vista agrupada por ubicación y consultas rápidas. Derivado de bezhansalleh/filament-shield (MIT).",
             "homepage": "https://github.com/deyvid-capital/filament-shield",
             "keywords": [
                 "acl",
-                "bezhanSalleh",
+                "capital-safi",
                 "filament",
                 "filament-shield",
                 "laravel",
@@ -1333,7 +1333,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/capitalsafi/documentacion-sistema-icu",
-                "reference": "6d468e200463bd2a3cb8862a45faaae598dc2ae9"
+                "reference": "895227f74d0a62dfb23da729c217ae5b36f944f7"
             },
             "require": {
                 "filament/filament": "~5.0",
@@ -15625,5 +15625,5 @@
         "php": "^8.3"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.9.0"
 }

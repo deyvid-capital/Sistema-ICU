@@ -19,9 +19,9 @@ class RolesPermissionsSeeder extends Seeder
      * @var list<string>
      */
     private array $roles = [
-        'admin_ti',
-        'operador',
-        'auditor',
+        'administrador',
+        'registrador',
+        'consultoria',
     ];
 
     /**
@@ -32,7 +32,7 @@ class RolesPermissionsSeeder extends Seeder
      * @var array<string, list<string>>
      */
     private array $permisosPorRol = [
-        'auditor' => [
+        'consultoria' => [
             'ViewAny:Activity',
             'View:Activity',
         ],
