@@ -1,19 +1,41 @@
-const AZURE = '/admin/accesos/azure-ads';
-const DAZA = '/admin/accesos/acceso-dazas';
-const SHAREPOINT = '/admin/accesos/acceso-sharepoints';
-const SISTEMAS = '/admin/accesos/acceso-sistemas';
-const WIFI = '/admin/accesos/acceso-internets';
-const VIRTUALES = '/admin/accesos/acceso-virtuals';
-const UNIDADES = '/admin/accesos/acc-ud-compartidas';
+const USUARIOS = '/admin/users';
+const DAZA = '/admin/acceso-dazas';
+const SHAREPOINT = '/admin/acceso-sharepoints';
+const SISTEMAS = '/admin/acceso-sistemas';
+const WIFI = '/admin/acceso-internets';
+const VIRTUALES = '/admin/acceso-virtuals';
+
+async function irARecursosDeLucia(page, guia) {
+    await guia.escribir('.fi-ta-search-field input', 'Lucía');
+    const href = await page.evaluate(() => {
+        const fila = [...document.querySelectorAll('tr, .fi-ta-row')].find((el) =>
+            /Luc[ií]a/i.test(el.textContent ?? ''),
+        );
+        const edit = fila
+            ? [...fila.querySelectorAll('a[href*="/users/"][href$="/edit"]')].find(
+                (a) => a.textContent.replace(/\s+/g, ' ').trim() === 'Editar',
+            )
+            : null;
+        const editHref = edit?.href ?? null;
+
+        return editHref ? editHref.replace(/\/edit\/?$/, '/recursos') : null;
+    });
+
+    if (! href) {
+        throw new Error('No se encontró la ficha de recursos de Lucía');
+    }
+
+    await page.goto(href, { waitUntil: 'networkidle2', timeout: 30000 });
+    await guia.esperar();
+}
 
 export default [
-    { archivo: 'azure-ad-01', ir: AZURE },
-    { archivo: 'azure-ad-02', ir: AZURE, resaltar: 'Nueva cuenta Azure AD' },
     {
-        archivo: 'azure-ad-03',
-        ir: `${AZURE}/create`,
+        archivo: 'azure-ad-01',
+        ir: USUARIOS,
+        pasos: irARecursosDeLucia,
         completa: true,
-        resaltar: 'Crear',
+        resaltar: 'Azure AD',
     },
     { archivo: 'accesos-daza-01', ir: DAZA },
     {
@@ -50,11 +72,11 @@ export default [
         completa: true,
         resaltar: 'Crear',
     },
-    { archivo: 'unidades-compartidas-01', ir: UNIDADES },
     {
-        archivo: 'unidades-compartidas-02',
-        ir: `${UNIDADES}/create`,
+        archivo: 'unidades-compartidas-01',
+        ir: USUARIOS,
+        pasos: irARecursosDeLucia,
         completa: true,
-        resaltar: 'Crear',
+        resaltar: 'Unidades compartidas',
     },
 ];

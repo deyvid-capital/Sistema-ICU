@@ -1,32 +1,23 @@
 ---
 titulo: Azure AD
 permiso: ViewAny:AzureAd
-resumen: Registrar la cuenta Azure Active Directory de un colaborador.
+resumen: Registrar la cuenta Azure Active Directory desde la ficha de un colaborador.
 ---
 
-Cada colaborador puede tener una cuenta Azure AD con sus iniciales, tipo de sincronización y MFA.
+Las cuentas de **Azure AD** ya no tienen un menú propio: se gestionan directamente desde la ficha del usuario, en la sección **Carpetas, AD, equipos y celulares**.
 
 ## Paso a paso
 
-1. En el menú, entra a **Accesos › Azure AD**.
+1. Entra a **Usuarios › Usuarios**, busca al colaborador y abre su ficha (**Acciones › Ver**).
+2. Entra a **Carpetas, AD, equipos y celulares** y ubica la pestaña **Azure AD**.
 
-   ![Listado de cuentas Azure AD](img/azure-ad-01.webp)
+   ![Sección Carpetas, AD, equipos y celulares en la ficha de un usuario con Azure AD resaltado](img/azure-ad-01.webp)
 
-2. Pulsa **Nueva cuenta Azure AD**.
-
-   ![Botón Nueva cuenta Azure AD](img/azure-ad-02.webp)
-
-3. Elige el **Usuario**.
-4. Completa las **Iniciales** (por ejemplo, LFR).
-5. Elige la **Sincronización**: **Nube**, **Local / Nube** o **Local / No sincronizado**.
-6. Activa **MFA habilitado** si corresponde.
-7. Deja **Activo** encendido si la cuenta está en uso.
-8. Pulsa **Crear**.
-
-   ![Formulario de nueva cuenta Azure AD](img/azure-ad-03.webp)
+3. Crea o edita la cuenta completando las **Iniciales** (por ejemplo, LFR), la **Sincronización** (**Nube** o **Local / Nube**), **MFA habilitado** y el estado **Activo**.
+4. Guarda los cambios.
 
 > [!REGLA]
-> Un usuario solo puede tener una cuenta Azure AD. Si ya tiene una, el sistema muestra: "Este usuario ya tiene una cuenta Azure AD registrada."
+> Solo se permite **una cuenta Azure AD vigente por usuario**.
 
 > [!REGLA]
 > Las **Iniciales** no se pueden repetir. Si ya existen, el sistema muestra: "Estas iniciales ya están en uso."
