@@ -7,6 +7,6 @@ permiso:
   - ViewAny:Area
   - ViewAny:Cargo
   - ViewAny:Movimiento
-  - ViewAny:PersonalExternoSoporteTecnico
+  - ViewAny:UsuarioExterno
 resumen: Personas de la organización, áreas, cargos, altas y bajas, y usuarios externos.
 ---

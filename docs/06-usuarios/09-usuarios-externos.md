@@ -1,28 +1,30 @@
 ---
 titulo: Usuarios externos
-permiso: ViewAny:PersonalExternoSoporteTecnico
-resumen: Personas de fuera de la organización que reciben o entregan equipos.
+permiso: ViewAny:UsuarioExterno
+resumen: Personas externas con acceso temporal a SharePoint u OneDrive, formulario PDF numerado y recordatorio de vencimiento.
 ---
 
-Los usuarios externos no son colaboradores internos. Aparecen en notas de salida y recepción de equipos cuando quien firma no es un usuario del sistema.
+El módulo **Usuarios externos** registra a personas de fuera de la organización (auditores, consultores, abogados) que necesitan acceso temporal a documentos compartidos en SharePoint u OneDrive.
+
+> [!NOTA]
+> Los técnicos de soporte externo que reciben o entregan equipos en notas de salida y recepción se gestionan en **Equipos › Soporte externo**.
 
 ## Paso a paso
 
-1. Entra a **Usuarios › Usuarios externos**.
+1. En el menú lateral, entra a **Usuarios › Usuarios externos**.
 
    ![Listado de usuarios externos](img/usuarios-externos-01.webp)
 
-2. Pulsa **Crear usuario externo**.
+2. Pulsa **Nuevo usuario externo**.
 
-   ![Botón Crear usuario externo](img/usuarios-externos-02.webp)
+   ![Botón Nuevo usuario externo resaltado](img/usuarios-externos-02.webp)
 
-3. Completa **Nombre**, **Carnet / CI**, **Empresa** (opcional) y **Cargo**.
+3. Completa los datos de contacto (**Nombre**, **Empresa**, **Cargo**, **Correo**), el **Responsable interno**, el acceso (**Sitio SharePoint** y/o **OneDrive**, **Permiso**), el **Motivo** y las fechas de **Inicio** y **Fin**.
 4. Pulsa **Crear**.
 
-   ![Formulario de usuario externo](img/usuarios-externos-03.webp)
+   ![Formulario de usuario externo con el botón Crear resaltado](img/usuarios-externos-03.webp)
 
-> [!REGLA]
-> El **Carnet / CI** no se puede repetir entre usuarios externos activos.
+## Qué pasa después
 
-> [!NOTA]
-> Desde la ficha del usuario externo puedes ver las notas de salida y de recepción asociadas.
+- El registro recibe un número correlativo y permite generar su **formulario PDF numerado** con firma.
+- Cuando llega la **fecha de fin**, los administradores reciben un **recordatorio automático** para revocar el acceso temporal.

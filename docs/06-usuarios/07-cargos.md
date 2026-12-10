@@ -1,25 +1,24 @@
 ---
 titulo: Cargos
-permiso: ViewAny:Cargo
-resumen: Definir los cargos de cada área.
+permiso: ViewAny:Area
+resumen: Gestionar los cargos de cada área, su software asociado y la importación masiva.
 ---
 
-Los cargos pertenecen a un área. Un usuario elige área y luego un cargo de esa área.
+Los cargos ya no tienen un menú propio: se gestionan dentro de la ficha de cada área, en la pestaña **Cargos**.
 
 ## Paso a paso
 
-1. Entra a **Usuarios › Cargos**.
+1. Entra a **Usuarios › Áreas**.
+2. En la fila del área correspondiente, pulsa **Acciones › Ver**.
+3. Abre la pestaña **Cargos**, debajo de los datos del área.
 
-   ![Listado de cargos](img/cargos-01.webp)
+   ![Ficha de un área con la pestaña Cargos resaltada](img/cargos-01.webp)
 
-2. Pulsa **Nuevo cargo**.
-3. Elige el **Área**, escribe el **Cargo** y, si aplica, la **Descripción**.
-4. Confirma la creación.
+4. Desde ahí puedes crear, editar o eliminar cargos del área, y configurar el **Software del cargo** (programas autorizados por defecto para quienes ocupan ese puesto).
 
-   ![Formulario de nuevo cargo](img/cargos-02.webp)
+## Importar cargos
 
-> [!REGLA]
-> El nombre del **Cargo** no se puede repetir.
+Si necesitas cargar varios cargos a la vez, usa el botón **Importar cargos** en el listado principal de **Usuarios › Áreas**.
 
 > [!NOTA]
-> También puedes crear cargos desde la ficha de un área o al registrar un usuario (si tu perfil lo permite).
+> También puedes crear un cargo nuevo sobre la marcha desde el selector **Cargo** al registrar o editar un usuario.
