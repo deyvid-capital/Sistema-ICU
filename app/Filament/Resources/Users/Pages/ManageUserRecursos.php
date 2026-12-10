@@ -10,32 +10,19 @@ use Filament\Support\Icons\Heroicon;
 
 class ManageUserRecursos extends ManageUserRelations
 {
-    protected static ?string $navigationLabel = 'Carpetas, AD, equipos y celulares';
+    protected static ?string $navigationLabel = 'Recursos';
 
     protected static ?int $navigationSort = 6;
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedServerStack;
 
-    protected function relationManagers(): array
+    protected static function relationManagers(): array
     {
         return [
             UnidadesCompartidasRelationManager::class,
             AzureAdRelationManager::class,
             AsignacionesEquipoRelationManager::class,
             AsignacionesCelularRelationManager::class,
-        ];
-    }
-
-    /**
-     * @return array<string>
-     */
-    protected static function countedRelationships(): array
-    {
-        return [
-            'unidadesCompartidas',
-            'azureAd',
-            'asignacionesEquipos',
-            'asignacionesCelulares',
         ];
     }
 }

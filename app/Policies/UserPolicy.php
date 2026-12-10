@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\PermisoSeguridadUsuario;
 use Illuminate\Auth\Access\HandlesAuthorization;
 use Illuminate\Foundation\Auth\User as AuthUser;
 
@@ -59,8 +60,41 @@ class UserPolicy
         return $authUser->can('RestoreAny:User');
     }
 
+    /**
+     * Entrar a la página Seguridad: basta con el permiso de una de sus pestañas.
+     */
     public function manageSecurity(AuthUser $authUser): bool
     {
-        return $authUser->can('ManageSecurity:User');
+        return PermisoSeguridadUsuario::permiteAlguno($authUser);
+    }
+
+    public function manageAccess(AuthUser $authUser): bool
+    {
+        return PermisoSeguridadUsuario::Acceso->permite($authUser);
+    }
+
+    public function manageRoles(AuthUser $authUser): bool
+    {
+        return PermisoSeguridadUsuario::Roles->permite($authUser);
+    }
+
+    public function manageTwoFactor(AuthUser $authUser): bool
+    {
+        return PermisoSeguridadUsuario::DosFactores->permite($authUser);
+    }
+
+    public function manageSessions(AuthUser $authUser): bool
+    {
+        return PermisoSeguridadUsuario::Sesiones->permite($authUser);
+    }
+
+    public function manageFortitoken(AuthUser $authUser): bool
+    {
+        return PermisoSeguridadUsuario::Fortitoken->permite($authUser);
+    }
+
+    public function manageNotifications(AuthUser $authUser): bool
+    {
+        return PermisoSeguridadUsuario::Notificaciones->permite($authUser);
     }
 }

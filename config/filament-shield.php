@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\PermisoSeguridadUsuario;
 use App\Filament\Clusters\Informes\InformesCluster;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Resources\AccesoVirtuals\AccesoVirtualResource;
@@ -185,9 +186,6 @@ return [
                 'update',
                 'delete',
             ],
-            UserResource::class => [
-                'manageSecurity',
-            ],
             // Cancelar envíos de otros usuarios (el creador siempre cancela los suyos).
             SolicitudFirmaResource::class => [
                 'cancel',
@@ -251,6 +249,13 @@ return [
     */
 
     'custom_permissions' => [
+        // Un permiso por pestaña de la página Seguridad del usuario.
+        'Seguridad de usuarios' => [
+            'description' => 'Cada permiso muestra su pestaña en Usuarios → Seguridad. Con uno basta para entrar a la página.',
+            'entity' => UserResource::class,
+            'permissions' => PermisoSeguridadUsuario::etiquetas(),
+        ],
+
         'PDF firmados a mano' => [
             'description' => 'Subir el escaneo firmado en el módulo de origen de cada documento.',
             'permissions' => [

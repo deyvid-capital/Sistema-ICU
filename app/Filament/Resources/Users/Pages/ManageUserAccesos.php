@@ -17,7 +17,7 @@ class ManageUserAccesos extends ManageUserRelations
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldCheck;
 
-    protected function relationManagers(): array
+    protected static function relationManagers(): array
     {
         return [
             AccesosSharepointRelationManager::class,
@@ -25,20 +25,6 @@ class ManageUserAccesos extends ManageUserRelations
             AccesosDazaRelationManager::class,
             AccesosInternetRelationManager::class,
             AccesosVirtualRelationManager::class,
-        ];
-    }
-
-    /**
-     * @return array<string>
-     */
-    protected static function countedRelationships(): array
-    {
-        return [
-            'accesosSharepoint',
-            'accesosSistemas',
-            'accesosDaza',
-            'accesosInternet',
-            'accesosVirtual',
         ];
     }
 }

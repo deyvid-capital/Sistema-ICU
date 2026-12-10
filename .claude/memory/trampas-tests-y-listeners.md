@@ -45,3 +45,5 @@ Relacionado: [[suite-completa-verde]], [[control-acceso-seguridad-usuarios]]
 
 **Assets de Filament en `public/`: no commitear los cambios que aparezcan modificados sin más.** El 2026-12-02 se commitearon (5520781) 25 archivos modificados que eran una copia **vieja**: se perdió `getColumnKey` de `tables.js` y la consola dio «getColumnKey is not defined» en las tablas. Antes de commitear `public/js|css/filament`, correr `sail artisan filament:assets` y comparar **todos** con `vendor/filament/*/dist` (no solo uno o dos); si `git diff` contra el último commit bueno queda vacío, no hay nada que commitear.
 
+
+**Otro proceso usando la base `testing` (2026-12-10):** el otro IDE corre `--testsuite=Documentacion` y, si coincide, salen deadlocks o «relation permissions does not exist». No es regresión: esperar a que termine (`ps aux | grep "[a]rtisan test"`; ojo, `pgrep -f "artisan test"` se encuentra a sí mismo) y volver a correr.

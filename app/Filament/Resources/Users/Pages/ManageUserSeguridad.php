@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Users\Pages;
 
 use App\Enums\CanalNotificacion;
+use App\Enums\PermisoSeguridadUsuario;
 use App\Enums\TipoAcceso;
 use App\Enums\TipoEventoNotificacion;
 use App\Filament\Resources\Users\UserResource;
@@ -27,8 +28,7 @@ use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Callout;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Grid;
-use Filament\Schemas\Components\Tabs;
-use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
@@ -48,7 +48,12 @@ class ManageUserSeguridad extends EditRecord
     public static function canAccess(array $parameters = []): bool
     {
         return parent::canAccess($parameters)
-            && (bool) auth()->user()?->can('manageSecurity', User::class);
+            && PermisoSeguridadUsuario::permiteAlguno(auth()->user());
+    }
+
+    protected function puede(PermisoSeguridadUsuario $permiso): bool
+    {
+        return $permiso->permite(auth()->user());
     }
 
     protected function getAllRelationManagers(): array
@@ -63,25 +68,25 @@ class ManageUserSeguridad extends EditRecord
 
     public function form(Schema $schema): Schema
     {
-        return $schema->components([
-            Tabs::make('Seguridad')
-                ->persistTabInQueryString()
-                ->columnSpanFull()
-                ->tabs([
-                    $this->tabAcceso(),
-                    $this->tabRoles(),
-                    $this->tabDosFactores(),
-                    $this->tabSesiones(),
-                    $this->tabFortitoken(),
-                    $this->tabNotificaciones(),
-                ]),
-        ]);
+        // Todo en una pantalla: cada bloque aparece solo con su permiso.
+        return $schema
+            ->columns(['default' => 1, 'lg' => 2])
+            ->components([
+                $this->seccionAcceso(),
+                $this->seccionRoles(),
+                $this->seccionDosFactores(),
+                $this->seccionSesiones(),
+                $this->seccionFortitoken()->columnSpanFull(),
+                $this->seccionNotificaciones()->columnSpanFull(),
+            ]);
     }
 
-    protected function tabAcceso(): Tab
+    protected function seccionAcceso(): Section
     {
-        return Tab::make('Acceso')
+        return Section::make('Acceso')
+            ->description('Habilitar la entrada al panel, su vigencia y el bloqueo por intentos fallidos.')
             ->icon(Heroicon::OutlinedKey)
+            ->visible(fn (): bool => $this->puede(PermisoSeguridadUsuario::Acceso))
             ->schema([
                 Toggle::make('acceso_habilitado')
                     ->label('Acceso habilitado')
@@ -130,6 +135,7 @@ class ManageUserSeguridad extends EditRecord
                         ->icon(Heroicon::OutlinedLockOpen)
                         ->color('warning')
                         ->visible(fn (): bool => $this->record->estaBloqueado())
+                        ->authorize(fn (): bool => $this->puede(PermisoSeguridadUsuario::Acceso))
                         ->requiresConfirmation()
                         ->modalHeading('Desbloquear usuario')
                         ->modalDescription('Se reinicia el contador de intentos y el usuario podrá volver a iniciar sesión.')
@@ -143,11 +149,12 @@ class ManageUserSeguridad extends EditRecord
             ]);
     }
 
-    protected function tabRoles(): Tab
+    protected function seccionRoles(): Section
     {
-        return Tab::make('Roles')
+        return Section::make('Roles')
+            ->description('Los roles definen qué puede ver y hacer en el sistema.')
             ->icon(Heroicon::OutlinedUserGroup)
-            ->visible(fn (): bool => (bool) auth()->user()?->hasRole('super_admin'))
+            ->visible(fn (): bool => $this->puede(PermisoSeguridadUsuario::Roles))
             ->schema([
                 Select::make('roles')
                     ->label('Roles')
@@ -155,25 +162,29 @@ class ManageUserSeguridad extends EditRecord
                     ->multiple()
                     ->preload()
                     ->searchable()
-                    ->disableOptionWhen(function (string $value): bool {
-                        $rolSuperAdminId = ProteccionSuperAdmin::idRolSuperAdmin();
-
-                        return $rolSuperAdminId !== null
-                            && (int) $value === $rolSuperAdminId
-                            && ProteccionSuperAdmin::esPropio($this->record)
-                            && ! ProteccionSuperAdmin::existeOtroSuperAdminActivo($this->record);
-                    })
-                    ->helperText(fn (): string => ProteccionSuperAdmin::esPropio($this->record)
-                        && ! ProteccionSuperAdmin::existeOtroSuperAdminActivo($this->record)
-                        ? 'No puedes quitarte super_admin: no hay otro super administrador con acceso vigente.'
-                        : 'Sin al menos un rol, el usuario no puede entrar al panel.'),
+                    ->disabled(fn (): bool => ! ProteccionSuperAdmin::puedeCambiarRoles($this->record))
+                    // Nunca deshabilitar una opción que ya está elegida: Filament la rechaza al validar
+                    // y no deja guardar nada de la página. Quitarse super_admin lo frena erroresAlGuardar().
+                    ->disableOptionWhen(fn (string $value): bool => ! ProteccionSuperAdmin::actorEsSuperAdmin()
+                        && (int) $value === ProteccionSuperAdmin::idRolSuperAdmin())
+                    ->helperText(fn (): string => match (true) {
+                        ! ProteccionSuperAdmin::puedeCambiarRoles($this->record) => ProteccionSuperAdmin::esPropio($this->record)
+                            ? 'Solo un super administrador puede cambiar tus propios roles.'
+                            : 'Solo un super administrador puede cambiar los roles de un super administrador.',
+                        ! ProteccionSuperAdmin::actorEsSuperAdmin() => 'Solo un super administrador puede dar o quitar el rol super_admin.',
+                        ProteccionSuperAdmin::esPropio($this->record)
+                            && ! ProteccionSuperAdmin::existeOtroSuperAdminActivo($this->record) => 'No puedes quitarte super_admin: no hay otro super administrador con acceso vigente.',
+                        default => 'Sin al menos un rol, el usuario no puede entrar al panel.',
+                    }),
             ]);
     }
 
-    protected function tabDosFactores(): Tab
+    protected function seccionDosFactores(): Section
     {
-        return Tab::make('2FA')
+        return Section::make('Verificación en dos pasos (2FA)')
+            ->description('Estado del 2FA del usuario y si se le exige configurarlo.')
             ->icon(Heroicon::OutlinedShieldCheck)
+            ->visible(fn (): bool => $this->puede(PermisoSeguridadUsuario::DosFactores))
             ->schema([
                 TwoFactorStatusEntry::make(),
                 Toggle::make('requiere_2fa')
@@ -183,30 +194,35 @@ class ManageUserSeguridad extends EditRecord
                 Actions::make([
                     // La auditoría la registra el listener AuditarDosFactores (evento TwoFactorDisabled).
                     ResetTwoFactorAction::make()
-                        ->record(fn (): User => $this->record),
+                        ->record(fn (): User => $this->record)
+                        ->authorize(fn (): bool => $this->puede(PermisoSeguridadUsuario::DosFactores)),
                 ]),
             ]);
     }
 
-    protected function tabSesiones(): Tab
+    protected function seccionSesiones(): Section
     {
-        return Tab::make('Sesiones')
+        return Section::make('Sesiones activas')
+            ->description('Dispositivos con sesión abierta en este momento.')
             ->icon(Heroicon::OutlinedComputerDesktop)
+            ->visible(fn (): bool => $this->puede(PermisoSeguridadUsuario::Sesiones))
             ->schema([
                 ActiveSessionsEntry::make(),
                 Actions::make([
                     TerminateSessionsAction::make()
                         ->record(fn (): User => $this->record)
-                        ->authorize(fn (): bool => ProteccionSuperAdmin::puedeCerrarSesiones($this->record)),
+                        ->authorize(fn (): bool => $this->puede(PermisoSeguridadUsuario::Sesiones)
+                            && ProteccionSuperAdmin::puedeCerrarSesiones($this->record)),
                 ]),
             ]);
     }
 
-    protected function tabFortitoken(): Tab
+    protected function seccionFortitoken(): Section
     {
-        return Tab::make('FortiToken')
+        return Section::make('FortiToken')
+            ->description('Tokens físicos o móviles asignados al usuario. El serial se guarda cifrado.')
             ->icon(Heroicon::OutlinedDevicePhoneMobile)
-            ->badge(fn (): ?int => $this->record->fortitokens()->count() ?: null)
+            ->visible(fn (): bool => $this->puede(PermisoSeguridadUsuario::Fortitoken))
             ->schema([
                 Repeater::make('fortitokens')
                     ->hiddenLabel()
@@ -246,7 +262,7 @@ class ManageUserSeguridad extends EditRecord
             ]);
     }
 
-    protected function tabNotificaciones(): Tab
+    protected function seccionNotificaciones(): Section
     {
         $fieldsets = [];
 
@@ -277,8 +293,10 @@ class ManageUserSeguridad extends EditRecord
                 ->columns(count(CanalNotificacion::cases()));
         }
 
-        return Tab::make('Notificaciones')
+        return Section::make('Notificaciones')
+            ->description('Qué avisos recibe el usuario y por qué canal.')
             ->icon(Heroicon::OutlinedBell)
+            ->visible(fn (): bool => $this->puede(PermisoSeguridadUsuario::Notificaciones))
             ->schema($fieldsets);
     }
 
@@ -312,6 +330,13 @@ class ManageUserSeguridad extends EditRecord
      */
     protected function mutateFormDataBeforeSave(array $data): array
     {
+        // $this->data llega del navegador: sin el permiso no se toma nada de la pestaña Acceso.
+        if (! $this->puede(PermisoSeguridadUsuario::Acceso)) {
+            unset($data['acceso_habilitado'], $data['acceso_expira_at']);
+
+            return $data;
+        }
+
         $tipo = $this->data['tipo_acceso'] ?? TipoAcceso::Indefinido->value;
 
         if ($tipo === TipoAcceso::Indefinido->value) {
@@ -325,7 +350,15 @@ class ManageUserSeguridad extends EditRecord
 
     protected function beforeSave(): void
     {
-        $errores = ProteccionSuperAdmin::erroresAlGuardar($this->record, $this->data, $this->data);
+        $formState = $this->puede(PermisoSeguridadUsuario::Acceso)
+            ? $this->data
+            : array_diff_key($this->data, array_flip(['acceso_habilitado', 'acceso_expira_at', 'tipo_acceso']));
+
+        if (! $this->puede(PermisoSeguridadUsuario::Roles)) {
+            unset($formState['roles']);
+        }
+
+        $errores = ProteccionSuperAdmin::erroresAlGuardar($this->record, $formState, $formState);
 
         if ($errores !== []) {
             Notification::make()
@@ -343,6 +376,10 @@ class ManageUserSeguridad extends EditRecord
         // Cierra sesiones si el acceso quedó deshabilitado.
         if (! $this->record->acceso_habilitado) {
             UserSessions::for($this->record)->terminate();
+        }
+
+        if (! $this->puede(PermisoSeguridadUsuario::Notificaciones)) {
+            return;
         }
 
         // Persiste la matriz de preferencias de notificación.

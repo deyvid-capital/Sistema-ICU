@@ -15,24 +15,12 @@ class ManageUserSoftware extends ManageUserRelations
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedComputerDesktop;
 
-    protected function relationManagers(): array
+    protected static function relationManagers(): array
     {
         return [
             SoftwareUsuariosRelationManager::class,
             SoftwareExcepcionesRelationManager::class,
             LicenciasUsuariosRelationManager::class,
-        ];
-    }
-
-    /**
-     * @return array<string>
-     */
-    protected static function countedRelationships(): array
-    {
-        return [
-            'softwareUsuarios',
-            'softwareExcepciones',
-            'licenciasUsuarios',
         ];
     }
 }

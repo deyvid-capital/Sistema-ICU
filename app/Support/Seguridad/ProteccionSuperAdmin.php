@@ -37,6 +37,26 @@ class ProteccionSuperAdmin
         return static::superAdminsActivos($excepto)->isNotEmpty();
     }
 
+    public static function actorEsSuperAdmin(): bool
+    {
+        $actor = auth()->user();
+
+        return $actor instanceof User && $actor->hasRole(static::nombreRol());
+    }
+
+    /**
+     * Quien no es super_admin no cambia sus propios roles (no se da más permisos)
+     * ni los de un super_admin.
+     */
+    public static function puedeCambiarRoles(User $objetivo): bool
+    {
+        if (static::actorEsSuperAdmin()) {
+            return true;
+        }
+
+        return ! static::esPropio($objetivo) && ! $objetivo->hasRole(static::nombreRol());
+    }
+
     public static function puedeCerrarSesiones(User $objetivo): bool
     {
         return ! static::esPropio($objetivo);
@@ -56,6 +76,22 @@ class ProteccionSuperAdmin
         $accesoHabilitado = (bool) ($data['acceso_habilitado'] ?? $objetivo->acceso_habilitado);
         $accesoExpiraAt = static::resolverExpiracion($tipoAcceso, $data, $objetivo);
         $roleIds = static::resolverRoleIds($data);
+
+        if ($roleIds !== null && ! static::actorEsSuperAdmin()) {
+            $actuales = $objetivo->roles()->pluck('id')->map(fn (mixed $id): int => (int) $id)->sort()->values()->all();
+            $nuevos = collect($roleIds)->unique()->sort()->values()->all();
+            $rolSuperAdminId = static::idRolSuperAdmin();
+
+            if ($esPropio && $actuales !== $nuevos) {
+                $errores[] = 'Solo un super administrador puede cambiar tus propios roles.';
+            } elseif ($actuales !== $nuevos && ! static::puedeCambiarRoles($objetivo)) {
+                $errores[] = 'Solo un super administrador puede cambiar los roles de un super administrador.';
+            }
+
+            if ($rolSuperAdminId !== null && in_array($rolSuperAdminId, $actuales, true) !== in_array($rolSuperAdminId, $nuevos, true)) {
+                $errores[] = 'Solo un super administrador puede dar o quitar el rol super_admin.';
+            }
+        }
 
         if ($esPropio) {
             if ($accesoHabilitado !== (bool) $objetivo->acceso_habilitado) {

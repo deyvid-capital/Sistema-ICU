@@ -157,7 +157,7 @@ a cada entrega y recepción:
 
 - **Ficha del equipo** → «Entregas y recepciones».
 - **Ficha del celular** → «Entregas y recepciones».
-- **Usuario** → «Carpetas, AD, equipos y celulares» → «Equipos entregados» y «Celulares
+- **Usuario** → «Recursos» → «Equipos entregados» y «Celulares
   entregados».
 
 La pestaña solo aparece a quien tiene permiso para ver las entregas de ese tipo.

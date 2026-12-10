@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Filament;
 
+use App\Enums\PermisoSeguridadUsuario;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\User;
 use CapitalSafi\Shield\Facades\FilamentShield;
@@ -71,23 +72,24 @@ class SeguridadPageTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_manage_security_es_permiso_del_recurso_usuario(): void
+    public function test_seguridad_es_un_grupo_de_permisos_propio_del_recurso_usuario(): void
     {
         $this->generarPermisos();
 
         Filament::setCurrentPanel(Filament::getPanel('admin'));
 
-        $this->assertContains(
+        $this->assertNotContains(
             'ManageSecurity:User',
             FilamentShield::getResourcePermissions(UserResource::class) ?? [],
         );
-        $this->assertDatabaseHas('permissions', [
-            'name' => 'ManageSecurity:User',
-            'guard_name' => 'web',
-        ]);
+
+        foreach (PermisoSeguridadUsuario::cases() as $permiso) {
+            $this->assertArrayHasKey($permiso->value, FilamentShield::getCustomPermissions() ?? []);
+            $this->assertDatabaseHas('permissions', ['name' => $permiso->value, 'guard_name' => 'web']);
+        }
     }
 
-    public function test_seeder_asigna_manage_security_al_super_admin(): void
+    public function test_seeder_asigna_los_permisos_de_seguridad_al_super_admin(): void
     {
         $admin = User::factory()->create(['email' => 'ti@capitalsafi.com']);
 
@@ -98,11 +100,15 @@ class SeguridadPageTest extends TestCase
         $admin->unsetRelation('permissions');
 
         $this->assertTrue($admin->hasRole('super_admin'));
-        $this->assertTrue($admin->hasPermissionTo('ManageSecurity:User'));
+
+        foreach (PermisoSeguridadUsuario::cases() as $permiso) {
+            $this->assertTrue($admin->hasPermissionTo($permiso->value), $permiso->value);
+        }
+
         $this->assertTrue($admin->can('manageSecurity', User::class));
     }
 
-    public function test_marcar_permisos_del_recurso_usuario_habilita_seguridad(): void
+    public function test_marcar_permisos_del_recurso_usuario_no_basta_para_seguridad(): void
     {
         $this->generarPermisos();
 
@@ -115,19 +121,17 @@ class SeguridadPageTest extends TestCase
         $usuario->assignRole($role);
         $objetivo = User::factory()->create();
 
-        $this->assertTrue($usuario->can('manageSecurity', User::class));
+        $this->assertFalse($usuario->can('manageSecurity', User::class));
 
         $this->actingAs($usuario)
             ->get(UserResource::getUrl('seguridad', ['record' => $objetivo], panel: 'admin'))
-            ->assertSuccessful();
+            ->assertForbidden();
     }
 
-    public function test_guardar_rol_en_shield_conserva_manage_security(): void
+    public function test_guardar_rol_en_shield_conserva_los_permisos_de_seguridad(): void
     {
         $admin = $this->crearSuperAdmin();
         $role = Role::findByName('super_admin');
-
-        $this->assertTrue($role->hasPermissionTo('ManageSecurity:User'));
 
         Filament::setCurrentPanel(Filament::getPanel('admin'));
         Filament::bootCurrentPanel();
@@ -140,7 +144,10 @@ class SeguridadPageTest extends TestCase
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-        $this->assertTrue($role->fresh()->hasPermissionTo('ManageSecurity:User'));
+        foreach (PermisoSeguridadUsuario::cases() as $permiso) {
+            $this->assertTrue($role->fresh()->hasPermissionTo($permiso->value), $permiso->value);
+        }
+
         $this->assertTrue($admin->fresh()->can('manageSecurity', User::class));
     }
 }
