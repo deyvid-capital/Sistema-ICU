@@ -46,7 +46,7 @@ ejemplo):
 export default [
     {
         archivo: 'registrar-01',              // -> img/registrar-01.webp
-        ir: '/admin/equipos/equipos',         // si falta, sigue en la pantalla anterior
+        ir: '/admin/equipos',                 // si falta, sigue en la pantalla anterior
         resaltar: 'Nuevo equipo',             // marco rojo sobre ese texto
     },
     {
