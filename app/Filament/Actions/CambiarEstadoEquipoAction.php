@@ -53,7 +53,7 @@ class CambiarEstadoEquipoAction
                 Placeholder::make('aviso_definitivo')
                     ->hiddenLabel()
                     ->visible(fn (Equipo $record): bool => $record->estado?->esDefinitivo() ?? false)
-                    ->content(fn (Equipo $record): HtmlString => new HtmlString(
+                    ->content(fn (Equipo $record): HtmlString => static::parrafo(
                         'Este equipo está en <strong>'.e($record->estado->getLabel()).'</strong>, una baja definitiva. '
                         .'Reactivarlo quedará registrado en el historial de actividad.'
                     )),
@@ -122,9 +122,18 @@ class CambiarEstadoEquipoAction
         $descripcion = e(CambiarEstadoEquipo::descripcionAsignacion($activa));
         $fecha = now()->format('d/m/Y');
 
-        return new HtmlString(
+        return static::parrafo(
             "El equipo está entregado a <strong>{$descripcion}</strong>. "
             ."Se registrará su recepción automática con fecha <strong>{$fecha}</strong>."
         );
+    }
+
+    /**
+     * El contenido del Placeholder va en un contenedor flex: sin un elemento que
+     * lo envuelva, cada texto y cada <strong> quedan en su propio renglón.
+     */
+    private static function parrafo(string $html): HtmlString
+    {
+        return new HtmlString("<span class=\"block\">{$html}</span>");
     }
 }
