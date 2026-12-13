@@ -23,7 +23,7 @@ class AreaResource extends Resource
 {
     protected static ?string $model = Area::class;
 
-    protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Usuarios;
+    protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Personal;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice2;
 

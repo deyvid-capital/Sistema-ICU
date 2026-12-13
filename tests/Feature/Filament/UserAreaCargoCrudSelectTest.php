@@ -95,7 +95,6 @@ class UserAreaCargoCrudSelectTest extends TestCase
                 'apellidos' => 'Pérez',
                 'email' => 'ana.perez@example.com',
                 'telefono' => '7123-4567',
-                'password' => 'password123',
                 'id_area' => (string) $area->id_area,
                 'id_cargo' => (string) $cargoDeOtraArea->id_cargo,
             ])

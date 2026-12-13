@@ -57,6 +57,19 @@ class ProteccionSuperAdmin
         return ! static::esPropio($objetivo) && ! $objetivo->hasRole(static::nombreRol());
     }
 
+    /**
+     * La propia contraseña se cambia desde el perfil, que pide la actual.
+     * Solo un super_admin cambia la de otro super_admin: si no, podría tomar su cuenta.
+     */
+    public static function puedeCambiarContrasena(User $objetivo): bool
+    {
+        if (static::esPropio($objetivo)) {
+            return false;
+        }
+
+        return static::actorEsSuperAdmin() || ! $objetivo->hasRole(static::nombreRol());
+    }
+
     public static function puedeCerrarSesiones(User $objetivo): bool
     {
         return ! static::esPropio($objetivo);

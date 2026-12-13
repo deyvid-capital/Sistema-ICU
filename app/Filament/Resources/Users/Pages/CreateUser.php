@@ -24,13 +24,4 @@ class CreateUser extends CreateRecord
             ->title('Usuario creado correctamente')
             ->body('El usuario ha sido creado correctamente.');
     }
-
-    protected function afterCreate(): void
-    {
-        $this->record->movimientos()->create([
-            'tipo' => 'Alta',
-            'fecha' => now(),
-            'cargo_id' => $this->record->id_cargo,
-        ]);
-    }
 }

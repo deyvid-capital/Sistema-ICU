@@ -24,7 +24,7 @@ class MovimientoResource extends Resource
 {
     protected static ?string $model = Movimiento::class;
 
-    protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Usuarios;
+    protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Personal;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowsRightLeft;
 

@@ -16,7 +16,7 @@ use Filament\Support\Icons\Heroicon;
  */
 enum GrupoNavegacion implements HasIcon, HasLabel
 {
-    case Usuarios;
+    case Personal;
     case Software;
     case Accesos;
     case Recursos;
@@ -27,7 +27,7 @@ enum GrupoNavegacion implements HasIcon, HasLabel
     public function getLabel(): string
     {
         return match ($this) {
-            self::Usuarios => 'Usuarios',
+            self::Personal => 'Personal',
             self::Software => 'Software y licencias',
             self::Accesos => 'Accesos',
             self::Recursos => 'Recursos compartidos',
@@ -40,7 +40,7 @@ enum GrupoNavegacion implements HasIcon, HasLabel
     public function getIcon(): Heroicon
     {
         return match ($this) {
-            self::Usuarios => Heroicon::OutlinedUserGroup,
+            self::Personal => Heroicon::OutlinedUserGroup,
             self::Software => Heroicon::OutlinedFolder,
             self::Accesos => Heroicon::OutlinedShieldCheck,
             self::Recursos => Heroicon::OutlinedRectangleGroup,

@@ -29,3 +29,4 @@
 - [Bitácora 2026-12-03](cambios-sistema-2026-12-03.md) — menú lateral con grupos nativos, fuera los 7 clusters, URLs sin prefijo; pendientes de URLs en skills
 - [Entregas y recepciones](entregas-y-recepciones.md) — 2026-12-09: sin Asignaciones; la entrega abre y la recepción cierra vía GestorAsignaciones; recepciones automáticas con origen; trampas
 - [Bitácora 2026-12-09/10](cambios-sistema-2026-12-09.md) — sello de firma con fondo blanco, rediseño Entrega → Recepción, test de la guía arreglado, T6 para regenerar la guía (la revisa Claude), reiniciar worker tras cambios de modelo
+- [Bitácora 2026-12-13](cambios-sistema-2026-12-13.md) — grupo Personal, movimientos solo en Movimientos, correo opcional (migración raíz), contraseña en Seguridad, columna Rol, guía y MCP filament-plugins

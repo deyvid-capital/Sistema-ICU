@@ -34,6 +34,9 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\HtmlString;
+use Illuminate\Validation\Rules\Password;
 
 class ManageUserSeguridad extends EditRecord
 {
@@ -72,13 +75,86 @@ class ManageUserSeguridad extends EditRecord
         return $schema
             ->columns(['default' => 1, 'lg' => 2])
             ->components([
-                $this->seccionAcceso(),
+                $this->seccionContrasena(),
                 $this->seccionRoles(),
+                $this->seccionAcceso(),
                 $this->seccionDosFactores(),
-                $this->seccionSesiones(),
+                $this->seccionSesiones()->columnSpanFull(),
                 $this->seccionFortitoken()->columnSpanFull(),
                 $this->seccionNotificaciones()->columnSpanFull(),
             ]);
+    }
+
+    /**
+     * Contraseña de acceso al panel. Va con el permiso de Acceso y es opcional:
+     * vacía, no cambia la que ya tiene el usuario.
+     */
+    protected function seccionContrasena(): Section
+    {
+        return Section::make('Contraseña')
+            ->description('Contraseña con la que el usuario entra al panel.')
+            ->icon(Heroicon::OutlinedLockClosed)
+            ->visible(fn (): bool => $this->puede(PermisoSeguridadUsuario::Acceso))
+            ->schema([
+                TextInput::make('password')
+                    ->label('Nueva contraseña')
+                    ->password()
+                    ->revealable()
+                    ->rule(Password::defaults())
+                    ->hintAction($this->accionRecomendacionesContrasena())
+                    ->disabled(fn (): bool => ! ProteccionSuperAdmin::puedeCambiarContrasena($this->record))
+                    ->dehydrated(fn (?string $state): bool => filled($state)
+                        && $this->puede(PermisoSeguridadUsuario::Acceso)
+                        && ProteccionSuperAdmin::puedeCambiarContrasena($this->record))
+                    ->dehydrateStateUsing(fn (string $state): string => Hash::make($state))
+                    ->autocomplete('new-password')
+                    ->helperText(fn (): string => match (true) {
+                        ProteccionSuperAdmin::esPropio($this->record) => 'Tu propia contraseña se cambia desde «Mi perfil».',
+                        ! ProteccionSuperAdmin::puedeCambiarContrasena($this->record) => 'Solo un super administrador puede cambiar la contraseña de un super administrador.',
+                        blank($this->record->password) => 'El usuario aún no tiene contraseña: sin ella no puede iniciar sesión.',
+                        default => 'Déjala vacía para conservar la contraseña actual.',
+                    }),
+            ]);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function recomendacionesContrasena(): array
+    {
+        return [
+            'Al menos 8 caracteres; mejor si son 12 o más.',
+            'Alfanumérica: letras y números.',
+            'Mayúsculas y minúsculas.',
+            'Recomendado: algún símbolo (por ejemplo ! # $ % & *).',
+            'Sin datos personales: nombre, carnet, teléfono ni fecha de nacimiento.',
+            'Que no se haya usado antes ni en otro sistema.',
+        ];
+    }
+
+    /**
+     * Ícono junto a la etiqueta: al pasar el mouse muestra las recomendaciones
+     * y al hacer clic las abre en un modal (útil en pantallas táctiles).
+     */
+    protected function accionRecomendacionesContrasena(): Action
+    {
+        $recomendaciones = static::recomendacionesContrasena();
+
+        return Action::make('recomendacionesContrasena')
+            ->label('Recomendaciones')
+            ->icon(Heroicon::OutlinedInformationCircle)
+            ->iconButton()
+            ->color('info')
+            ->tooltip(implode(' · ', $recomendaciones))
+            ->modalHeading('Recomendaciones para una contraseña segura')
+            ->modalIcon(Heroicon::OutlinedLockClosed)
+            ->modalContent(new HtmlString(implode('', array_map(
+                fn (string $recomendacion): string => '<span class="block">• '.e($recomendacion).'</span>',
+                $recomendaciones,
+            ))))
+            ->modalSubmitAction(false)
+            ->modalCancelActionLabel('Cerrar')
+            ->modalWidth('md');
     }
 
     protected function seccionAcceso(): Section
@@ -332,7 +408,7 @@ class ManageUserSeguridad extends EditRecord
     {
         // $this->data llega del navegador: sin el permiso no se toma nada de la pestaña Acceso.
         if (! $this->puede(PermisoSeguridadUsuario::Acceso)) {
-            unset($data['acceso_habilitado'], $data['acceso_expira_at']);
+            unset($data['acceso_habilitado'], $data['acceso_expira_at'], $data['password']);
 
             return $data;
         }
@@ -373,8 +449,12 @@ class ManageUserSeguridad extends EditRecord
 
     protected function afterSave(): void
     {
-        // Cierra sesiones si el acceso quedó deshabilitado.
-        if (! $this->record->acceso_habilitado) {
+        $cambioContrasena = $this->record->wasChanged('password');
+
+        $this->data['password'] = null;
+
+        // Cierra sesiones si el acceso quedó deshabilitado o se cambió la contraseña.
+        if (! $this->record->acceso_habilitado || $cambioContrasena) {
             UserSessions::for($this->record)->terminate();
         }
 

@@ -59,9 +59,12 @@ class UsersTable
         $puedeGestionarSeguridad = PermisoSeguridadUsuario::permiteAlguno(auth()->user());
         $puedeGestionarAcceso = PermisoSeguridadUsuario::Acceso->permite(auth()->user());
         $puedeCerrarSesiones = PermisoSeguridadUsuario::Sesiones->permite(auth()->user());
+        $puedeVerRoles = PermisoSeguridadUsuario::Roles->permite(auth()->user());
 
         return $table
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['area', 'cargo', 'ultimoMovimiento']))
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query
+                ->with(['area', 'cargo', 'ultimoMovimiento'])
+                ->when($puedeVerRoles, fn (Builder $query): Builder => $query->with('roles')))
 
             ->columns([
                 TextColumn::make('nombres')
@@ -93,6 +96,7 @@ class UsersTable
                     ->iconColor('primary')
                     ->copyable()
                     ->copyMessage('Correo copiado')
+                    ->placeholder('Sin correo')
                     ->searchable()
                     ->sortable(),
 
@@ -109,7 +113,7 @@ class UsersTable
                     ->label('Tipo')
                     ->badge()
                     ->color(fn (User $record): string => $record->ultimoMovimiento?->tipo === 'Alta' ? 'success' : 'danger')
-                    ->placeholder('-'),
+                    ->placeholder('Sin movimientos'),
 
                 TextColumn::make('estado_acceso')
                     ->label('Acceso')
@@ -126,6 +130,16 @@ class UsersTable
                         default => 'danger',
                     })
                     ->icon(fn (string $state): Heroicon => $state === 'Vigente' ? Heroicon::OutlinedLockOpen : Heroicon::OutlinedLockClosed),
+
+                // Los roles son datos de seguridad: solo los ve quien puede asignarlos.
+                TextColumn::make('roles.name')
+                    ->label('Rol')
+                    ->badge()
+                    ->color('info')
+                    ->icon(Heroicon::OutlinedUserGroup)
+                    ->placeholder('Sin rol')
+                    ->visible($puedeVerRoles)
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make('created_at')
                     ->label('Registrado')

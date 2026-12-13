@@ -25,7 +25,7 @@ class UsuarioExternoResource extends Resource
 {
     protected static ?string $model = UsuarioExterno::class;
 
-    protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Usuarios;
+    protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Personal;
 
     protected static ?string $slug = 'usuarios-externos';
 

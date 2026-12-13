@@ -35,7 +35,6 @@ class UserAreaCargoValidationTest extends TestCase
                 'apellidos' => 'User',
                 'email' => 'test.user@example.com',
                 'telefono' => '7123-4567',
-                'password' => 'password123',
                 'id_area' => $area->id_area,
                 'id_cargo' => $cargo->id_cargo,
             ])
@@ -64,7 +63,6 @@ class UserAreaCargoValidationTest extends TestCase
                 'nombres' => 'Test',
                 'apellidos' => 'User',
                 'email' => 'test.user2@example.com',
-                'password' => 'password123',
                 'id_area' => $area->id_area,
                 'id_cargo' => $cargoFromOtherArea->id_cargo,
             ])

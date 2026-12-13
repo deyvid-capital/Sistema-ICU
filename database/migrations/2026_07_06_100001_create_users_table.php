@@ -26,7 +26,7 @@ return new class extends Migration
             $table->string('carnet', 50)->nullable()->index();
             $table->foreignId('id_area')->nullable()->constrained('areas', 'id_area')->restrictOnDelete();
             $table->foreignId('id_cargo')->nullable()->constrained('cargos', 'id_cargo')->restrictOnDelete();
-            $table->string('email', 100)->unique();
+            $table->string('email', 100)->nullable()->unique();
             $table->string('telefono', 30)->nullable();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password')->nullable();

@@ -124,8 +124,8 @@ class RolePermissionsFormTest extends TestCase
         $pdf = collect($secciones['Asignación']['rows'])->first(fn (array $fila): bool => str_contains((string) $fila['description'], 'Se usa desde'));
         $this->assertNotNull($pdf);
 
-        // Los permisos personalizados de Cargos van con Áreas, en Usuarios.
-        $cargos = collect($secciones['Usuarios']['rows'])->firstWhere('label', 'Cargos');
+        // Los permisos personalizados de Cargos van con Áreas, en Personal.
+        $cargos = collect($secciones['Personal']['rows'])->firstWhere('label', 'Cargos');
         $this->assertSame(PermissionCatalog::TYPE_CUSTOM, $cargos['type']);
         $this->assertArrayHasKey('Create:Cargo', $cargos['options']);
     }

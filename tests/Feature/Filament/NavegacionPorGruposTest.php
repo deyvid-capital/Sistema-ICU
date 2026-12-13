@@ -50,7 +50,7 @@ class NavegacionPorGruposTest extends TestCase
     public static function resourcesPorGrupo(): array
     {
         return [
-            'usuarios' => [UserResource::class, GrupoNavegacion::Usuarios],
+            'usuarios' => [UserResource::class, GrupoNavegacion::Personal],
             'licencias' => [LicenciaResource::class, GrupoNavegacion::Software],
             'accesos daza' => [AccesoDazaResource::class, GrupoNavegacion::Accesos],
             'fondos' => [FondoResource::class, GrupoNavegacion::Recursos],
@@ -92,7 +92,7 @@ class NavegacionPorGruposTest extends TestCase
             ->all();
 
         $this->assertSame([
-            'Usuarios',
+            'Personal',
             'Software y licencias',
             'Accesos',
             'Recursos compartidos',

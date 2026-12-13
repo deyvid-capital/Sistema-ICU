@@ -34,7 +34,7 @@ class UsuarioExternoResourceTest extends TestCase
 
     public function test_el_recurso_esta_en_el_grupo_de_usuarios(): void
     {
-        $this->assertSame(GrupoNavegacion::Usuarios, UsuarioExternoResource::getNavigationGroup());
+        $this->assertSame(GrupoNavegacion::Personal, UsuarioExternoResource::getNavigationGroup());
         $this->assertNull(UsuarioExternoResource::getCluster());
     }
 

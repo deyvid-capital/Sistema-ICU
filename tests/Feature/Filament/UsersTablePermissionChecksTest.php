@@ -109,4 +109,31 @@ class UsersTablePermissionChecksTest extends TestCase
         // Una pasada por los 6 permisos + acceso + sesiones, no 25 filas × N.
         $this->assertLessThanOrEqual(3 * (count(PermisoSeguridadUsuario::cases()) + 2), $evaluaciones);
     }
+
+    public function test_con_permiso_de_roles_tiene_la_columna_rol_oculta_por_defecto(): void
+    {
+        $actor = $this->usuarioConPermisos(['ViewAny:User', 'View:User', 'ManageRoles:User']);
+        $objetivo = User::factory()->create();
+        $objetivo->assignRole(Role::findOrCreate('registrador', 'web'));
+
+        $this->actingAs($actor);
+
+        Livewire::test(ListUsers::class)
+            ->assertTableColumnVisible('roles.name')
+            ->assertTableColumnStateSet('roles.name', ['registrador'], $objetivo);
+
+        $this->assertTrue(
+            Livewire::test(ListUsers::class)->instance()->getTable()->getColumn('roles.name')->isToggledHiddenByDefault(),
+        );
+    }
+
+    public function test_sin_permiso_de_roles_no_tiene_la_columna_rol(): void
+    {
+        $actor = $this->usuarioConPermisos(['ViewAny:User', 'View:User', 'ManageSessions:User']);
+
+        $this->actingAs($actor);
+
+        Livewire::test(ListUsers::class)
+            ->assertTableColumnHidden('roles.name');
+    }
 }

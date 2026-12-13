@@ -80,7 +80,7 @@ class BajaDesdeUsuarioDesactivaAccesosTest extends TestCase
         return [$colaborador, $cargo, $acceso];
     }
 
-    public function test_bajar_el_toggle_en_edit_user_desactiva_los_accesos(): void
+    public function test_guardar_el_usuario_no_da_de_baja_ni_desactiva_los_accesos(): void
     {
         [$colaborador, , $acceso] = $this->colaboradorDeAlta();
 
@@ -90,13 +90,15 @@ class BajaDesdeUsuarioDesactivaAccesosTest extends TestCase
             'fecha_fin' => null,
         ]);
 
+        // La baja ya no se hace desde el formulario del usuario: solo en Movimientos.
         Livewire::test(EditUser::class, ['record' => $colaborador->id])
-            ->fillForm(['movimientoActual' => false])
+            ->set('data.movimientoActual', false)
             ->call('save')
             ->assertHasNoFormErrors();
 
-        $this->assertFalse($acceso->refresh()->estado);
-        $this->assertNotNull($asignacion->refresh()->fecha_fin);
+        $this->assertTrue($colaborador->refresh()->estaDeAlta());
+        $this->assertTrue($acceso->refresh()->estado);
+        $this->assertNull($asignacion->refresh()->fecha_fin);
     }
 
     public function test_crear_un_movimiento_de_baja_desactiva_los_accesos(): void

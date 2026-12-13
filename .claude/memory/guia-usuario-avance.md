@@ -43,5 +43,6 @@ Cómo trabajar:
 **Why:** el usuario pidió separar la guía en un plugin propio y repartir el trabajo entre agentes.
 
 **How to apply:** el trabajo de la guía se hace en el paquete, siguiendo su `AGENTS.md` y `TAREAS.md`. Antes de producción hay que cambiar el `composer.json` del sistema de `path` a repositorio privado con versión fija (T5). Plan y decisiones: `Docs/Plugin-Documentacion-SistemaICU/README.md`.
+- 2026-12-13: capítulo Usuarios → «Personal», página de contraseña y buscador oculto con el menú plegado (`af12736`, `4352e8f`, `c4454f6`). Ver [[cambios-sistema-2026-12-13]].
 
 Relacionado: [[suite-completa-verde]], [[dashboard-widgets]]

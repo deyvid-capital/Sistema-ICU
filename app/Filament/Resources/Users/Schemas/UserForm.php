@@ -10,8 +10,6 @@ use App\Rules\NombreUnicoSinMayusculas;
 use Closure;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
-use Filament\Resources\Pages\CreateRecord;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
@@ -21,7 +19,6 @@ use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Hash;
 
 class UserForm
 {
@@ -63,9 +60,10 @@ class UserForm
                                 ->label('Correo electrónico')
                                 ->placeholder('usuario@empresa.com')
                                 ->email()
-                                ->required()
                                 ->maxLength(100)
                                 ->unique(User::class, 'email', ignoreRecord: true)
+                                ->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? trim($state) : null)
+                                ->helperText('Opcional. Sin correo, el usuario no puede iniciar sesión ni recuperar su contraseña.')
                                 ->autocomplete('email')
                                 ->prefixIcon(Heroicon::OutlinedEnvelope),
                         ]),
@@ -91,29 +89,6 @@ class UserForm
                                 ->unique(User::class, 'telefono', ignoreRecord: true)
                                 ->dehydrateStateUsing(fn ($state) => filled($state) ? $state : null)
                                 ->prefixIcon(Heroicon::OutlinedPhone),
-                            TextInput::make('password')
-                                ->label(fn ($livewire) => $livewire instanceof CreateRecord
-                                    ? 'Contraseña'
-                                    : 'Nueva contraseña (opcional)')
-                                ->password()
-                                ->revealable()
-                                ->required(fn ($livewire) => $livewire instanceof CreateRecord)
-                                ->live(onBlur: true)
-                                ->minLength(8)
-                                ->dehydrated(fn ($state) => filled($state))
-                                ->dehydrateStateUsing(fn ($state) => Hash::make($state))
-                                ->helperText('Mínimo 8 caracteres.'),
-                            Toggle::make('movimientoActual')
-                                ->label(fn (?bool $state): string => $state ? 'Alta' : 'Baja')
-                                ->onColor('success')
-                                ->offColor('danger')
-                                ->onIcon(Heroicon::Bolt)
-                                ->offIcon(Heroicon::BoltSlash)
-                                ->default(false)
-                                ->live()
-                                ->dehydrated(false)
-                                ->hidden(fn ($livewire): bool => $livewire instanceof CreateRecord)
-                                ->helperText('Da de alta o baja al usuario; se creará un movimiento en el sistema.'),
                         ]),
 
                     ]),
