@@ -8,7 +8,7 @@ Los cargos ya no tienen un menú propio: se gestionan dentro de la ficha de cada
 
 ## Paso a paso
 
-1. Entra a **Usuarios › Áreas**.
+1. Entra a **Personal › Áreas**.
 2. En la fila del área correspondiente, pulsa **Acciones › Ver**.
 3. Abre la pestaña **Cargos**, debajo de los datos del área.
 
@@ -18,7 +18,7 @@ Los cargos ya no tienen un menú propio: se gestionan dentro de la ficha de cada
 
 ## Importar cargos
 
-Si necesitas cargar varios cargos a la vez, usa el botón **Importar cargos** en el listado principal de **Usuarios › Áreas**.
+Si necesitas cargar varios cargos a la vez, usa el botón **Importar cargos** en el listado principal de **Personal › Áreas**.
 
 > [!NOTA]
 > También puedes crear un cargo nuevo sobre la marcha desde el selector **Cargo** al registrar o editar un usuario.

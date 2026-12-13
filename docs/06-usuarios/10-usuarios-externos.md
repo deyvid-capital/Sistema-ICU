@@ -11,7 +11,7 @@ El módulo **Usuarios externos** registra a personas de fuera de la organizació
 
 ## Paso a paso
 
-1. En el menú lateral, entra a **Usuarios › Usuarios externos**.
+1. En el menú lateral, entra a **Personal › Usuarios externos**.
 
    ![Listado de usuarios externos](img/usuarios-externos-01.webp)
 

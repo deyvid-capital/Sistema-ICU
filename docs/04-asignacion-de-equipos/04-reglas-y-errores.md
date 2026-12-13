@@ -36,7 +36,7 @@ El sistema protege la integridad del inventario impidiendo entregas duplicadas o
 
 En tres situaciones el sistema cierra la entrega y crea la **recepción automáticamente** sin que tengas que llenar el formulario:
 
-- **Baja del colaborador:** al registrar un movimiento de **Baja** en **Usuarios › Movimientos**.
+- **Baja del colaborador:** al registrar un movimiento de **Baja** en **Personal › Movimientos**.
 - **Cambio de estado del equipo:** cuando un equipo asignado pasa a mantenimiento, resguardo o baja.
 - **Usuario eliminado:** cuando se manda al colaborador a la papelera.
 

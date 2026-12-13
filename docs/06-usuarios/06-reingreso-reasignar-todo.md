@@ -12,7 +12,7 @@ Tras crear el movimiento de **Alta**, aparece el aviso **Reingreso detectado**, 
 
 ## Paso a paso
 
-1. Abre la ficha del colaborador (**Usuarios › Usuarios › Acciones › Ver**, o **Editar**). El botón **Reasignar todo** solo aparece si está de Alta, tuvo una Baja antes y queda algo por devolver.
+1. Abre la ficha del colaborador (**Personal › Usuarios › Acciones › Ver**, o **Editar**). El botón **Reasignar todo** solo aparece si está de Alta, tuvo una Baja antes y queda algo por devolver.
 
    ![Botón Reasignar todo en la ficha](img/reasignar-todo-01.webp)
 

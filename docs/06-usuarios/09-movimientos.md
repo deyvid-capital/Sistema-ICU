@@ -8,7 +8,7 @@ Un movimiento deja constancia de que un usuario entró (**Alta**) o salió (**Ba
 
 ## Ver movimientos
 
-1. Entra a **Usuarios › Movimientos**.
+1. Entra a **Personal › Movimientos**.
 
    ![Listado de movimientos](img/movimientos-01.webp)
 
@@ -32,7 +32,7 @@ Un movimiento deja constancia de que un usuario entró (**Alta**) o salió (**Ba
 > El listado muestra la columna **Firma** (por ejemplo "Sin PDF"): el formulario PDF del movimiento y su firma se explican en el capítulo de **Documentos PDF**.
 
 > [!NOTA]
-> Cambiar el interruptor Alta/Baja al editar un usuario también genera un movimiento.
+> Es el único lugar donde se registran altas y bajas: crear o editar un usuario no genera movimientos.
 
 > [!AVISO]
 > Si el usuario está en la papelera, el sistema avisa "No se puede asignar" y no crea el movimiento.

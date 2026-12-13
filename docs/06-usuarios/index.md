@@ -1,6 +1,6 @@
 ---
-titulo: Usuarios
-grupo: Usuarios
+titulo: Personal
+grupo: Personal
 icono: heroicon-o-user-group
 permiso:
   - ViewAny:User
@@ -8,5 +8,5 @@ permiso:
   - ViewAny:Cargo
   - ViewAny:Movimiento
   - ViewAny:UsuarioExterno
-resumen: Personas de la organización, áreas, cargos, altas y bajas, y usuarios externos.
+resumen: Usuarios, áreas, cargos, movimientos de alta y baja, y usuarios externos.
 ---

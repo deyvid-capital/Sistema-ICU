@@ -3,7 +3,7 @@ titulo: Entrar al sistema
 resumen: Cómo iniciar sesión y recuperar la contraseña.
 ---
 
-Para usar el Sistema ICU necesitas tu correo y tu contraseña.
+Para usar el Sistema ICU necesitas tu correo y tu contraseña. La primera contraseña te la asigna un administrador del sistema.
 
 ## Paso a paso
 

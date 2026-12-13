@@ -40,6 +40,29 @@ export default [
         completa: true,
         resaltar: 'Guardar cambios',
     },
+    {
+        archivo: 'contrasena-01',
+        ir: USUARIOS,
+        pasos: async (page, guia) => {
+            await guia.escribir('.fi-ta-search-field input', 'Lucía');
+            const href = await page.evaluate(() => {
+                const fila = [...document.querySelectorAll('tr, .fi-ta-row')].find((el) =>
+                    /Luc[ií]a/i.test(el.textContent ?? ''),
+                );
+                const link = fila ? fila.querySelector('a[href*="/users/"][href$="/edit"]') : null;
+
+                return link ? link.href.replace(/\/edit$/, '/seguridad') : null;
+            });
+
+            if (! href) {
+                throw new Error('No se encontró la ficha de Lucía');
+            }
+
+            await page.goto(href, { waitUntil: 'networkidle2', timeout: 30000 });
+            await guia.esperar();
+        },
+        resaltar: 'Contraseña',
+    },
     { archivo: 'areas-01', ir: AREAS },
     {
         archivo: 'areas-02',

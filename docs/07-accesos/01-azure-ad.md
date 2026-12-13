@@ -8,7 +8,7 @@ Las cuentas de **Azure AD** ya no tienen un menú propio: se gestionan directame
 
 ## Paso a paso
 
-1. Entra a **Usuarios › Usuarios**, busca al colaborador y abre su ficha (**Acciones › Ver**).
+1. Entra a **Personal › Usuarios**, busca al colaborador y abre su ficha (**Acciones › Ver**).
 2. Entra a **Recursos** y ubica la pestaña **Azure AD**.
 
    ![Sección Recursos en la ficha de un usuario con Azure AD resaltado](img/azure-ad-01.webp)

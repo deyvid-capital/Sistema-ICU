@@ -8,7 +8,7 @@ Las **Unidades compartidas** ya no tienen un menú propio: se gestionan desde la
 
 ## Paso a paso
 
-1. Entra a **Usuarios › Usuarios**, busca al colaborador y abre su ficha (**Acciones › Ver**).
+1. Entra a **Personal › Usuarios**, busca al colaborador y abre su ficha (**Acciones › Ver**).
 2. Entra a **Recursos** y abre la pestaña **Unidades compartidas**.
 
    ![Sección Recursos con Unidades compartidas resaltado](img/unidades-compartidas-01.webp)

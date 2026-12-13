@@ -19,3 +19,7 @@
 - Capítulo *Centro de Informes* (informes de solo lectura, panel de control y descarga
   en CSV). La prueba de permisos acepta también los de páginas (`View:<Página>`) y los
   personalizados de Shield.
+- Capítulo *Personal* (antes *Usuarios*): el menú pasa a **Personal › …**; el correo es
+  opcional; la contraseña sale del formulario y se asigna en **Seguridad** (página nueva
+  *Asignar o cambiar la contraseña*); el alta y la baja se registran solo en
+  **Movimientos**; columna oculta **Rol** en el listado.

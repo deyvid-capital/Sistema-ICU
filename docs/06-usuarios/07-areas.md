@@ -8,7 +8,7 @@ Las áreas agrupan cargos y usuarios (por ejemplo, Tecnología o Finanzas).
 
 ## Paso a paso
 
-1. Entra a **Usuarios › Áreas**.
+1. Entra a **Personal › Áreas**.
 
    ![Listado de áreas](img/areas-01.webp)
 
