@@ -7,7 +7,7 @@ El sistema se organiza en **módulos**. Solo verás los módulos a los que tu ro
 
 ## El menú lateral
 
-- A la izquierda está el menú organizado en grupos desplegables: **Usuarios**, **Software y licencias**, **Accesos**, **Recursos compartidos**, **Equipos**, **Asignación**, **Celulares**, además de **Configuración** e **Informes** (y **Firma digital**, según tu rol).
+- A la izquierda está el menú organizado en grupos desplegables: **Personal**, **Software y licencias**, **Accesos**, **Recursos compartidos**, **Equipos**, **Asignación**, **Celulares**, además de **Configuración** e **Informes** (y **Firma digital**, según tu rol).
 - Al pulsar un grupo se despliegan sus pantallas directamente en el menú lateral.
 - Arriba de cada pantalla verás las **migas de pan** (ruta actual) para ubicarte y volver a la pantalla anterior con un clic.
 - Abajo del menú están las **notificaciones** y tu nombre. Al pulsar tu nombre se abre el **menú de usuario**, con **Mi perfil**, **Mi apariencia**, **Mi firma digital**, esta guía y la opción de cerrar sesión.

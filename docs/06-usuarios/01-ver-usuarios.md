@@ -15,7 +15,7 @@ Los usuarios son las personas de la organización a las que se asignan equipos, 
 2. Para encontrar a alguien, escribe en la búsqueda su nombre, correo o carnet.
 3. Pulsa **Acciones** en una fila y elige **Ver** para abrir la ficha.
 
-La ficha resume datos personales, área, cargo y el estado actual (alta o baja). Desde ahí también se abren pestañas de accesos, software, recursos y seguridad (se documentan en sus capítulos).
+La ficha resume datos personales, área, cargo y el estado actual (alta o baja). A la izquierda de la ficha están sus páginas: **Seguridad**, **Software y licencias**, **Accesos** y **Recursos** (se documentan en sus páginas y capítulos).
 
 > [!NOTA]
 > El estado de alta o baja del usuario se refleja en los **Movimientos**. Ver las páginas **Dar de alta o de baja** y **Reingreso: reasignar todo**.

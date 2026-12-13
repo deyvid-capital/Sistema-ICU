@@ -35,6 +35,9 @@
         },
     }"
     class="guia-buscador"
+    {{-- Solo con el menú lateral completo: plegado no hay espacio para escribir. --}}
+    x-show="$store.sidebar.isOpen"
+    x-effect="if (! $store.sidebar.isOpen) { abierto = false }"
     @keydown.escape.window="abierto = false; consulta = ''"
 >
     <label class="sr-only" for="guia-buscar">Buscar en la guía</label>
