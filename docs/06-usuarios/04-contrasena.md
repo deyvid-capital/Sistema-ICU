@@ -9,11 +9,11 @@ La contraseña de un usuario se asigna en su página **Seguridad**. Úsala cuand
 ## Paso a paso
 
 1. En **Personal › Usuarios**, abre la ficha del usuario (**Acciones › Ver**) y entra a **Seguridad**.
-2. La primera sección es **Contraseña**. Lee las **Recomendaciones para una contraseña segura**.
+2. La primera sección es **Contraseña**. Para ver las recomendaciones, pasa el mouse sobre el ícono **ⓘ** junto a **Nueva contraseña**, o haz clic en él.
 
    ![Sección Contraseña en la página Seguridad del usuario](img/contrasena-01.webp)
 
-3. Escribe la **Nueva contraseña** y repítela en **Confirmar contraseña**.
+3. Escribe la **Nueva contraseña**. Con el ojo del campo puedes ver lo que escribiste antes de guardar.
 4. Pulsa **Guardar cambios**.
 
 ## Cómo debe ser la contraseña
@@ -28,7 +28,7 @@ La contraseña de un usuario se asigna en su página **Seguridad**. Úsala cuand
 ## Qué pasa después
 
 - Se cierran las sesiones abiertas del usuario. Tiene que volver a entrar con la contraseña nueva.
-- Si dejas los dos campos vacíos y guardas, la contraseña actual no cambia.
+- Si dejas el campo vacío y guardas, la contraseña actual no cambia.
 
 > [!REGLA]
 > El sistema rechaza una contraseña sin letras, sin números, sin mayúsculas y minúsculas o de menos de 8 caracteres. También rechaza las que aparecen en filtraciones conocidas de internet.

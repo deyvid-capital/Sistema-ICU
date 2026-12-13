@@ -61,7 +61,7 @@ export default [
             await page.goto(href, { waitUntil: 'networkidle2', timeout: 30000 });
             await guia.esperar();
         },
-        resaltar: 'Contraseña',
+        resaltar: 'Nueva contraseña',
     },
     { archivo: 'areas-01', ir: AREAS },
     {
