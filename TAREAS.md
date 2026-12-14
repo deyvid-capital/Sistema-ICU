@@ -111,7 +111,7 @@ T1, T2 y T4 hechas. Sigue T3 (contenido por módulo).
 | C8 | Firma digital | Certificados, firmantes, solicitudes de firma, mi firma, firmar un documento | [ ] |
 | C9 | Documentos PDF | PDF de equipos, de celulares y de movimientos | [ ] |
 | C10 | Panel de inicio | Dashboard y panel de usuarios (la Matriz de perfiles se mudó al Centro de Informes, C12) | [ ] |
-| C11 | Administración | Roles y permisos, registro de actividad, seguridad (usuarios, sesiones, 2FA); configuración: Archivos, Correo, Firma digital; apariencia (plugin) | [ ] |
+| C11 | Administración | Roles y permisos, registro de actividad, seguridad (usuarios, sesiones, 2FA); configuración: Archivos, Correo, Firma digital; apariencia (plugin) | [~] hecho: menú de usuario, mi apariencia, roles (ver, crear/editar, borrar, asignar), apariencia del panel y registro de actividad; faltan Configuraciones (Archivos, Correo, Firma digital, Microsoft 365) |
 | C12 | Centro de Informes | Panel de control, cómo leer un informe, Personal, Altas y bajas, Matriz de perfiles, Accesos, Software y licencias, Equipos, Celulares y descargar en CSV | [x] (falta: datos de software y licencias en `GuiaDemoSeeder` para que su captura no salga vacía) |
 
 C8 es el más difícil de capturar (certificado y lienzo de firma): conviene dejarlo para
