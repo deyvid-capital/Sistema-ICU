@@ -2,9 +2,11 @@
 
 namespace Database\Seeders;
 
+use App\Enums\DominioActividad;
 use App\Enums\EstadoAprobacionExcepcion;
 use App\Enums\EstadoCargador;
 use App\Enums\EstadoEquipo;
+use App\Enums\EventoSeguridad;
 use App\Enums\PermisoDocumentoCompartido;
 use App\Models\AccesoDaza;
 use App\Models\AccesoInternet;
@@ -54,6 +56,7 @@ use App\Models\Virtual;
 use App\Services\Formularios\FormularioEquipoNumeroGenerator;
 use App\Services\Movimientos\ProcesarBajaColaborador;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
@@ -106,6 +109,7 @@ class GuiaDemoSeeder extends Seeder
         $this->sembrarAccesos($usuarios);
         $this->sembrarSoftwareYLicencias($usuarios, $cargos);
         $this->sembrarUsuariosExternos($usuarios);
+        $this->sembrarRegistroDeActividad($admin, $usuarios);
     }
 
     /**
@@ -1008,5 +1012,61 @@ class GuiaDemoSeeder extends Seeder
             'estado' => false,
             'permiso' => PermisoDocumentoCompartido::Lectura,
         ]);
+    }
+
+    /**
+     * Registro de actividad del capítulo Administración. El seeder corre sin eventos de
+     * modelo, así que nada se audita solo: se escriben a mano, con el mismo formato que
+     * dejan los modelos y el auditor de seguridad, y con fechas fijas.
+     *
+     * @param  array<string, User>  $usuarios
+     */
+    private function sembrarRegistroDeActividad(User $admin, array $usuarios): void
+    {
+        $lucia = $usuarios['Lucía Fernández Rojas'];
+        $martin = $usuarios['Martín Quiroga Paz'];
+        $equipo = Equipo::query()->orderBy('service_tag')->firstOrFail();
+        $dia = Carbon::parse(self::HOY);
+        $contexto = ['ip' => '192.0.2.15', 'user_agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0'];
+
+        $seguridad = function (EventoSeguridad $evento, User $usuario, string $hora, array $extra = []) use ($dia, $contexto): void {
+            activity(DominioActividad::Seguridad->value)
+                ->event($evento->value)
+                ->performedOn($usuario)
+                ->causedBy($usuario)
+                ->withProperties([...$contexto, 'email' => $usuario->email, ...$extra])
+                ->createdAt($dia->copy()->subDay()->setTimeFromTimeString($hora))
+                ->log($evento->getLabel());
+        };
+
+        $cambio = function (DominioActividad $dominio, string $evento, Model $sujeto, array $cambios, string $hora) use ($admin, $dia): void {
+            activity($dominio->value)
+                ->event($evento)
+                ->performedOn($sujeto)
+                ->causedBy($admin)
+                ->withChanges($cambios)
+                ->createdAt($dia->copy()->subDay()->setTimeFromTimeString($hora))
+                ->log($evento);
+        };
+
+        $seguridad(EventoSeguridad::IngresoExitoso, $admin, '08:02');
+        $cambio(DominioActividad::Usuarios, 'created', $martin, ['attributes' => [
+            'name' => $martin->name,
+            'email' => $martin->email,
+            'carnet' => $martin->carnet,
+        ]], '08:15');
+        $cambio(DominioActividad::Usuarios, 'updated', $lucia, [
+            'attributes' => ['telefono' => '70000099'],
+            'old' => ['telefono' => $lucia->telefono],
+        ], '08:40');
+        $cambio(DominioActividad::Equipos, 'updated', $equipo, [
+            'attributes' => ['estado' => EstadoEquipo::Asignado->value],
+            'old' => ['estado' => EstadoEquipo::SinAsignar->value],
+        ], '09:05');
+        $seguridad(EventoSeguridad::PasswordIncorrecta, $lucia, '09:20', ['intentos_restantes' => 2]);
+        $seguridad(EventoSeguridad::IngresoExitoso, $lucia, '09:21');
+        $seguridad(EventoSeguridad::DosFactoresConfirmado, $lucia, '09:24');
+        $seguridad(EventoSeguridad::CierreSesion, $lucia, '12:30');
+        $seguridad(EventoSeguridad::CierreSesion, $admin, '18:10');
     }
 }
