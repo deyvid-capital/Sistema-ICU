@@ -38,6 +38,12 @@ Continúa [[cambios-sistema-2026-12-13]].
   - Suite `Documentacion` en verde.
 - **Trampa:** en los tests, el rol super_admin creado con `conRol()` no tiene permisos. Cualquier test que abra perfil, apariencia, firma o guía necesita darle el permiso.
 
+- **Commits (sin push):**
+  - Sistema: `747db0d` (demo con actividad), `b69f79a` (menú con permisos y títulos) y `fa35096` (memoria).
+  - Guía: `5cb3adf` y `88228f2`.
+  - Breezy: `5eee2f7`. Apariencia: `7ac694b`.
+  - Suite completa: 1158/1158 en verde.
+
 **Why:** constancia para el otro equipo del usuario.
 
 **How to apply:** tras `git pull` (sistema y los paquetes breezy, apariencia y documentación), correr `vendor/bin/sail artisan migrate`, `vendor/bin/sail artisan optimize:clear` y reiniciar el worker. Para dar el menú a un rol nuevo, marcar el grupo «Menú de usuario» en Roles y permisos.
