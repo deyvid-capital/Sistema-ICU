@@ -4,7 +4,6 @@ namespace App\Support\Auditoria;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Str;
 use Spatie\Activitylog\Models\Activity;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -131,13 +130,9 @@ class ExportadorActividadCsv
 
     private function sujeto(Activity $registro): string
     {
-        if (blank($registro->subject_type)) {
-            return '';
-        }
-
-        $tipo = Str::of($registro->subject_type)->afterLast('\\')->headline()->toString();
-
-        return trim($tipo.' #'.$registro->subject_id);
+        return blank($registro->subject_type)
+            ? ''
+            : EtiquetasActividad::sujeto($registro->subject_type, $registro->subject_id);
     }
 
     /**

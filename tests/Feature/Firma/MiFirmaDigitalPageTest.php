@@ -3,6 +3,7 @@
 namespace Tests\Feature\Firma;
 
 use App\Enums\EstadoCertificadoFirma;
+use App\Enums\PermisoMenuUsuario;
 use App\Filament\Pages\MiFirmaDigital;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -30,7 +31,8 @@ class MiFirmaDigitalPageTest extends TestCase
 
     private function entrarComo(User $usuario): void
     {
-        $usuario->assignRole(Role::firstOrCreate(['name' => 'operador', 'guard_name' => 'web']));
+        $usuario->assignRole(Role::firstOrCreate(['name' => 'operador', 'guard_name' => 'web'])
+            ->givePermissionTo(PermisoMenuUsuario::MiFirmaDigital->value));
         $this->actingAs($usuario);
     }
 
@@ -45,6 +47,17 @@ class MiFirmaDigitalPageTest extends TestCase
             ->assertSee('VLADIMIR ADALID CALDERON SARMIENTO');
 
         $this->assertTrue(MiFirmaDigital::tieneFirmaAsignada());
+    }
+
+    public function test_sin_permiso_no_entra_aunque_tenga_firma(): void
+    {
+        $titular = $this->titular();
+        $this->certificadoActivo($titular);
+        $titular->assignRole(Role::firstOrCreate(['name' => 'sin-firma', 'guard_name' => 'web']));
+        $this->actingAs($titular);
+
+        $this->get(MiFirmaDigital::getUrl(panel: 'admin'))->assertForbidden();
+        $this->assertFalse(MiFirmaDigital::canAccess());
     }
 
     public function test_el_menu_solo_aparece_si_tiene_firma_asignada(): void

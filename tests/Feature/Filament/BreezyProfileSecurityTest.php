@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Filament;
 
+use App\Enums\PermisoMenuUsuario;
 use App\Models\User;
 use CapitalSafi\Breezy\Livewire\BrowserSessions;
 use CapitalSafi\Breezy\Livewire\PersonalInfo;
@@ -22,7 +23,7 @@ class BreezyProfileSecurityTest extends TestCase
     {
         parent::setUp();
 
-        $this->actingAs(User::factory()->conRol()->create());
+        $this->actingAs(User::factory()->conRol()->create()->givePermissionTo(PermisoMenuUsuario::MiPerfil->value));
 
         Filament::setCurrentPanel(Filament::getPanel('admin'));
         Filament::bootCurrentPanel();

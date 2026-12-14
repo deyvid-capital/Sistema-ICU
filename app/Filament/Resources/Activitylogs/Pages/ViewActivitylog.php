@@ -9,6 +9,8 @@ use Filament\Resources\Pages\ViewRecord;
 
 class ViewActivitylog extends ViewRecord
 {
+    protected static ?string $title = 'Detalle de la actividad';
+
     public static function getResource(): string
     {
         return ActivitylogResource::class;

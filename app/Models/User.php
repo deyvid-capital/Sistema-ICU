@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\EstadoCertificadoFirma;
 use App\Enums\OrigenRecepcion;
+use App\Enums\PermisoMenuUsuario;
 use App\Models\Concerns\CascadesDependentSoftDeletes;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Models\Concerns\LogsIcuActivity;
@@ -155,11 +156,16 @@ class User extends Authenticatable implements FilamentUser, TwoFactorAuthenticat
      * Determina si el usuario puede entrar al panel.
      *
      * Requiere: acceso habilitado y vigente, no estar bloqueado por intentos
-     * fallidos, tener al menos un rol asignado y no estar eliminado.
+     * fallidos, tener al menos un rol asignado y no estar eliminado. La guía de
+     * usuario (panel `guia`) además exige su permiso.
      */
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->motivoAccesoDenegado() === null;
+        if ($this->motivoAccesoDenegado() !== null) {
+            return false;
+        }
+
+        return $panel->getId() !== 'guia' || PermisoMenuUsuario::GuiaUsuario->permite($this);
     }
 
     /**

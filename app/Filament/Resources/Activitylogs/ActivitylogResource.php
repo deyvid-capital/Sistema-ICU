@@ -9,8 +9,10 @@ use App\Enums\EventoSeguridad;
 use App\Enums\ResultadoSeguridad;
 use App\Filament\Resources\Activitylogs\Pages\ListActivitylogs;
 use App\Filament\Resources\Activitylogs\Pages\ViewActivitylog;
+use App\Filament\Resources\Activitylogs\Schemas\ActivitylogForm;
 use App\Models\User;
 use App\Support\Auditoria\EtiquetasActividad;
+use Filament\Schemas\Schema;
 use Filament\Tables\Columns\Column;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -25,6 +27,24 @@ use Rmsramos\Activitylog\Resources\Activitylog\ActivitylogResource as BaseActivi
  */
 class ActivitylogResource extends BaseActivitylogResource
 {
+    /**
+     * El paquete y Filament lo pasan por Str::title() («Registros De Actividad»).
+     */
+    public static function getNavigationLabel(): string
+    {
+        return 'Registro de actividad';
+    }
+
+    public static function getBreadcrumb(): string
+    {
+        return 'Registro de actividad';
+    }
+
+    public static function form(Schema $schema): Schema
+    {
+        return ActivitylogForm::configure($schema);
+    }
+
     public static function table(Table $table): Table
     {
         return parent::table($table)
@@ -90,6 +110,27 @@ class ActivitylogResource extends BaseActivitylogResource
         return parent::getLogNameColumnComponent()
             ->formatStateUsing(fn (?string $state): string => EtiquetasActividad::dominio($state))
             ->color(fn (?string $state): string => DominioActividad::tryFrom((string) $state)?->getColor() ?? 'gray');
+    }
+
+    /**
+     * El paquete muestra la clase en inglés («User # …»); aquí, el modelo traducido.
+     */
+    public static function getSubjectTypeColumnComponent(): Column
+    {
+        return parent::getSubjectTypeColumnComponent()
+            ->formatStateUsing(function (?string $state, Model $record): string {
+                if (blank($state)) {
+                    return '-';
+                }
+
+                $sujeto = EtiquetasActividad::sujeto($state, $record->subject_id);
+
+                return match (true) {
+                    $record->subject === null => $sujeto.__('activitylog::tables.columns.subject_type.deleted'),
+                    method_exists($record->subject, 'trashed') && $record->subject->trashed() => $sujeto.__('activitylog::tables.columns.subject_type.soft_deleted'),
+                    default => $sujeto,
+                };
+            });
     }
 
     public static function getEventColumnComponent(): Column

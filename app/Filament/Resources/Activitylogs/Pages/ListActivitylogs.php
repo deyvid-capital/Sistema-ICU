@@ -16,6 +16,8 @@ class ListActivitylogs extends ListRecords
 {
     protected static string $resource = ActivitylogResource::class;
 
+    protected static ?string $title = 'Registro de actividad';
+
     protected function getHeaderActions(): array
     {
         return [

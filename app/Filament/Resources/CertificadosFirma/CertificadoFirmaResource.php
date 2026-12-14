@@ -11,6 +11,7 @@ use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 
 /**
  * Pantalla 1 del módulo de firma digital: el admin asigna, renueva y revoca los
@@ -32,6 +33,19 @@ class CertificadoFirmaResource extends Resource
     protected static ?string $modelLabel = 'firma digital';
 
     protected static ?string $pluralModelLabel = 'firmas digitales';
+
+    /**
+     * Filament pone mayúscula a cada palabra («Firmas Digitales»); en español, solo a la primera.
+     */
+    public static function getTitleCaseModelLabel(): string
+    {
+        return Str::ucfirst(static::getModelLabel());
+    }
+
+    public static function getTitleCasePluralModelLabel(): string
+    {
+        return Str::ucfirst(static::getPluralModelLabel());
+    }
 
     protected static ?int $navigationSort = 5;
 

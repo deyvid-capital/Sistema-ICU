@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\PermisoMenuUsuario;
 use App\Enums\PermisoSeguridadUsuario;
 use App\Filament\Clusters\Informes\InformesCluster;
 use App\Filament\Pages\Dashboard;
@@ -249,6 +250,12 @@ return [
     */
 
     'custom_permissions' => [
+        // Opciones personales del menú de usuario: nadie las ve sin su permiso.
+        'Menú de usuario' => [
+            'description' => 'Opciones del menú de usuario (abajo a la izquierda). Configuraciones, Roles y Registro de actividad usan los permisos de sus pantallas.',
+            'permissions' => PermisoMenuUsuario::etiquetas(),
+        ],
+
         // Un permiso por pestaña de la página Seguridad del usuario.
         'Seguridad de usuarios' => [
             'description' => 'Cada permiso muestra su pestaña en Usuarios → Seguridad. Con uno basta para entrar a la página.',

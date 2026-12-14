@@ -3,9 +3,12 @@
 namespace App\Providers\Filament;
 
 use App\Enums\GrupoNavegacion;
+use App\Enums\PermisoMenuUsuario;
 use App\Filament\Clusters\Configuracion\Pages\Archivos;
 use App\Filament\Clusters\Configuracion\Pages\Correo;
 use App\Filament\Clusters\Configuracion\Pages\FirmaDigital;
+use App\Filament\Clusters\Configuracion\Pages\Microsoft365;
+use App\Filament\Clusters\Configuracion\Pages\SincronizacionLicencias;
 use App\Filament\Clusters\Informes\InformesCluster;
 use App\Filament\Clusters\Informes\Pages\PanelDeControl;
 use App\Filament\Pages\Auth\Login;
@@ -76,25 +79,14 @@ class AdminPanelProvider extends PanelProvider
             ->userMenuItems([
                 Action::make('configuraciones')
                     ->label('Configuraciones')
-                    ->url(function (): string {
-                        foreach ([Archivos::class, Correo::class, FirmaDigital::class] as $pagina) {
-                            if ($pagina::canAccess()) {
-                                return $pagina::getUrl();
-                            }
-                        }
-
-                        return CertificadoFirmaResource::canViewAny()
-                            ? CertificadoFirmaResource::getUrl()
-                            : Archivos::getUrl();
-                    })
+                    ->url(fn (): string => self::primeraConfiguracionVisible() ?? Archivos::getUrl())
                     ->icon(Heroicon::OutlinedCog6Tooth)
-                    ->visible(fn (): bool => Archivos::canAccess() || Correo::canAccess()
-                        || FirmaDigital::canAccess() || CertificadoFirmaResource::canViewAny()),
+                    ->visible(fn (): bool => self::primeraConfiguracionVisible() !== null),
                 Action::make('mi_firma_digital')
                     ->label('Mi firma digital')
                     ->url(fn (): string => MiFirmaDigital::getUrl())
                     ->icon(Heroicon::OutlinedFingerPrint)
-                    ->visible(fn (): bool => MiFirmaDigital::tieneFirmaAsignada()),
+                    ->visible(fn (): bool => MiFirmaDigital::canAccess() && MiFirmaDigital::tieneFirmaAsignada()),
                 Action::make('roles')
                     ->label('Roles y permisos')
                     ->url(fn (): string => RoleResource::getUrl())
@@ -103,7 +95,8 @@ class AdminPanelProvider extends PanelProvider
                 Action::make('guia_usuario')
                     ->label('Guía de usuario')
                     ->url(fn (): string => GuiaInicio::getUrl(panel: 'guia'))
-                    ->icon(Heroicon::OutlinedBookOpen),
+                    ->icon(Heroicon::OutlinedBookOpen)
+                    ->visible(fn (): bool => PermisoMenuUsuario::GuiaUsuario->permite(auth()->user())),
                 Action::make('registro_actividad')
                     ->label('Registro de actividad')
                     ->url(fn (): string => ActivitylogResource::getUrl())
@@ -151,9 +144,10 @@ class AdminPanelProvider extends PanelProvider
                 DispatchServingFilamentEvent::class,
             ])
             ->plugins([
-                // Por ahora solo el super administrador elige la apariencia global.
+                // Apariencia global y personal: cada una con su permiso del grupo «Menú de usuario».
                 AparienciaPlugin::make()
-                    ->canCustomize(fn (): bool => (bool) auth()->user()?->hasRole(config('filament-shield.super_admin.name'))),
+                    ->canCustomize(fn (): bool => PermisoMenuUsuario::AparienciaPanel->permite(auth()->user()))
+                    ->canUsePersonalAppearance(fn (): bool => PermisoMenuUsuario::MiApariencia->permite(auth()->user())),
                 // Roles y permisos: se entra desde el menú de usuario. Los permisos se
                 // muestran agrupados según dónde los ve el usuario (fork capitalsafi).
                 FilamentShieldPlugin::capitalSafi()
@@ -188,6 +182,7 @@ class AdminPanelProvider extends PanelProvider
                 // Perfil, 2FA y sesiones: preset de Capital SAFI + lo propio del ICU.
                 // La ruta /configurar-2fa y el middleware del 2FA obligatorio los registra el plugin.
                 BreezyPlugin::capitalSafi()
+                    ->canAccessMyProfile(fn (): bool => PermisoMenuUsuario::MiPerfil->permite(auth()->user()))
                     ->personalInfo(
                         fields: fn (User $user): array => self::camposInformacionPersonal($user),
                         readOnly: ['carnet', 'email'],
@@ -222,6 +217,20 @@ class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ]);
+    }
+
+    /**
+     * URL de la primera pantalla de Configuración que el usuario puede abrir, o null si no puede abrir ninguna.
+     */
+    protected static function primeraConfiguracionVisible(): ?string
+    {
+        foreach ([Archivos::class, Correo::class, FirmaDigital::class, Microsoft365::class, SincronizacionLicencias::class] as $pagina) {
+            if ($pagina::canAccess()) {
+                return $pagina::getUrl();
+            }
+        }
+
+        return CertificadoFirmaResource::canViewAny() ? CertificadoFirmaResource::getUrl() : null;
     }
 
     /**

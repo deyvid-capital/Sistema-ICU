@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Enums\EstadoCertificadoFirma;
+use App\Enums\PermisoMenuUsuario;
 use App\Exceptions\FirmaDigitalException;
 use App\Models\CertificadoFirma;
 use App\Models\User;
@@ -32,6 +33,11 @@ class MiFirmaDigital extends Page
     protected static ?string $slug = 'mi-firma-digital';
 
     protected static bool $shouldRegisterNavigation = false;
+
+    public static function canAccess(): bool
+    {
+        return PermisoMenuUsuario::MiFirmaDigital->permite(auth()->user());
+    }
 
     public static function tieneFirmaAsignada(): bool
     {

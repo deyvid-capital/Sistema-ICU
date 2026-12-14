@@ -31,6 +31,7 @@ use App\Models\Equipo;
 use App\Models\Fondo;
 use App\Models\Licencia;
 use App\Models\LicenciaUsuario;
+use App\Models\MailSetting;
 use App\Models\MantenimientoEquipo;
 use App\Models\MemoriaRam;
 use App\Models\Microprocesador;
@@ -110,6 +111,7 @@ class GuiaDemoSeeder extends Seeder
         $this->sembrarSoftwareYLicencias($usuarios, $cargos);
         $this->sembrarUsuariosExternos($usuarios);
         $this->sembrarRegistroDeActividad($admin, $usuarios);
+        $this->sembrarConfiguracionDeCorreo();
     }
 
     /**
@@ -1011,6 +1013,26 @@ class GuiaDemoSeeder extends Seeder
             'motivo' => 'Revisión contractual de proveedores.',
             'estado' => false,
             'permiso' => PermisoDocumentoCompartido::Lectura,
+        ]);
+    }
+
+    /**
+     * Correo ficticio para la captura de Configuración → Correo. Sin esta fila,
+     * la pantalla muestra la cuenta real del .env del servidor.
+     */
+    private function sembrarConfiguracionDeCorreo(): void
+    {
+        MailSetting::query()->create([
+            'activo' => true,
+            'mailer' => 'smtp',
+            'host' => 'smtp.office365.com',
+            'port' => 587,
+            'scheme' => 'smtp',
+            'encryption' => 'tls',
+            'require_tls' => true,
+            'username' => 'avisos@example.com',
+            'from_address' => 'avisos@example.com',
+            'from_name' => 'Sistema ICU',
         ]);
     }
 

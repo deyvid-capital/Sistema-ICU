@@ -65,6 +65,23 @@ class EtiquetasActividad
     }
 
     /**
+     * Registro afectado («Usuario #…», «Equipo #…»), con el modelo traducido
+     * según `lang/es/activity.php` en vez del nombre de la clase en inglés.
+     */
+    public static function sujeto(?string $tipo, int|string|null $id): string
+    {
+        if (blank($tipo)) {
+            return '-';
+        }
+
+        $modelo = Str::snake(class_basename($tipo), ' ');
+        $traduccion = 'activity.subjects.'.$modelo;
+        $nombre = trans()->has($traduccion) ? Str::ucfirst(__($traduccion)) : Str::headline($modelo);
+
+        return trim("{$nombre} #{$id}");
+    }
+
+    /**
      * Nombre legible de un campo o propiedad, según `lang/es/activity.php`.
      */
     public static function campo(string $clave): string

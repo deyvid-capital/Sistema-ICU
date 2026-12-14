@@ -8,6 +8,7 @@ use App\Filament\Resources\Activitylogs\Pages\ListActivitylogs;
 use App\Models\Area;
 use App\Models\User;
 use App\Support\Auditoria\AuditorSeguridad;
+use App\Support\Auditoria\EtiquetasActividad;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Livewire;
@@ -232,5 +233,39 @@ class ActivitylogSeguridadTableTest extends TestCase
 
         $this->get(ActivitylogResource::getUrl('view', ['record' => $this->ultimo()->getKey()], panel: 'admin'))
             ->assertSuccessful();
+    }
+
+    public function test_el_detalle_usa_los_textos_del_sistema(): void
+    {
+        $this->auditor()->ingresoExitoso($this->usuario);
+
+        $this->get(ActivitylogResource::getUrl('view', ['record' => $this->ultimo()->getKey()], panel: 'admin'))
+            ->assertSuccessful()
+            ->assertSee('Detalle de la actividad')
+            ->assertSee('Ingresó al sistema')
+            ->assertDontSee('Ingresó Al Sistema');
+    }
+
+    public function test_el_detalle_de_un_cambio_traduce_la_descripcion_y_el_boton(): void
+    {
+        $area = Area::factory()->create();
+        $area->update(['area' => 'Área renombrada']);
+        $cambio = Activity::query()->where('event', 'updated')->latest('id')->firstOrFail();
+
+        $this->get(ActivitylogResource::getUrl('view', ['record' => $cambio->getKey()], panel: 'admin'))
+            ->assertSuccessful()
+            ->assertSee(EtiquetasActividad::evento('updated'))
+            ->assertDontSee('>updated<', false)
+            ->assertSee('Anterior')
+            ->assertSee('Nuevo')
+            ->assertDontSee('>Editar<', false);
+    }
+
+    public function test_el_listado_se_titula_sin_mayusculas_de_mas(): void
+    {
+        $this->get(ActivitylogResource::getUrl('index', panel: 'admin'))
+            ->assertSuccessful()
+            ->assertSee('Registro de actividad')
+            ->assertDontSee('Registros De Actividad');
     }
 }
