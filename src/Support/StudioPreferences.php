@@ -2,6 +2,7 @@
 
 namespace CapitalSafi\Apariencia\Support;
 
+use CapitalSafi\Apariencia\AparienciaPlugin;
 use CapitalSafi\Apariencia\Models\StudioUserPreference;
 use CapitalSafi\Apariencia\Settings\StudioSettings;
 use Filament\Facades\Filament;
@@ -64,7 +65,7 @@ class StudioPreferences
 
         $this->overridesFor = $userId;
 
-        if (! $userId || ! static::isUserCustomizationEnabled()) {
+        if (! $userId || ! static::isUserCustomizationEnabled() || ! static::userMayCustomize()) {
             return $this->overrides = [];
         }
 
@@ -123,6 +124,14 @@ class StudioPreferences
     public static function allowedSkins(): array
     {
         return array_keys(config('apariencia.skins', []));
+    }
+
+    /**
+     * El panel puede limitar quién usa su propia apariencia (AparienciaPlugin::canUsePersonalAppearance).
+     */
+    protected static function userMayCustomize(): bool
+    {
+        return rescue(fn (): bool => AparienciaPlugin::get()?->userCanUsePersonalAppearance() ?? true, true, false);
     }
 
     public static function isUserCustomizationEnabled(): bool

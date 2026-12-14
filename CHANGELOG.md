@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `canUsePersonalAppearance(?Closure)`: limita quién usa «Mi apariencia». Sin permiso, el enlace
+  desaparece, la página responde 403 y se ignora la apariencia propia que haya guardado.
+
 ## v1.1.0 — 2026-11-16
 
 ### PLAN-002 — Marca centralizada (2026-11-15)
