@@ -1,6 +1,6 @@
 ---
 titulo: Apariencia del panel
-permiso: Update:Role
+permiso: Manage:AparienciaPanel
 resumen: Elegir el tema, los colores, el logo y el estilo del panel para todos.
 ---
 
@@ -37,4 +37,4 @@ En **Apariencia del panel** defines cómo se ve el sistema para todos los usuari
 > Si el resultado no te convence, pulsa **Restablecer por defecto** y luego **Guardar cambios** para volver a la apariencia original.
 
 > [!REGLA]
-> Por ahora solo el super administrador puede abrir esta página.
+> Solo abre esta página quien tiene el permiso **Apariencia del panel** (grupo **Menú de usuario** en Roles y permisos).

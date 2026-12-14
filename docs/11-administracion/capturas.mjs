@@ -1,5 +1,6 @@
 const ROLES = '/admin/shield/roles';
 const ACTIVIDAD = '/admin/activitylogs';
+const CONFIGURACION = '/admin/configuracion';
 
 /** Abre el menú de usuario (el nombre, abajo del menú lateral). */
 async function abrirMenuDeUsuario(page, guia) {
@@ -97,4 +98,11 @@ export default [
         resaltar: 'Aplicar filtros',
     },
     { archivo: 'registro-de-actividad-03', ir: ACTIVIDAD, pasos: verCambioDeEquipo },
+    { archivo: 'configuraciones-01', ir: `${CONFIGURACION}/archivos`, resaltar: { selector: '.fi-page-sub-navigation-sidebar, .fi-sub-navigation, nav.fi-page-sub-navigation' } },
+    { archivo: 'archivos-01', ir: `${CONFIGURACION}/archivos`, resaltar: 'Guardar cambios' },
+    { archivo: 'correo-01', ir: `${CONFIGURACION}/correo`, resaltar: 'Enviar correo de prueba' },
+    { archivo: 'ajustes-de-firma-01', ir: `${CONFIGURACION}/firma-digital`, resaltar: 'Guardar cambios' },
+    { archivo: 'firmas-digitales-01', ir: `${CONFIGURACION}/firmas-digitales`, resaltar: 'Asignar firma' },
+    { archivo: 'microsoft-365-01', ir: `${CONFIGURACION}/microsoft-365`, resaltar: 'Probar conexión' },
+    { archivo: 'sincronizacion-de-licencias-01', ir: `${CONFIGURACION}/sincronizacion-licencias`, resaltar: 'Sincronizar todo' },
 ];

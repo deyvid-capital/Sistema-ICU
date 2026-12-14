@@ -16,6 +16,8 @@ class GuiaMenuTest extends TestCase
 {
     use RefreshDatabase;
 
+    private const PERMISO_GUIA = 'View:GuiaUsuario';
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -95,7 +97,8 @@ class GuiaMenuTest extends TestCase
     {
         $rol = Role::create(['name' => 'rol_'.Str::random(8), 'guard_name' => 'web']);
 
-        foreach ($permisos as $permiso) {
+        // Abrir la guía exige su permiso (lo define el sistema anfitrión).
+        foreach ([...$permisos, self::PERMISO_GUIA] as $permiso) {
             $rol->givePermissionTo(Permission::firstOrCreate(['name' => $permiso, 'guard_name' => 'web']));
         }
 

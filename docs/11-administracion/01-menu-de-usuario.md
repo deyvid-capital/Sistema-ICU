@@ -14,7 +14,7 @@ El menú de usuario reúne tu cuenta y las opciones de administración. Se abre 
 
 ## Qué hay en el menú
 
-Cada persona ve solo las opciones que su rol permite. La lista completa es:
+Cada opción aparece solo si tu rol tiene su permiso; nadie la ve por defecto. La lista completa es:
 
 | Opción | Para qué sirve |
 |---|---|
@@ -31,3 +31,6 @@ Cada persona ve solo las opciones que su rol permite. La lista completa es:
 
 > [!NOTA]
 > Si no ves una opción, tu rol no la incluye. Pídele a un administrador que revise tus permisos.
+
+> [!REGLA]
+> **Mi perfil**, **Mi apariencia**, **Mi firma digital**, **Guía de usuario** y **Apariencia del panel** se dan en el grupo **Menú de usuario** de cada rol. **Configuraciones** aparece si puedes abrir al menos una de sus pantallas.

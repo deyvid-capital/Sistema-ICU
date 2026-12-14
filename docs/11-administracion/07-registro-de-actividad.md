@@ -27,7 +27,9 @@ El **registro de actividad** guarda cada cambio en los datos (qué se creó, edi
 
 ## Ver el detalle
 
-Pulsa una fila para abrir el detalle. En **Cambios** se ve el valor **Anterior** y el **Nuevo** de cada dato que cambió. En los eventos de seguridad, en cambio, aparecen el correo, la dirección IP y el navegador desde donde se intentó entrar.
+Pulsa una fila para abrir el detalle. En **Cambios** se ve el valor **Anterior** y el **Nuevo** de cada dato que cambió. En los eventos de seguridad, en cambio, **Datos del evento** muestra el correo, la dirección IP y el navegador desde donde se intentó entrar.
+
+Con **Ver registro afectado** abres el equipo, usuario o registro que cambió, si tienes permiso para verlo.
 
 ![Detalle de un cambio con los valores anterior y nuevo](img/registro-de-actividad-03.webp)
 

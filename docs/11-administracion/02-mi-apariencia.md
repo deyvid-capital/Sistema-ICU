@@ -1,5 +1,6 @@
 ---
 titulo: Mi apariencia
+permiso: View:MiApariencia
 resumen: Cambiar los colores y el estilo del panel solo para ti.
 ---
 

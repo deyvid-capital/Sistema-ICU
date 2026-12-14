@@ -21,6 +21,8 @@ class GuiaUsuarioTest extends TestCase
 {
     use RefreshDatabase;
 
+    private const PERMISO_GUIA = 'View:GuiaUsuario';
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -502,6 +504,18 @@ class GuiaUsuarioTest extends TestCase
         $this->get('/admin')->assertOk()->assertSee('Guía de usuario');
     }
 
+    public function test_sin_el_permiso_de_la_guia_no_hay_enlace_ni_acceso(): void
+    {
+        $rol = Role::create(['name' => 'rol_'.Str::random(8), 'guard_name' => 'web']);
+        $usuario = User::factory()->create();
+        $usuario->assignRole($rol);
+
+        $this->actingAs($usuario);
+
+        $this->get('/admin')->assertOk()->assertDontSee('Guía de usuario');
+        $this->get('/guia')->assertForbidden();
+    }
+
     /**
      * Un permiso de Shield es "Habilidad:Modelo" y corresponde a un método de la policy del
      * modelo. También valen los personalizados (`custom_permissions` de Shield) y los de
@@ -590,7 +604,8 @@ class GuiaUsuarioTest extends TestCase
     {
         $rol = Role::create(['name' => 'rol_'.Str::random(8), 'guard_name' => 'web']);
 
-        foreach ($permisos as $permiso) {
+        // Abrir la guía exige su permiso (lo define el sistema anfitrión).
+        foreach ([...$permisos, self::PERMISO_GUIA] as $permiso) {
             $rol->givePermissionTo(Permission::firstOrCreate(['name' => $permiso, 'guard_name' => 'web']));
         }
 

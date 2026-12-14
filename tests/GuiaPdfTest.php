@@ -28,6 +28,8 @@ class GuiaPdfTest extends TestCase
 {
     use RefreshDatabase;
 
+    private const PERMISO_GUIA = 'View:GuiaUsuario';
+
     /**
      * HTML con el que se pidió generar cada PDF, en orden.
      *
@@ -249,7 +251,8 @@ class GuiaPdfTest extends TestCase
         $usuario = User::factory()->create();
         $rol = Role::create(['name' => 'rol-'.fake()->unique()->uuid(), 'guard_name' => 'web']);
 
-        foreach ($permisos as $permiso) {
+        // Abrir la guía exige su permiso (lo define el sistema anfitrión).
+        foreach ([...$permisos, self::PERMISO_GUIA] as $permiso) {
             $rol->givePermissionTo(Permission::firstOrCreate(['name' => $permiso, 'guard_name' => 'web']));
         }
 

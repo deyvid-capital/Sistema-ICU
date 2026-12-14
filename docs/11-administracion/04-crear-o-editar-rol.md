@@ -41,6 +41,12 @@ Algunos módulos tienen permisos propios, con un nombre que explica qué hacen (
 
 El grupo **Seguridad de usuarios** tiene un permiso por sección de la página **Seguridad** de cada usuario: **Acceso**, **Roles**, **2FA**, **Sesiones**, **FortiToken** y **Notificaciones**. Con uno de ellos ya se puede entrar a la página, pero solo se ven las secciones permitidas.
 
+## Permisos del menú de usuario
+
+El grupo **Menú de usuario** decide qué opciones personales ve cada rol: **Mi perfil**, **Mi apariencia**, **Mi firma digital**, **Guía de usuario** y **Apariencia del panel**. Un rol nuevo empieza sin ninguna: márcalas para que sus personas las vean.
+
+**Configuraciones**, **Roles y permisos** y **Registro de actividad** aparecen en el menú según los permisos de sus propias pantallas.
+
 > [!AVISO]
 > Los cambios en un rol afectan de inmediato a todas las personas que lo tienen.
 

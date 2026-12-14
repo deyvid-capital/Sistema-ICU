@@ -1,5 +1,6 @@
 ---
 titulo: Mi perfil y seguridad
+permiso: View:MiPerfil
 resumen: Datos personales, contraseña, 2FA y sesiones abiertas.
 ---
 

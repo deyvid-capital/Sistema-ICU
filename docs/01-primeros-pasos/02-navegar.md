@@ -10,7 +10,7 @@ El sistema se organiza en **módulos**. Solo verás los módulos a los que tu ro
 - A la izquierda está el menú organizado en grupos desplegables: **Personal**, **Software y licencias**, **Accesos**, **Recursos compartidos**, **Equipos**, **Asignación**, **Celulares**, además de **Configuración** e **Informes** (y **Firma digital**, según tu rol).
 - Al pulsar un grupo se despliegan sus pantallas directamente en el menú lateral.
 - Arriba de cada pantalla verás las **migas de pan** (ruta actual) para ubicarte y volver a la pantalla anterior con un clic.
-- Abajo del menú están las **notificaciones** y tu nombre. Al pulsar tu nombre se abre el **menú de usuario**, con **Mi perfil**, **Mi apariencia**, **Mi firma digital**, esta guía y la opción de cerrar sesión.
+- Abajo del menú están las **notificaciones** y tu nombre. Al pulsar tu nombre se abre el **menú de usuario**, con las opciones que tu rol permite (por ejemplo **Mi perfil**, **Mi apariencia** o esta guía) y la opción de cerrar sesión.
 
 ![Pantalla de inicio con el menú lateral](img/navegar-01.webp)
 
