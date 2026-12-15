@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\SitioSharepoints;
 
 use App\Enums\GrupoNavegacion;
+use App\Filament\Concerns\EtiquetasEnEspanol;
 use App\Filament\Resources\SitioSharepoints\Pages\CreateSitioSharepoint;
 use App\Filament\Resources\SitioSharepoints\Pages\EditSitioSharepoint;
 use App\Filament\Resources\SitioSharepoints\Pages\ListSitioSharepoints;
@@ -21,6 +22,8 @@ use UnitEnum;
 
 class SitioSharepointResource extends Resource
 {
+    use EtiquetasEnEspanol;
+
     protected static ?string $model = SitioSharepoint::class;
 
     protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Recursos;

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\UsuariosExternos;
 
 use App\Enums\GrupoNavegacion;
+use App\Filament\Concerns\EtiquetasEnEspanol;
 use App\Filament\Resources\UsuariosExternos\Pages\CreateUsuarioExterno;
 use App\Filament\Resources\UsuariosExternos\Pages\EditUsuarioExterno;
 use App\Filament\Resources\UsuariosExternos\Pages\ListUsuariosExternos;
@@ -23,6 +24,8 @@ use UnitEnum;
 
 class UsuarioExternoResource extends Resource
 {
+    use EtiquetasEnEspanol;
+
     protected static ?string $model = UsuarioExterno::class;
 
     protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Personal;

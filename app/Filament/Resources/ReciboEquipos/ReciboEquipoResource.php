@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\ReciboEquipos;
 
 use App\Enums\GrupoNavegacion;
+use App\Filament\Concerns\EtiquetasEnEspanol;
 use App\Filament\Resources\ReciboEquipos\Pages\CreateReciboEquipo;
 use App\Filament\Resources\ReciboEquipos\Pages\EditReciboEquipo;
 use App\Filament\Resources\ReciboEquipos\Pages\ListReciboEquipos;
@@ -24,6 +25,8 @@ use UnitEnum;
 
 class ReciboEquipoResource extends Resource
 {
+    use EtiquetasEnEspanol;
+
     protected static ?string $model = ReciboEquipo::class;
 
     protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Equipos;

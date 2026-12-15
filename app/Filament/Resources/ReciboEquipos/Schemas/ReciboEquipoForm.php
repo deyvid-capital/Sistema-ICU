@@ -98,7 +98,7 @@ class ReciboEquipoForm
                                     ->required()
                                     ->live(),
                                 FileUpload::make('url')
-                                    ->label('Documento Recibo')
+                                    ->label('Documento del recibo')
                                     ->disk(fn (): string => ReciboEquipo::documentDisk())
                                     ->directory(fn (): string => ReciboEquipo::documentDirectory())
                                     ->visibility(fn (): string => app(ArchivosService::class)->visibilidad())

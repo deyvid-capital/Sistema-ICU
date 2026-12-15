@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\CertificadosFirma;
 
 use App\Filament\Clusters\Configuracion\ConfiguracionCluster;
+use App\Filament\Concerns\EtiquetasEnEspanol;
 use App\Filament\Resources\CertificadosFirma\Pages\ListCertificadosFirma;
 use App\Filament\Resources\CertificadosFirma\Tables\CertificadosFirmaTable;
 use App\Models\CertificadoFirma;
@@ -11,7 +12,6 @@ use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Str;
 
 /**
  * Pantalla 1 del módulo de firma digital: el admin asigna, renueva y revoca los
@@ -20,6 +20,8 @@ use Illuminate\Support\Str;
  */
 class CertificadoFirmaResource extends Resource
 {
+    use EtiquetasEnEspanol;
+
     protected static ?string $model = CertificadoFirma::class;
 
     protected static ?string $cluster = ConfiguracionCluster::class;
@@ -33,19 +35,6 @@ class CertificadoFirmaResource extends Resource
     protected static ?string $modelLabel = 'firma digital';
 
     protected static ?string $pluralModelLabel = 'firmas digitales';
-
-    /**
-     * Filament pone mayúscula a cada palabra («Firmas Digitales»); en español, solo a la primera.
-     */
-    public static function getTitleCaseModelLabel(): string
-    {
-        return Str::ucfirst(static::getModelLabel());
-    }
-
-    public static function getTitleCasePluralModelLabel(): string
-    {
-        return Str::ucfirst(static::getPluralModelLabel());
-    }
 
     protected static ?int $navigationSort = 5;
 

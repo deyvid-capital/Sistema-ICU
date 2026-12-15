@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\AccesoDazas;
 
 use App\Enums\GrupoNavegacion;
+use App\Filament\Concerns\EtiquetasEnEspanol;
 use App\Filament\Resources\AccesoDazas\Pages\CreateAccesoDaza;
 use App\Filament\Resources\AccesoDazas\Pages\EditAccesoDaza;
 use App\Filament\Resources\AccesoDazas\Pages\ListAccesoDazas;
@@ -23,6 +24,8 @@ use UnitEnum;
 
 class AccesoDazaResource extends Resource
 {
+    use EtiquetasEnEspanol;
+
     protected static ?string $model = AccesoDaza::class;
 
     protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Accesos;

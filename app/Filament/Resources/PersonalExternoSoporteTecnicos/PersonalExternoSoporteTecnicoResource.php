@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\PersonalExternoSoporteTecnicos;
 
 use App\Enums\GrupoNavegacion;
+use App\Filament\Concerns\EtiquetasEnEspanol;
 use App\Filament\Resources\PersonalExternoSoporteTecnicos\Pages\CreatePersonalExternoSoporteTecnico;
 use App\Filament\Resources\PersonalExternoSoporteTecnicos\Pages\EditPersonalExternoSoporteTecnico;
 use App\Filament\Resources\PersonalExternoSoporteTecnicos\Pages\ListPersonalExternoSoporteTecnicos;
@@ -25,6 +26,8 @@ use UnitEnum;
 
 class PersonalExternoSoporteTecnicoResource extends Resource
 {
+    use EtiquetasEnEspanol;
+
     protected static ?string $model = PersonalExternoSoporteTecnico::class;
 
     protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Equipos;

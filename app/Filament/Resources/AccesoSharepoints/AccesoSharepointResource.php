@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\AccesoSharepoints;
 
 use App\Enums\GrupoNavegacion;
+use App\Filament\Concerns\EtiquetasEnEspanol;
 use App\Filament\Resources\AccesoSharepoints\Pages\CreateAccesoSharepoint;
 use App\Filament\Resources\AccesoSharepoints\Pages\EditAccesoSharepoint;
 use App\Filament\Resources\AccesoSharepoints\Pages\ListAccesoSharepoints;
@@ -23,6 +24,8 @@ use UnitEnum;
 
 class AccesoSharepointResource extends Resource
 {
+    use EtiquetasEnEspanol;
+
     protected static ?string $model = AccesoSharepoint::class;
 
     protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Accesos;

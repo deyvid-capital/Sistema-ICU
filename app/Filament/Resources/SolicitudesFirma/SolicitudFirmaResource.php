@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\SolicitudesFirma;
 
+use App\Filament\Concerns\EtiquetasEnEspanol;
 use App\Filament\Resources\SolicitudesFirma\Pages\ConfigurarPosicionesFirma;
 use App\Filament\Resources\SolicitudesFirma\Pages\CreateSolicitudFirma;
 use App\Filament\Resources\SolicitudesFirma\Pages\ListSolicitudesFirma;
@@ -23,6 +24,8 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class SolicitudFirmaResource extends Resource
 {
+    use EtiquetasEnEspanol;
+
     protected static ?string $model = SolicitudFirma::class;
 
     /**
@@ -41,19 +44,6 @@ class SolicitudFirmaResource extends Resource
     protected static ?string $pluralModelLabel = 'envíos a firmar';
 
     protected static ?int $navigationSort = 7;
-
-    /**
-     * Filament pone mayúscula a cada palabra ("Envíos A Firmar"); aquí solo a la primera.
-     */
-    public static function getTitleCaseModelLabel(): string
-    {
-        return 'Envío a firmar';
-    }
-
-    public static function getTitleCasePluralModelLabel(): string
-    {
-        return 'Envíos a firmar';
-    }
 
     public static function infolist(Schema $schema): Schema
     {

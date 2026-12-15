@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\PdfCelulars;
 
+use App\Filament\Concerns\EtiquetasEnEspanol;
 use App\Filament\Resources\PdfCelulars\Pages\ListPdfCelulars;
 use App\Filament\Resources\PdfCelulars\Pages\ViewPdfCelular;
 use App\Filament\Resources\PdfCelulars\Schemas\PdfCelularForm;
@@ -17,6 +18,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class PdfCelularResource extends Resource
 {
+    use EtiquetasEnEspanol;
+
     protected static ?string $model = PdfCelular::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocument;

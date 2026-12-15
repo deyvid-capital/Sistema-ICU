@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Sistemas;
 
 use App\Enums\GrupoNavegacion;
+use App\Filament\Concerns\EtiquetasEnEspanol;
 use App\Filament\Resources\Sistemas\Pages\CreateSistema;
 use App\Filament\Resources\Sistemas\Pages\EditSistema;
 use App\Filament\Resources\Sistemas\Pages\ListSistemas;
@@ -21,6 +22,8 @@ use UnitEnum;
 
 class SistemaResource extends Resource
 {
+    use EtiquetasEnEspanol;
+
     protected static ?string $model = Sistema::class;
 
     protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Recursos;

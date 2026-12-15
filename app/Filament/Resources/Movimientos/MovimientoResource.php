@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Movimientos;
 
 use App\Enums\GrupoNavegacion;
+use App\Filament\Concerns\EtiquetasEnEspanol;
 use App\Filament\Resources\Movimientos\Pages\CreateMovimiento;
 use App\Filament\Resources\Movimientos\Pages\EditMovimiento;
 use App\Filament\Resources\Movimientos\Pages\ListMovimientos;
@@ -22,6 +23,8 @@ use UnitEnum;
 
 class MovimientoResource extends Resource
 {
+    use EtiquetasEnEspanol;
+
     protected static ?string $model = Movimiento::class;
 
     protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Personal;

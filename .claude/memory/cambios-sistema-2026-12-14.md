@@ -16,7 +16,7 @@ Continúa [[cambios-sistema-2026-12-13]].
   - Se arregló el error «El campo roles no está en la lista de valores permitidos» al guardar siendo el único super_admin.
 - **Menú de usuario con permisos** (pedido del usuario: nadie ve una opción por defecto):
   - Enum `App\Enums\PermisoMenuUsuario` con `View:MiPerfil`, `View:MiApariencia`, `View:MiFirmaDigital`, `View:GuiaUsuario` y `Manage:AparienciaPanel`. Grupo «Menú de usuario» en `config/filament-shield.php`.
-  - Migración `2026_12_14_141837_crear_permisos_del_menu_de_usuario`: los roles que ya existían reciben las 4 personales para no perder nada. Apariencia del panel solo va a super_admin, porque antes solo la veía él. Los roles nuevos empiezan sin ninguna.
+  - **Sin migración** (decisión del usuario, que acepta `migrate:fresh --seed` porque los datos son de prueba): `shield:generate`, dentro de `RolesPermissionsSeeder`, crea los permisos desde `custom_permissions` y super_admin los recibe todos. Los demás roles empiezan sin ninguno. La migración `2026_12_14_141837` se creó y luego se borró, y su fila se quitó de `migrations` en dev.
   - Fork Breezy: `canAccessMyProfile(Closure)`. Fork Apariencia: `canUsePersonalAppearance(Closure)`. Sin este permiso también se ignora la apariencia propia que el usuario tenía guardada.
   - `canCustomize` ya no mira el rol: usa `Manage:AparienciaPanel`.
   - La guía (panel `guia`) exige `View:GuiaUsuario` en `User::canAccessPanel`. `MiFirmaDigital::canAccess` exige su permiso; la firma se sigue vinculando sola al iniciar sesión.
@@ -27,7 +27,12 @@ Continúa [[cambios-sistema-2026-12-13]].
   - El detalle tiene un formulario propio, `Activitylogs/Schemas/ActivitylogForm.php`: evento con las etiquetas del sistema, descripción traducida (ya no «updated»), nombres de campo traducidos y botón «Ver registro afectado» (antes decía «Editar»).
   - Se quitaron del detalle las acciones de restaurar del paquete; nunca se mostraban, porque pedían `restore_activitylog`, que no existe.
   - Sujeto traducido («Usuario #…», no «User #…») con `EtiquetasActividad::sujeto()`, que usan la tabla, el detalle y el CSV.
-  - «Firmas digitales» sin mayúsculas de más. **Pendiente, a decidir por el usuario:** otros ~20 recursos tienen el mismo problema («Entregas De Equipo»…) por `hasTitleCaseModelLabel` de Filament.
+- **Títulos en español en todos los módulos:**
+  - Trait `App\Filament\Concerns\EtiquetasEnEspanol` en los 35 recursos. Filament usaba `Str::ucwords` («Entregas De Equipo»). El plural lleva mayúscula solo al inicio, porque es el título de la lista y de las migas; el singular va todo en minúscula, porque Filament lo mete en frases («Crear recibo de equipo», «Editar …», títulos de modales).
+  - Fork Shield: `RoleResource` hace lo mismo, y el panel le pasa `modelLabel('rol')`/`pluralModelLabel('roles')`, así que el botón dice «Crear rol».
+  - Etiqueta «Documento Recibo» → «Documento del recibo».
+  - Trampa: el título del modal de `CreateAction` usa el `ucwords` de la propia acción, no el del recurso.
+  - Se regeneraron las 93 capturas de la guía. Suite completa 1159/1159 y `Documentacion` 44/44. Sin commit.
 - **Guía:**
   - Capítulo 11 Administración completo: menú de usuario, mi apariencia, roles, asignar roles, apariencia del panel, registro y Configuraciones (Archivos, Correo, Firmas digitales, Ajustes de firma, Microsoft 365, Sincronización).
   - Páginas con los permisos nuevos y helpers de tests con `View:GuiaUsuario`.
@@ -46,4 +51,4 @@ Continúa [[cambios-sistema-2026-12-13]].
 
 **Why:** constancia para el otro equipo del usuario.
 
-**How to apply:** tras `git pull` (sistema y los paquetes breezy, apariencia y documentación), correr `vendor/bin/sail artisan migrate`, `vendor/bin/sail artisan optimize:clear` y reiniciar el worker. Para dar el menú a un rol nuevo, marcar el grupo «Menú de usuario» en Roles y permisos.
+**How to apply:** tras `git pull` (sistema y los paquetes breezy, apariencia, shield y documentación), correr `vendor/bin/sail artisan migrate:fresh --seed` (borra los datos de prueba), `vendor/bin/sail artisan optimize:clear` y reiniciar el worker. Para dar el menú a un rol nuevo, marcar el grupo «Menú de usuario» en Roles y permisos.

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\NotaSalidaEquipos;
 
 use App\Enums\GrupoNavegacion;
+use App\Filament\Concerns\EtiquetasEnEspanol;
 use App\Filament\Resources\NotaSalidaEquipos\Pages\CreateNotaSalidaEquipo;
 use App\Filament\Resources\NotaSalidaEquipos\Pages\EditNotaSalidaEquipo;
 use App\Filament\Resources\NotaSalidaEquipos\Pages\ListNotaSalidaEquipos;
@@ -25,6 +26,8 @@ use UnitEnum;
 
 class NotaSalidaEquipoResource extends Resource
 {
+    use EtiquetasEnEspanol;
+
     protected static ?string $model = NotaSalidaEquipo::class;
 
     protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Equipos;

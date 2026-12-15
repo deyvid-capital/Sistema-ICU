@@ -151,6 +151,8 @@ class AdminPanelProvider extends PanelProvider
                 // Roles y permisos: se entra desde el menú de usuario. Los permisos se
                 // muestran agrupados según dónde los ve el usuario (fork capitalsafi).
                 FilamentShieldPlugin::capitalSafi()
+                    ->modelLabel('rol')
+                    ->pluralModelLabel('roles')
                     ->registerNavigation(false)
                     ->gridColumns(['default' => 1, 'lg' => 2])
                     ->sectionColumnSpan(1)

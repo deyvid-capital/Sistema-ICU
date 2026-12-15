@@ -13,6 +13,7 @@ use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
+use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
 class BreezyProfileSecurityTest extends TestCase
@@ -23,7 +24,7 @@ class BreezyProfileSecurityTest extends TestCase
     {
         parent::setUp();
 
-        $this->actingAs(User::factory()->conRol()->create()->givePermissionTo(PermisoMenuUsuario::MiPerfil->value));
+        $this->actingAs(User::factory()->conRol()->create()->givePermissionTo(Permission::findOrCreate(PermisoMenuUsuario::MiPerfil->value, 'web')));
 
         Filament::setCurrentPanel(Filament::getPanel('admin'));
         Filament::bootCurrentPanel();

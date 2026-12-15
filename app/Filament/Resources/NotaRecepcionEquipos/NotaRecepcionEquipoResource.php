@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\NotaRecepcionEquipos;
 
 use App\Enums\GrupoNavegacion;
+use App\Filament\Concerns\EtiquetasEnEspanol;
 use App\Filament\Resources\NotaRecepcionEquipos\Pages\CreateNotaRecepcionEquipo;
 use App\Filament\Resources\NotaRecepcionEquipos\Pages\EditNotaRecepcionEquipo;
 use App\Filament\Resources\NotaRecepcionEquipos\Pages\ListNotaRecepcionEquipos;
@@ -25,6 +26,8 @@ use UnitEnum;
 
 class NotaRecepcionEquipoResource extends Resource
 {
+    use EtiquetasEnEspanol;
+
     protected static ?string $model = NotaRecepcionEquipo::class;
 
     protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Equipos;

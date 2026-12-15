@@ -9,9 +9,11 @@ use CapitalSafi\Apariencia\Filament\Pages\MyAppearance;
 use CapitalSafi\Apariencia\Models\StudioUserPreference;
 use CapitalSafi\Apariencia\Support\StudioPreferences;
 use CapitalSafi\Breezy\Pages\MyProfilePage;
+use Database\Seeders\RolesPermissionsSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use SistemaIcu\Documentacion\Filament\Pages\Inicio as GuiaInicio;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -36,7 +38,7 @@ class MenuUsuarioPermisosTest extends TestCase
     private function entrarCon(array $permisos): User
     {
         $role = Role::findOrCreate('rol-'.md5(serialize($permisos)), 'web');
-        $role->syncPermissions(array_map(fn (PermisoMenuUsuario $permiso): string => $permiso->value, $permisos));
+        $role->syncPermissions(array_map(fn (PermisoMenuUsuario $permiso): Permission => Permission::findOrCreate($permiso->value, 'web'), $permisos));
 
         $usuario = User::factory()->create()->assignRole($role);
         $this->actingAs($usuario);
@@ -103,5 +105,16 @@ class MenuUsuarioPermisosTest extends TestCase
         StudioUserPreference::query()->create(['user_id' => $usuario->id, 'data' => ['primary' => '#ff0000']]);
 
         $this->assertSame(['primary' => '#ff0000'], app(StudioPreferences::class)->userOverrides());
+    }
+
+    public function test_el_seeder_de_permisos_los_crea_y_solo_super_admin_los_recibe(): void
+    {
+        $this->seed(RolesPermissionsSeeder::class);
+
+        foreach (PermisoMenuUsuario::cases() as $permiso) {
+            $this->assertTrue(Permission::query()->where('name', $permiso->value)->exists(), $permiso->value);
+            $this->assertTrue(Role::findByName('super_admin', 'web')->hasPermissionTo($permiso->value));
+            $this->assertFalse(Role::findByName('consultoria', 'web')->hasPermissionTo($permiso->value));
+        }
     }
 }

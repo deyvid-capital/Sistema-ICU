@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\EntregaEquipos;
 
 use App\Enums\GrupoNavegacion;
+use App\Filament\Concerns\EtiquetasEnEspanol;
 use App\Filament\Resources\EntregaEquipos\Pages\CreateEntregaEquipo;
 use App\Filament\Resources\EntregaEquipos\Pages\EditEntregaEquipo;
 use App\Filament\Resources\EntregaEquipos\Pages\ListEntregaEquipos;
@@ -23,6 +24,8 @@ use UnitEnum;
 
 class EntregaEquipoResource extends Resource
 {
+    use EtiquetasEnEspanol;
+
     protected static ?string $model = EntregaEquipo::class;
 
     protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Asignacion;

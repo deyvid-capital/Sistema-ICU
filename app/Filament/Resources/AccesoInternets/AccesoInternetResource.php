@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\AccesoInternets;
 
 use App\Enums\GrupoNavegacion;
+use App\Filament\Concerns\EtiquetasEnEspanol;
 use App\Filament\Resources\AccesoInternets\Pages\CreateAccesoInternet;
 use App\Filament\Resources\AccesoInternets\Pages\EditAccesoInternet;
 use App\Filament\Resources\AccesoInternets\Pages\ListAccesoInternets;
@@ -23,6 +24,8 @@ use UnitEnum;
 
 class AccesoInternetResource extends Resource
 {
+    use EtiquetasEnEspanol;
+
     protected static ?string $model = AccesoInternet::class;
 
     protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Accesos;

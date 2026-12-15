@@ -7,6 +7,7 @@ namespace App\Filament\Resources\Activitylogs;
 use App\Enums\DominioActividad;
 use App\Enums\EventoSeguridad;
 use App\Enums\ResultadoSeguridad;
+use App\Filament\Concerns\EtiquetasEnEspanol;
 use App\Filament\Resources\Activitylogs\Pages\ListActivitylogs;
 use App\Filament\Resources\Activitylogs\Pages\ViewActivitylog;
 use App\Filament\Resources\Activitylogs\Schemas\ActivitylogForm;
@@ -27,6 +28,8 @@ use Rmsramos\Activitylog\Resources\Activitylog\ActivitylogResource as BaseActivi
  */
 class ActivitylogResource extends BaseActivitylogResource
 {
+    use EtiquetasEnEspanol;
+
     /**
      * El paquete y Filament lo pasan por Str::title() («Registros De Actividad»).
      */

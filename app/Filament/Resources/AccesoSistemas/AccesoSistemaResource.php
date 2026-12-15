@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\AccesoSistemas;
 
 use App\Enums\GrupoNavegacion;
+use App\Filament\Concerns\EtiquetasEnEspanol;
 use App\Filament\Resources\AccesoSistemas\Pages\CreateAccesoSistema;
 use App\Filament\Resources\AccesoSistemas\Pages\EditAccesoSistema;
 use App\Filament\Resources\AccesoSistemas\Pages\ListAccesoSistemas;
@@ -23,6 +24,8 @@ use UnitEnum;
 
 class AccesoSistemaResource extends Resource
 {
+    use EtiquetasEnEspanol;
+
     protected static ?string $model = AccesoSistema::class;
 
     protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Accesos;

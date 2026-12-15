@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\PdfEquipos;
 
+use App\Filament\Concerns\EtiquetasEnEspanol;
 use App\Filament\Resources\PdfEquipos\Pages\ListPdfEquipos;
 use App\Filament\Resources\PdfEquipos\Pages\ViewPdfEquipo;
 use App\Filament\Resources\PdfEquipos\Schemas\PdfEquipoForm;
@@ -20,6 +21,8 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class PdfEquipoResource extends Resource
 {
+    use EtiquetasEnEspanol;
+
     protected static ?string $model = PdfEquipo::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocument;

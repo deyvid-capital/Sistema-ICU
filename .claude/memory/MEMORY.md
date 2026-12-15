@@ -30,4 +30,4 @@
 - [Entregas y recepciones](entregas-y-recepciones.md) — 2026-12-09: sin Asignaciones; la entrega abre y la recepción cierra vía GestorAsignaciones; recepciones automáticas con origen; trampas
 - [Bitácora 2026-12-09/10](cambios-sistema-2026-12-09.md) — sello de firma con fondo blanco, rediseño Entrega → Recepción, test de la guía arreglado, T6 para regenerar la guía (la revisa Claude), reiniciar worker tras cambios de modelo
 - [Bitácora 2026-12-13](cambios-sistema-2026-12-13.md) — grupo Personal, movimientos solo en Movimientos, correo opcional (migración raíz), contraseña en Seguridad, columna Rol, guía y MCP filament-plugins
-- [Bitácora 2026-12-14](cambios-sistema-2026-12-14.md) — menú de usuario con permisos propios, títulos del registro de actividad, capítulo Administración con Configuraciones; pendiente títulos en mayúsculas de ~20 recursos
+- [Bitácora 2026-12-14](cambios-sistema-2026-12-14.md) — menú de usuario con permisos propios, títulos del registro de actividad, capítulo Administración con Configuraciones; títulos en español en todos los módulos, permisos por seeder (sin migración)

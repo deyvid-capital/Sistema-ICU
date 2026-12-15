@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\AccesoVirtuals;
 
 use App\Enums\GrupoNavegacion;
+use App\Filament\Concerns\EtiquetasEnEspanol;
 use App\Filament\Resources\AccesoVirtuals\Pages\CreateAccesoVirtual;
 use App\Filament\Resources\AccesoVirtuals\Pages\EditAccesoVirtual;
 use App\Filament\Resources\AccesoVirtuals\Pages\ListAccesoVirtuals;
@@ -23,6 +24,8 @@ use UnitEnum;
 
 class AccesoVirtualResource extends Resource
 {
+    use EtiquetasEnEspanol;
+
     protected static ?string $model = AccesoVirtual::class;
 
     protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Accesos;

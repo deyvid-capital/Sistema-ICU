@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Equipos;
 
 use App\Enums\GrupoNavegacion;
+use App\Filament\Concerns\EtiquetasEnEspanol;
 use App\Filament\Resources\Activitylogs\RelationManagers\ActivitylogRelationManager;
 use App\Filament\Resources\Equipos\Pages\CreateEquipo;
 use App\Filament\Resources\Equipos\Pages\EditEquipo;
@@ -28,6 +29,8 @@ use UnitEnum;
 
 class EquipoResource extends Resource
 {
+    use EtiquetasEnEspanol;
+
     protected static ?string $model = Equipo::class;
 
     protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Equipos;

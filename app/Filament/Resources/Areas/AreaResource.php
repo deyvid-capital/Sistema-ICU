@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Areas;
 
 use App\Enums\GrupoNavegacion;
+use App\Filament\Concerns\EtiquetasEnEspanol;
 use App\Filament\Resources\Areas\Pages\CreateArea;
 use App\Filament\Resources\Areas\Pages\EditArea;
 use App\Filament\Resources\Areas\Pages\ListAreas;
@@ -21,6 +22,8 @@ use UnitEnum;
 
 class AreaResource extends Resource
 {
+    use EtiquetasEnEspanol;
+
     protected static ?string $model = Area::class;
 
     protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Personal;

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\SoftwareUsuarios;
 
 use App\Enums\GrupoNavegacion;
+use App\Filament\Concerns\EtiquetasEnEspanol;
 use App\Filament\Resources\SoftwareUsuarios\Pages\CreateSoftwareUsuario;
 use App\Filament\Resources\SoftwareUsuarios\Pages\EditSoftwareUsuario;
 use App\Filament\Resources\SoftwareUsuarios\Pages\ListSoftwareUsuarios;
@@ -23,6 +24,8 @@ use UnitEnum;
 
 class SoftwareUsuarioResource extends Resource
 {
+    use EtiquetasEnEspanol;
+
     protected static ?string $model = SoftwareUsuario::class;
 
     protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Software;

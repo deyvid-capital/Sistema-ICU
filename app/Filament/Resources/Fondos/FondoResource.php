@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Fondos;
 
 use App\Enums\GrupoNavegacion;
+use App\Filament\Concerns\EtiquetasEnEspanol;
 use App\Filament\Resources\Fondos\Pages\CreateFondo;
 use App\Filament\Resources\Fondos\Pages\EditFondo;
 use App\Filament\Resources\Fondos\Pages\ListFondos;
@@ -21,6 +22,8 @@ use UnitEnum;
 
 class FondoResource extends Resource
 {
+    use EtiquetasEnEspanol;
+
     protected static ?string $model = Fondo::class;
 
     protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Recursos;

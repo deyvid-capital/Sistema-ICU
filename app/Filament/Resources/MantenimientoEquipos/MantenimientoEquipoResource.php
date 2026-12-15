@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\MantenimientoEquipos;
 
 use App\Enums\GrupoNavegacion;
+use App\Filament\Concerns\EtiquetasEnEspanol;
 use App\Filament\Resources\MantenimientoEquipos\Pages\CreateMantenimientoEquipo;
 use App\Filament\Resources\MantenimientoEquipos\Pages\EditMantenimientoEquipo;
 use App\Filament\Resources\MantenimientoEquipos\Pages\ListMantenimientoEquipos;
@@ -23,6 +24,8 @@ use UnitEnum;
 
 class MantenimientoEquipoResource extends Resource
 {
+    use EtiquetasEnEspanol;
+
     protected static ?string $model = MantenimientoEquipo::class;
 
     protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Asignacion;

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\LicenciasUsuarios;
 
 use App\Enums\GrupoNavegacion;
+use App\Filament\Concerns\EtiquetasEnEspanol;
 use App\Filament\Resources\LicenciasUsuarios\Pages\CreateLicenciaUsuario;
 use App\Filament\Resources\LicenciasUsuarios\Pages\EditLicenciaUsuario;
 use App\Filament\Resources\LicenciasUsuarios\Pages\ListLicenciasUsuarios;
@@ -23,6 +24,8 @@ use UnitEnum;
 
 class LicenciaUsuarioResource extends Resource
 {
+    use EtiquetasEnEspanol;
+
     protected static ?string $model = LicenciaUsuario::class;
 
     protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Software;

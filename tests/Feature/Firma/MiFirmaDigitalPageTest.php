@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\Feature\Firma\Concerns\FakeFirmador;
 use Tests\TestCase;
@@ -32,7 +33,7 @@ class MiFirmaDigitalPageTest extends TestCase
     private function entrarComo(User $usuario): void
     {
         $usuario->assignRole(Role::firstOrCreate(['name' => 'operador', 'guard_name' => 'web'])
-            ->givePermissionTo(PermisoMenuUsuario::MiFirmaDigital->value));
+            ->givePermissionTo(Permission::findOrCreate(PermisoMenuUsuario::MiFirmaDigital->value, 'web')));
         $this->actingAs($usuario);
     }
 

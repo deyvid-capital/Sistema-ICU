@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\RecepcionCelulars;
 
 use App\Enums\GrupoNavegacion;
+use App\Filament\Concerns\EtiquetasEnEspanol;
 use App\Filament\Resources\RecepcionCelulars\Pages\CreateRecepcionCelular;
 use App\Filament\Resources\RecepcionCelulars\Pages\EditRecepcionCelular;
 use App\Filament\Resources\RecepcionCelulars\Pages\ListRecepcionCelulars;
@@ -23,6 +24,8 @@ use UnitEnum;
 
 class RecepcionCelularResource extends Resource
 {
+    use EtiquetasEnEspanol;
+
     protected static ?string $model = RecepcionCelular::class;
 
     protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Celulares;

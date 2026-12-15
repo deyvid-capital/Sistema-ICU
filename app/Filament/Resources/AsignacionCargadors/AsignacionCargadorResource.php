@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\AsignacionCargadors;
 
 use App\Enums\GrupoNavegacion;
+use App\Filament\Concerns\EtiquetasEnEspanol;
 use App\Filament\Resources\AsignacionCargadors\Pages\CreateAsignacionCargador;
 use App\Filament\Resources\AsignacionCargadors\Pages\EditAsignacionCargador;
 use App\Filament\Resources\AsignacionCargadors\Pages\ListAsignacionCargadors;
@@ -23,6 +24,8 @@ use UnitEnum;
 
 class AsignacionCargadorResource extends Resource
 {
+    use EtiquetasEnEspanol;
+
     protected static ?string $model = AsignacionCargador::class;
 
     protected static string|UnitEnum|null $navigationGroup = GrupoNavegacion::Asignacion;
