@@ -69,7 +69,7 @@ class AccesoSistemaResource extends Resource
      */
     public static function getGloballySearchableAttributes(): array
     {
-        return ['usuario_sistema', 'nivel_acceso', 'usuario.name', 'sistema.nombre_sistema'];
+        return ['usuario_sistema', 'nivelesAcceso.nombre', 'usuario.name', 'sistema.nombre_sistema'];
     }
 
     public static function getPages(): array

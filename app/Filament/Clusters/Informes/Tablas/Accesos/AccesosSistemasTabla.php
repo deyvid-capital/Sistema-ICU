@@ -27,14 +27,15 @@ class AccesosSistemasTabla extends TablaDeAccesos
         return [
             ColumnaDeInforme::make('sistema.nombre_sistema', 'Sistema'),
             ColumnaDeInforme::make('usuario_sistema', 'Usuario del sistema'),
-            ColumnaDeInforme::make('nivel_acceso', 'Nivel de acceso'),
+            ColumnaDeInforme::make('niveles_texto', 'Nivel de acceso')
+                ->valor(fn (AccesoSistema $acceso): ?string => $acceso->niveles_texto),
             ColumnaDeInforme::make('fecha_fin', 'Hasta')->fecha(),
         ];
     }
 
     protected function relacionesDelRecurso(): array
     {
-        return ['sistema'];
+        return ['sistema', 'nivelesAcceso'];
     }
 
     protected function columnaFecha(): ColumnaDeInforme

@@ -114,7 +114,7 @@ class MatrizPerfilesTest extends TestCase
 
         $cargo = $this->cargo('Contadora');
         $activa = $this->usuarioDe($cargo);
-        AccesoSistema::factory()->create(['usuario_id' => $activa->id, 'id_sistema' => $sistema->id_sistema, 'nivel_acceso' => 'Lector', 'estado' => false]);
+        AccesoSistema::factory()->conNiveles('Lector')->create(['usuario_id' => $activa->id, 'id_sistema' => $sistema->id_sistema, 'estado' => false]);
 
         $cargoDeBaja = $this->cargo('Encargado Temporal de Mensajeria');
         $deBaja = $this->usuarioDe($cargoDeBaja);
@@ -236,10 +236,9 @@ class MatrizPerfilesTest extends TestCase
 
     private function accesoASistema(User $usuario, Sistema $sistema, string $nivel): void
     {
-        AccesoSistema::factory()->create([
+        AccesoSistema::factory()->conNiveles($nivel)->create([
             'usuario_id' => $usuario->id,
             'id_sistema' => $sistema->id_sistema,
-            'nivel_acceso' => $nivel,
             'estado' => true,
         ]);
     }

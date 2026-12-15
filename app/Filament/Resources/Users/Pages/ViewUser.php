@@ -32,6 +32,7 @@ class ViewUser extends ViewRecord
             'fortitokens',
             'accesosDaza.fondo',
             'accesosSistemas.sistema',
+            'accesosSistemas.nivelesAcceso',
             'accesosSharepoint.sitio',
             'unidadesCompartidas',
             'azureAd',

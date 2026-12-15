@@ -34,6 +34,7 @@ use App\Models\MemoriaRam;
 use App\Models\Microprocesador;
 use App\Models\ModeloLaptop;
 use App\Models\Movimiento;
+use App\Models\NivelAcceso;
 use App\Models\NotaRecepcionEquipo;
 use App\Models\NotaSalidaEquipo;
 use App\Models\PdfCelular;
@@ -176,6 +177,7 @@ enum DominioActividad: string implements HasLabel
             AccesoInternet::class => self::Accesos,
             AccesoSharepoint::class => self::Accesos,
             AccesoSistema::class => self::Accesos,
+            NivelAcceso::class => self::Accesos,
             AccesoVirtual::class => self::Accesos,
             AccUdCompartida::class => self::Accesos,
             AzureAd::class => self::Accesos,

@@ -37,6 +37,7 @@ use App\Models\MemoriaRam;
 use App\Models\Microprocesador;
 use App\Models\ModeloLaptop;
 use App\Models\Movimiento;
+use App\Models\NivelAcceso;
 use App\Models\NotaRecepcionEquipo;
 use App\Models\NotaSalidaEquipo;
 use App\Models\PersonalExternoSoporteTecnico;
@@ -732,26 +733,27 @@ class GuiaDemoSeeder extends Seeder
             'estado' => true,
         ]);
 
+        $this->call(NivelAccesoSeeder::class);
+        $nivel = fn (string $nombre): int => NivelAcceso::query()->where('nombre', $nombre)->value('id');
+
         AccesoSistema::query()->create([
             'usuario_id' => $lucia->getKey(),
             'id_sistema' => $sistemaContabilidad->getKey(),
             'usuario_sistema' => 'lfernandez',
-            'nivel_acceso' => 'Usuario Estándar',
             'estado' => true,
             'fecha_inicio' => $hoy->copy()->subMonths(6),
             'fecha_fin' => null,
             'observaciones' => null,
-        ]);
+        ])->nivelesAcceso()->sync([$nivel('Usuario Estándar'), $nivel('Consultas')]);
         AccesoSistema::query()->create([
             'usuario_id' => $diego->getKey(),
             'id_sistema' => $sistemaNomina->getKey(),
             'usuario_sistema' => 'dsalvatierra',
-            'nivel_acceso' => 'Usuario de Soporte',
             'estado' => true,
             'fecha_inicio' => $hoy->copy()->subMonths(4),
             'fecha_fin' => null,
             'observaciones' => null,
-        ]);
+        ])->nivelesAcceso()->sync([$nivel('Soporte HelpDesk')]);
 
         AccesoInternet::query()->create([
             'usuario_id' => $lucia->getKey(),

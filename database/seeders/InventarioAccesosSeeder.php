@@ -11,6 +11,7 @@ use App\Models\Area;
 use App\Models\CategoriaSoftware;
 use App\Models\Licencia;
 use App\Models\LicenciaUsuario;
+use App\Models\NivelAcceso;
 use App\Models\RecursoVpn;
 use App\Models\Sistema;
 use App\Models\SitioSharepoint;
@@ -212,7 +213,7 @@ class InventarioAccesosSeeder extends Seeder
                 'email' => strtolower($fila['CORREO']),
             ];
 
-            $nivel = $this->nullableCsvValue($fila['DETALLE']);
+            $nivel = $this->nivelCorregido($this->nullableCsvValue($fila['DETALLE']));
 
             if ($nivel !== null && ! in_array($nivel, $grupos[$nombre][$usuarioId]['niveles'], true)) {
                 $grupos[$nombre][$usuarioId]['niveles'][] = $nivel;
@@ -226,21 +227,22 @@ class InventarioAccesosSeeder extends Seeder
             );
 
             foreach ($accesos as $usuarioId => $acceso) {
-                [$nivel, $observaciones] = $this->nivelDeAcceso($acceso['niveles']);
-
-                AccesoSistema::query()->updateOrCreate(
+                $accesoSistema = AccesoSistema::query()->updateOrCreate(
                     [
                         'usuario_id' => $usuarioId,
                         'id_sistema' => $sistema->id_sistema,
                     ],
                     [
                         'usuario_sistema' => Str::limit(Str::before($acceso['email'], '@'), 50, ''),
-                        'nivel_acceso' => $nivel,
                         'estado' => true,
                         'fecha_inicio' => $acceso['fecha'] ?? now()->toDateString(),
-                        'observaciones' => $observaciones,
                     ],
                 );
+
+                $accesoSistema->nivelesAcceso()->sync(array_map(
+                    fn (string $nivel): int => NivelAcceso::query()->firstOrCreate(['nombre' => $nivel])->getKey(),
+                    $acceso['niveles'],
+                ));
             }
         }
     }
@@ -422,22 +424,14 @@ class InventarioAccesosSeeder extends Seeder
     }
 
     /**
-     * @param  list<string>  $niveles
-     * @return array{0: string, 1: ?string}
+     * Corrige los errores de tipeo del inventario para que no queden como niveles aparte.
      */
-    private function nivelDeAcceso(array $niveles): array
+    private function nivelCorregido(?string $nivel): ?string
     {
-        if ($niveles === []) {
-            return ['Usuario', null];
-        }
-
-        $texto = implode(', ', $niveles);
-
-        if (mb_strlen($texto) <= 100) {
-            return [$texto, null];
-        }
-
-        return [$niveles[0], 'Otros niveles: '.implode(', ', array_slice($niveles, 1))];
+        return match ($nivel) {
+            'Adminstrador', 'Aministrador' => 'Administrador',
+            default => $nivel,
+        };
     }
 
     /**

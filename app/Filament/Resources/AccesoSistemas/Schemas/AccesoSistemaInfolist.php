@@ -36,7 +36,7 @@ class AccesoSistemaInfolist
                             ->label('Usuario del sistema')
                             ->icon(Heroicon::OutlinedUserCircle)
                             ->placeholder('—'),
-                        TextEntry::make('nivel_acceso')
+                        TextEntry::make('nivelesAcceso.nombre')
                             ->label('Nivel de acceso')
                             ->badge()
                             ->color('info')

@@ -10,6 +10,7 @@ use App\Models\AccUdCompartida;
 use App\Models\Cargo;
 use App\Models\Licencia;
 use App\Models\LicenciaUsuario;
+use App\Models\NivelAcceso;
 use App\Models\RecursoVpn;
 use App\Models\Sistema;
 use App\Models\SitioSharepoint;
@@ -80,8 +81,10 @@ class InventarioAccesosSeederTest extends TestCase
             ->where('usuario_id', $wolfram?->id)
             ->where('id_sistema', $tenant?->id_sistema)
             ->first();
-        $this->assertSame('Exchange Administrador', $accesoTenant?->nivel_acceso);
-        $this->assertStringContainsString('Fabric Administrator', (string) $accesoTenant?->observaciones);
+        $niveles = $accesoTenant?->nivelesAcceso->pluck('nombre')->all() ?? [];
+        $this->assertContains('Exchange Administrador', $niveles);
+        $this->assertContains('Fabric Administrator', $niveles);
+        $this->assertFalse(NivelAcceso::query()->whereIn('nombre', ['Adminstrador', 'Aministrador'])->exists());
 
         $this->assertTrue(
             RecursoVpn::query()->where('nombre_vpn', 'Capital + Safi (Producción)')->exists(),

@@ -39,6 +39,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call(EquiposSeeder::class);
         $this->call(CategoriaSoftwareSeeder::class);
+        $this->call(NivelAccesoSeeder::class);
         $this->call(InventarioAccesosSeeder::class);
     }
 }

@@ -31,18 +31,32 @@ return new class extends Migration
             $table->unique(['usuario_id', 'sitio_id']);
         });
 
+        // Catálogo de niveles de acceso a sistemas (Usuario, Administrador, Exchange Administrador…).
+        Schema::create('niveles_acceso', function (Blueprint $table) {
+            $table->id();
+            $table->string('nombre', 100)->unique();
+            $table->timestamps();
+        });
+
         Schema::create('accesos_sistemas', function (Blueprint $table) {
             $table->id();
             $table->foreignUuid('usuario_id')->constrained('users')->restrictOnDelete();
             $table->foreignId('id_sistema')->constrained('sistemas', 'id_sistema')->restrictOnDelete();
-            $table->string('usuario_sistema', 50);
-            $table->string('nivel_acceso', 100);
+            $table->string('usuario_sistema', 50)->nullable();
             $table->boolean('estado')->default(false);
-            $table->date('fecha_inicio');
+            $table->date('fecha_inicio')->nullable();
             $table->date('fecha_fin')->nullable();
             $table->text('observaciones')->nullable();
             $table->timestamps();
             $table->softDeletes();
+        });
+
+        // Un acceso puede tener varios niveles (por ejemplo, varios roles en el tenant de Microsoft).
+        Schema::create('acceso_sistema_nivel', function (Blueprint $table) {
+            $table->foreignId('acceso_sistema_id')->constrained('accesos_sistemas')->cascadeOnDelete();
+            $table->foreignId('nivel_acceso_id')->constrained('niveles_acceso')->restrictOnDelete();
+
+            $table->primary(['acceso_sistema_id', 'nivel_acceso_id']);
         });
 
         Schema::create('accesos_daza', function (Blueprint $table) {
@@ -160,7 +174,9 @@ return new class extends Migration
         Schema::dropIfExists('accesos_wifi');
         Schema::dropIfExists('software_excepciones');
         Schema::dropIfExists('accesos_daza');
+        Schema::dropIfExists('acceso_sistema_nivel');
         Schema::dropIfExists('accesos_sistemas');
+        Schema::dropIfExists('niveles_acceso');
         Schema::dropIfExists('accesos_sharepoint');
         Schema::dropIfExists('movimientos');
     }

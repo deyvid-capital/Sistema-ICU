@@ -65,10 +65,9 @@ class MovimientoFormularioPdfTest extends TestCase
         ]);
 
         $sistema = Sistema::factory()->create(['nombre_sistema' => 'Bflow']);
-        AccesoSistema::factory()->create([
+        AccesoSistema::factory()->conNiveles('Usuario')->create([
             'usuario_id' => $usuario->id,
             'id_sistema' => $sistema->id_sistema,
-            'nivel_acceso' => 'Usuario',
             'estado' => true,
         ]);
 
@@ -135,10 +134,9 @@ class MovimientoFormularioPdfTest extends TestCase
         ]);
 
         $sistema = Sistema::factory()->create(['nombre_sistema' => 'Bflow']);
-        AccesoSistema::factory()->create([
+        AccesoSistema::factory()->conNiveles('Usuario')->create([
             'usuario_id' => $usuario->id,
             'id_sistema' => $sistema->id_sistema,
-            'nivel_acceso' => 'Usuario',
             'estado' => true,
         ]);
         AccesoInternet::factory()->create(['usuario_id' => $usuario->id, 'estado' => true]);

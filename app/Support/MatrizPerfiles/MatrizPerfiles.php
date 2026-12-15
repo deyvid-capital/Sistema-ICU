@@ -174,6 +174,7 @@ class MatrizPerfiles
                 'softwareCargos.software.categoria',
                 'users.accesosSistemas' => $activa,
                 'users.accesosSistemas.sistema',
+                'users.accesosSistemas.nivelesAcceso',
                 'users.accesosSharepoint' => $activa,
                 'users.accesosSharepoint.sitio',
                 'users.accesosInternet' => $activa,
@@ -239,7 +240,7 @@ class MatrizPerfiles
     {
         $valores = [
             'sistemas' => $usuario->accesosSistemas
-                ->map(fn (AccesoSistema $acceso): ?string => $this->conNivel($acceso->sistema?->nombre_sistema, $acceso->nivel_acceso))
+                ->map(fn (AccesoSistema $acceso): ?string => $this->conNivel($acceso->sistema?->nombre_sistema, $acceso->niveles_texto))
                 ->all(),
             'sharepoint' => $usuario->accesosSharepoint
                 ->map(fn (AccesoSharepoint $acceso): ?string => $acceso->sitio?->nombre_sitio)

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Sistemas\RelationManagers;
 
+use App\Filament\Resources\AccesoSistemas\Schemas\AccesoSistemaForm;
 use App\Models\AccesoSistema;
 use App\Models\User;
 use App\Rules\NotTrashed;
@@ -47,15 +48,10 @@ class AccesosRelationManager extends RelationManager
                     ->rule(new NotTrashed(User::class)),
                 TextInput::make('usuario_sistema')
                     ->label('Usuario en el sistema')
-                    ->required()
                     ->maxLength(50),
-                TextInput::make('nivel_acceso')
-                    ->label('Nivel de acceso')
-                    ->required()
-                    ->maxLength(100),
+                AccesoSistemaForm::selectorDeNiveles(),
                 DatePicker::make('fecha_inicio')
                     ->label('Fecha de inicio')
-                    ->required()
                     ->default(now()),
                 DatePicker::make('fecha_fin')
                     ->label('Fecha de fin')
@@ -87,7 +83,7 @@ class AccesosRelationManager extends RelationManager
                     ->label('Usuario sistema')
                     ->searchable()
                     ->sortable(),
-                TextColumn::make('nivel_acceso')
+                TextColumn::make('nivelesAcceso.nombre')
                     ->label('Nivel')
                     ->badge()
                     ->color('info'),

@@ -30,6 +30,7 @@ return [
         'licencia' => 'licencia',
         'licencia usuario' => 'licencia de usuario',
         'acceso sistema' => 'acceso a sistema',
+        'nivel acceso' => 'nivel de acceso',
         'acceso internet' => 'acceso a internet',
         'acceso sharepoint' => 'acceso a SharePoint',
         'acceso virtual' => 'acceso a virtual',

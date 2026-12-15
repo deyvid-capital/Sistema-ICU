@@ -51,6 +51,7 @@ class MovimientoFormularioPdfData
             'usuario.area',
             'usuario.cargo',
             'usuario.accesosSistemas.sistema',
+            'usuario.accesosSistemas.nivelesAcceso',
             'usuario.accesosSharepoint.sitio',
             'usuario.accesosInternet',
             'usuario.accesosDaza',
@@ -192,7 +193,7 @@ class MovimientoFormularioPdfData
                             return null;
                         }
 
-                        $nivel = filled($acceso->nivel_acceso) ? ' - '.$acceso->nivel_acceso : '';
+                        $nivel = filled($acceso->niveles_texto) ? ' - '.$acceso->niveles_texto : '';
 
                         return $nombre.$nivel;
                     })

@@ -53,10 +53,13 @@ class AccesoSistemasTable
                     ->searchable()
                     ->sortable()
                     ->placeholder('—'),
-                TextColumn::make('nivel_acceso')
+                TextColumn::make('nivelesAcceso.nombre')
                     ->label('Nivel de acceso')
+                    ->badge()
+                    ->color('info')
+                    ->limitList(3)
+                    ->expandableLimitedList()
                     ->searchable()
-                    ->sortable()
                     ->placeholder('—'),
                 TextColumn::make('fecha_inicio')
                     ->label('Fecha de inicio')

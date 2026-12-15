@@ -249,7 +249,7 @@ class UserInfolist
                                                             ->label('Usuario en el sistema')
                                                             ->copyable()
                                                             ->placeholder('—'),
-                                                        TextEntry::make('nivel_acceso')
+                                                        TextEntry::make('nivelesAcceso.nombre')
                                                             ->label('Nivel de acceso')
                                                             ->badge()
                                                             ->color('gray')

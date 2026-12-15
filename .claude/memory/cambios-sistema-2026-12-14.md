@@ -49,6 +49,15 @@ Continúa [[cambios-sistema-2026-12-13]].
   - Breezy: `5eee2f7`. Apariencia: `7ac694b`.
   - Suite completa: 1158/1158 en verde.
 
+- **2026-12-15, Accesos a sistemas con varios niveles** (decisiones del usuario: varios niveles por acceso, una sola lista para todos los sistemas, solo en Sistemas; DAZA y Wi-Fi siguen igual):
+  - Migración raíz `2026_07_06_100005` (el usuario ya había puesto `usuario_sistema` y `fecha_inicio` como nullable): tabla `niveles_acceso` y pivote `acceso_sistema_nivel`. Se quitó la columna `nivel_acceso` de `accesos_sistemas`.
+  - Modelo `NivelAcceso` con factory, `NivelAccesoSeeder` (los 27 niveles del usuario, idempotente) y `NivelAccesoPolicy`. Grupo «Niveles de acceso» en `custom_permissions`.
+  - `AccesoSistema::nivelesAcceso()` y el accessor `niveles_texto` («A, B»), que usan la Matriz de perfiles, el PDF de movimientos y el informe de accesos.
+  - Formulario: `AccesoSistemaForm::selectorDeNiveles()` (CrudSelect múltiple, `dehydrated(false)` y `saveRelationshipsUsing` con sync). También lo usa el relation manager de Sistemas. Usuario del sistema, fecha de inicio y nivel son opcionales.
+  - `InventarioAccesosSeeder` guarda cada nivel del CSV en el catálogo (antes los unía en un texto de 100 caracteres y mandaba el resto a observaciones) y corrige «Adminstrador» y «Aministrador».
+  - Factory: `AccesoSistema::factory()->conNiveles('A', 'B')`. Test nuevo: `AccesoSistemaNivelesTest`.
+  - El usuario descartó las policies que `shield:generate` había reescrito (perdían los métodos de Seguridad). **Trampa:** nunca correr `shield:generate` sin `--ignore-existing-policies`.
+
 **Why:** constancia para el otro equipo del usuario.
 
 **How to apply:** tras `git pull` (sistema y los paquetes breezy, apariencia, shield y documentación), correr `vendor/bin/sail artisan migrate:fresh --seed` (borra los datos de prueba), `vendor/bin/sail artisan optimize:clear` y reiniciar el worker. Para dar el menú a un rol nuevo, marcar el grupo «Menú de usuario» en Roles y permisos.

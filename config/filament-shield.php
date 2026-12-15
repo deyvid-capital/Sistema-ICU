@@ -6,6 +6,7 @@ use App\Enums\PermisoMenuUsuario;
 use App\Enums\PermisoSeguridadUsuario;
 use App\Filament\Clusters\Informes\InformesCluster;
 use App\Filament\Pages\Dashboard;
+use App\Filament\Resources\AccesoSistemas\AccesoSistemaResource;
 use App\Filament\Resources\AccesoVirtuals\AccesoVirtualResource;
 use App\Filament\Resources\Areas\AreaResource;
 use App\Filament\Resources\Celulares\CelularResource;
@@ -359,6 +360,16 @@ return [
                 'RestoreAny:AccUdCompartida' => 'Restaurar unidades compartidas (en bloque)',
                 'ForceDelete:AccUdCompartida' => 'Eliminar unidades compartidas permanentemente',
                 'ForceDeleteAny:AccUdCompartida' => 'Eliminar unidades compartidas permanentemente (en bloque)',
+            ],
+        ],
+
+        'Niveles de acceso' => [
+            'description' => 'Se gestionan desde el selector «Nivel de acceso» del formulario de acceso a sistema.',
+            'entity' => AccesoSistemaResource::class,
+            'permissions' => [
+                'Create:NivelAcceso' => 'Crear niveles de acceso',
+                'Update:NivelAcceso' => 'Editar niveles de acceso',
+                'Delete:NivelAcceso' => 'Eliminar niveles de acceso',
             ],
         ],
 
