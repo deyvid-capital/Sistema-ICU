@@ -71,7 +71,7 @@ const pestana = (nombre) => async (page, guia) => {
 export default [
     { archivo: 'menu-de-usuario-01', ir: '/admin', pasos: abrirMenuDeUsuario },
     { archivo: 'mi-apariencia-01', ir: '/admin/mi-apariencia', resaltar: 'Guardar cambios' },
-    { archivo: 'roles-y-permisos-01', ir: ROLES, resaltar: 'Crear Rol' },
+    { archivo: 'roles-y-permisos-01', ir: ROLES, resaltar: 'Crear rol' },
     {
         archivo: 'crear-o-editar-rol-01',
         ir: ROLES,

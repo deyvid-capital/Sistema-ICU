@@ -11,11 +11,11 @@ Un **rol** es un conjunto de permisos: qué menús ve una persona y qué puede h
 1. Abre el menú de usuario y elige **Roles y permisos**.
 2. La tabla muestra cada rol con su **Nombre** y cuántos **Permisos** tiene.
 
-   ![Listado de roles con el botón Crear Rol](img/roles-y-permisos-01.webp)
+   ![Listado de roles con el botón Crear rol](img/roles-y-permisos-01.webp)
 
 Desde aquí puedes:
 
-- Crear un rol nuevo con **Crear Rol**.
+- Crear un rol nuevo con **Crear rol**.
 - Cambiar los permisos de un rol con **Editar**.
 - Eliminar un rol con **Borrar**.
 

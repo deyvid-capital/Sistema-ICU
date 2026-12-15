@@ -10,7 +10,7 @@ Al crear o editar un rol eliges sus permisos. Están agrupados según dónde los
 
 ## Paso a paso
 
-1. En **Roles y permisos**, pulsa **Crear Rol** o **Editar** en el rol que quieras cambiar.
+1. En **Roles y permisos**, pulsa **Crear rol** o **Editar** en el rol que quieras cambiar.
 2. Escribe el **Nombre** del rol. Deja **Guard** como está.
 3. Busca los permisos que necesitas:
    - **Buscar**: escribe parte del nombre de un módulo o de un permiso.

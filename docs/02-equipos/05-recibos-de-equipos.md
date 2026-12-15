@@ -18,7 +18,7 @@ Los recibos guardan el documento PDF de compra o conformidad asociado a **uno o 
 
    ![Botón Nuevo recibo de equipo](img/recibos-02.webp)
 
-2. Elige uno o varios **Equipos**, la **Fecha** y sube el **Documento Recibo** (solo PDF).
+2. Elige uno o varios **Equipos**, la **Fecha** y sube el **Documento del recibo** (solo PDF).
 3. Completa **Observaciones** si hace falta.
 4. Pulsa **Crear**.
 
@@ -34,4 +34,4 @@ Los recibos guardan el documento PDF de compra o conformidad asociado a **uno o 
 > Un mismo equipo **no puede estar en dos recibos** al mismo tiempo.
 
 > [!REGLA]
-> El campo **Documento Recibo** es obligatorio y solo acepta PDF.
+> El campo **Documento del recibo** es obligatorio y solo acepta PDF.
