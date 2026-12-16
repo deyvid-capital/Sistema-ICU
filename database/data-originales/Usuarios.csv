@@ -1,0 +1,79 @@
+﻿nombres;apellidos;carnet;email;telefono;id_area;id_cargo
+Jorge Julio Wálter;Quintanilla Nielsen;2338996 LP;jorge@capitalsafi.com;+591 69711132;1;1
+Eduardo Mauricio;Gabriel Arana Lema;1985973 LP;eduardo@capitalsafi.com;+591 69711130;2;2
+Kevin Joaquin;Barragán Hassenteufel;6149428 LP;joaquin@capitalsafi.com;+591 70648417;2;3
+Idra Valeria;Pennycook Rada;4770140 LP;idra@capitalsafi.com;+591 70561821;2;3
+Juan Carlos;Navarro Rossetti;2363053 LP;juancarlos@capitalsafi.com;+591 69711133;3;4
+Marco Geovanny;Vargas Henao;10266771 E;marco@capitalsafi.com;+591 77253219;3;5
+Martin Omar;Elguera Quintana;10788911 PER;omar@capitalsafi.com;+51 990000949;3;6
+Luz Adriana;Rocha Vargas;3447746 LP;adriana@capitalsafi.com;+591 77793335;3;7
+Oliver;Saavedra Farfan;6954684 LP;oliver@capitalsafi.com;+591 70515555;3;8
+Cristian Fernando;Duran Gonzales;6101910 LP;cristian@capitalsafi.com;+591 77751680;3;8
+Joel Manuel;Huancario Tupa;8327380 LP;joel@capitalsafi.com;+591 77519299;3;9
+José Mario;Alanoca Camberos;7089429 LP;jose@capitalsafi.com;+591 77238933;3;7
+Camila Belén;Zapata Ramírez;6983992 LP;camila@capitalsafi.com;+591 70153403;3;8
+Abigail;Hinojosa Urquiola;9862128 LP;abigail@capitalsafi.com;+591 77503962;3;8
+Josias Ariel;Condori Choque;7156214;josias@capitalsafi.com;+591 68760148;3;9
+Jorge Bismarck;Pinto Mollinedo;2298036 LP;bismarck@capitalsafi.com;+591 69711166;4;10
+Cecilia Erika Gaby;Ampuero Ledezma;3432266 LP;campuero@capitalsafi.com;+591 60615508;4;11
+Cecilia Elizabeth;Arandia Terán;4770031 LP;cecilia@capitalsafi.com;+591 77770867;4;12
+Joaquín Bojan;Sardán Matijasevic;6899416 LP;jsardan@capitalsafi.com;+591 75819064;4;13
+Natalia Cecilia;Quiroga Montes;8465531 LP;nquiroga@capitalsafi.com;+591 69719362;4;14
+Javier Orlando;Borda Román;3476334 LP;javier@capitalsafi.com;+591 77504713;5;15
+Teresa Andrea;Condori Beltrán;8409768 LP;tcondori@capitalsafi.com;+591 64065608;5;16
+Johsmard Nauffer;Guillen Ponce;7041218;johsmard@capitalsafi.com;+591 76598960;5;17
+René Gonzalo;Espinoza Tellería;3425452 LP;rene@capitalsafi.com;+591 78856446;5;18
+Raúl;Choque Usnayo;3418843 LP;raul@capitalsafi.com;+591 69936852;5;19
+Juan Marcelo;Carranza Hinojosa;6152823 LP;marcelo@capitalsafi.com;+591 72549469;5;20
+Durby Marioska;Toranzo Suárez;3323028 LP;durby@capitalsafi.com;+591 78844565;6;21
+Alvaro;Gonzales Silva;4840380 LP;alvaro@capitalsafi.com;+591 68039515;6;22
+Luz Jhoselin;Lima Huampo;9160520 LP;luz@capitalsafi.com;+591 65545768;6;23
+Pamela;Carranza Porras;4075507 ORURO;pamela@capitalsafi.com;+591 72494253;7;24
+Claudia Andrea;Veron Carranza;6851614 LP;claudia@capitalsafi.com;+591 79630448;7;25
+Patricia Susana;Rivera Quezada;4825005 LP;patricia@capitalsafi.com;+591 72051491;7;26
+Diego Adrian;Ramírez Niño de Guzmán;3428668 LP;diego@capitalsafi.com;+591 76777222;8;27
+Pablo Andres Benavidez;Lopez Villamil;4758821 LP;pablo@capitalsafi.com;+591 70590109;8;28
+Fidel Gustavo;Vera Mena;2367803 LP;fidel@capitalsafi.com;+591 77579931;9;29
+Vladimir Adalid;Calderón Sarmiento;8347375 LP;vladimir@capitalsafi.com;+591 77524188;9;30
+Wolfram Andres;Pablo Humiri;8483589 LP;wolfram@capitalsafi.com;+591 77543868;9;31
+Deyvid Alberto;Paredes Ramos;13280315 LP;deyvid@capitalsafi.com;+591 69775767;9;32
+Diego Mauricio;Antelo Quintanilla;3384806 SCR;dantelo@capitalsafi.com;+591 69199203;1;33
+Fernandon Felix;Quinteros Arce;2331645;fquinteros@capitalsafi.com;+591 78841197;10;34
+Javier Fernando Andres;Guardia Sanchez;331549;jguardia@capitalsafi.com;+591 77579931;10;35
+Luis Fernando;Neri Zalles;2362354;fneri@capitalsafi.com;+591 65145081;10;35
+Liza Ninoska;Mendoza Arancibia;2614328;lmendoza@capitalsafi.com;+591 65151466;10;35
+Kurt Manfred;Jurgensen Flores;474252;kjurgensen@capitalsafi.com;+591 76202600;10;35
+James Michael;Johnson;13725952 SCR;james@capitalsafi.com;+591 72100701;10;35
+David;Vernaza;;dvernaza@capitalsafi.com;;-;36
+Boris Gerson;Ampuero Ledezma;3373842;bamusquivar@lbc.bo;+591 7065382;11;37
+Marco;Ridolfi;E-4861842;mridolfi@capitalsafi.com;+591 72117888;1;39
+Ruben Angel;Montenegro Lée;10314652 PER;ruben@capitalsafi.com;+51 993471655;2;40
+Valeria;Lora Gonzales;6961775 LP;vlora@capitalsafi.com;+591 76583521;3;42
+Daniela Andrea;Iporre Bustamente;6852686 LP;daniela@capitalsafi.com;+591 78780221;3;8
+Ana Orfilia;Campero Rullier;6136448 LP;ana@capitalsafi.com;+591 73017102;3;43
+Alejandra Gisell;Vargas Rivera;12895519 LP;avargas@capitalsafi.com;+591 71280944;3;42
+Andrea;Bilbao Cano;12452750 LP;andrea@capitalsafi.com;+591 60167282;3;8
+Carla Estefanía;Chávez Narváez;8359880 LP;echavez@capitalsafi.com;+591 73258621;3;8
+Rodolfo Sebastián;Gonzales Gutiérrez;5995964 LP;rodolfo@capitalsafi.com;+591 65177656;3;9
+Ximena Alejandra;Mendez Rivero;12734842 LP;alejandra@capitalsafi.com;+591 62360477;3;44
+Luciana Xaviera;Rivero Marañon;4937927 LP;luciana@capitalsafi.com;+591 70535005;3;44
+Joaquin;Alcoreza Careaga;6960622 LP;jalcoreza@capitalsafi.com;+1 786 966-8210;3;42
+Wanda Shanik;Flores Hilari;;shanik@capitalsafi.com;+591 65561034;3;42
+Valeria Isabel;Aliaga Gomez;6164227 LP;valeria@capitalsafi.com;+591 76764338;3;8
+Wara Carolina;Fabiani Miranda;4952578 LP;wara@capitalsafi.com;+591 69792746;3;45
+Micaela Belen;Navarro Molina;9868399 LP;micaela@capitalsafi.com;+591 65692822;4;46
+Denise Anabel;Achata Flores;8440178 LP;denise@capitalsafi.com;+591 70690404;4;13
+Miriam;Araja Quispe;6992985 LP;miriam@capitalsafi.com;+591 69771703;5;50
+Leonardo;Mendez Iporre;6841648 LP;leonardo@capitalsafi.com;;5;51
+Jhoselyn Pamela;Limachi Gutiérrez;6959700 LP;jhoselyn@capitalsafi.com;+591 71238027;6;22
+Milenka Mariel;Enriquez De la Torre;3409474 LP;milenka@capitalsafi.com;+591 67082766;7;26
+Carlos Matias;Cavero Arismendi;6973506 LP;matias@capitalsafi.com;+591 72536484;7;26
+Clivia Nieves;Castro Meneces;6874532 LP;clivia@capitalsafi.com;+591 72512997;7;25
+Ximena Patricia;Santillan Butron;4811544 LP;ximena@capitalsafi.com;+591 72038119;7;53
+Andoni Estefano;Collao Soriano;4910275 LP;andoni@capitalsafi.com;+591 67197791;9;31
+Jose Guillermo;Urquizo Unzueta;3489657 LP;guillermo@capitalsafi.com;+591 70400452;9;55
+Luisa Marcela Julia;Cabrerizo Uzin;2312285;lmcabrerizo@gmail.com;+591 71224872;12;56
+Victor Daniel;Moncada Ossorio;2378355;danielvmoncada@gmail.com;+591 69766641;12;56
+Anjhelo;Melendres Sillerico;;anjhelo@example.com;;13;57
+Franz Rodolfo;Carvajal Barrera;;franz@example.com;;14;58
+Abimael Jhonatan;Machicao Jimenez;;abimael@example.com;;13;59

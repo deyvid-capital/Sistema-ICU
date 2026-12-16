@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Areas\RelationManagers;
 use App\Models\Cargo;
 use App\Models\Software;
 use App\Models\SoftwareCargo;
+use App\Rules\NombreUnicoSinMayusculas;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
@@ -21,6 +22,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -45,7 +47,13 @@ class CargosRelationManager extends RelationManager
                     ->label('Cargo')
                     ->required()
                     ->maxLength(150)
-                    ->unique(Cargo::class, 'cargo', ignoreRecord: true),
+                    ->rule(fn (?Model $record): NombreUnicoSinMayusculas => new NombreUnicoSinMayusculas(
+                        Cargo::class,
+                        'cargo',
+                        'Ya existe un cargo con este nombre en esta área.',
+                        $record?->getKey(),
+                        ['area_id' => $this->getOwnerRecord()->getKey()],
+                    )),
                 Textarea::make('descripcion')
                     ->label('Descripción')
                     ->columnSpanFull(),

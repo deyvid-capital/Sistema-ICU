@@ -19,6 +19,7 @@ use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
+use Livewire\Component;
 
 class UserForm
 {
@@ -169,11 +170,12 @@ class UserForm
                 ->prefixIcon(Heroicon::OutlinedBriefcase)
                 ->required()
                 ->maxLength(150)
-                ->rule(fn (?Model $record): NombreUnicoSinMayusculas => new NombreUnicoSinMayusculas(
+                ->rule(fn (?Model $record, Component $livewire): NombreUnicoSinMayusculas => new NombreUnicoSinMayusculas(
                     Cargo::class,
                     'cargo',
-                    'Ya existe un cargo con este nombre.',
+                    'Ya existe un cargo con este nombre en esta área.',
                     $record?->getKey(),
+                    ['area_id' => $record instanceof Cargo ? $record->area_id : data_get($livewire, 'data.id_area')],
                 ))
                 ->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? trim($state) : null)
                 ->autocomplete(false),

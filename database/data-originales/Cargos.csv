@@ -1,0 +1,60 @@
+﻿id_cargo;area_id;cargo
+1;1;Gerente General
+2;2;Asesor Legal
+3;2;Asistente Legal
+4;3;Vicepresidente de Inversiones Alternativas
+5;3;Consultor Externo
+6;3;Andean Region Relationship Officer
+7;3;Subgerente de Inversiones Alternativas
+8;3;Analista de Inversiones Alternativas
+9;3;Consultor de Inversiones Alternativas
+10;4;Gerente de Inversiones Bursátiles
+11;4;Administrador de Fondos de Inversión
+12;4;Oficial de Sostenibilidad e Impacto
+13;4;Analista de Inversiones Bursátiles
+14;4;Consultor
+15;5;Gerente de Administración y Finanzas
+16;5;Contadora
+17;5;Analista de Contabilidad
+18;5;Asistente Administrativo
+19;5;Asistente de Oficina
+20;5;Encargado Temporal de Mensajeria
+21;6;Auditor Interno
+22;6;Auditor Senior
+23;6;Asistente de Auditoria
+24;7;Subgerente de Unidad de Gestión de Riesgos
+25;7;Analista de Riesgos
+26;7;Analista de Cumplimiento
+27;8;Gerente de Marketing
+28;8;Consultor
+29;9;Subgerente de Tecnología de la Información
+30;9;Oficial de Infraestructura
+31;9;Oficial de Integración Tecnológica
+32;9;Pasante IT
+33;1;Gerente de Estrategia
+34;10;Sindico
+35;10;Directorio
+36;-;Consultor
+37;11;Miembro Independiente Comité de Auditoría Interna
+38;1;Consultor Externo
+39;1;CTO
+40;2;Consultor Externo
+41;3;Oficial de Gestión de Programas
+42;3;Pasante de Inversiones Alternativas
+43;3;Consultor PMO
+44;3;Pasante PMO
+45;3;Analista de Negocios junior
+46;4;Pasante Inversiones Bursatiles
+47;4;Consultor Inversiones Bursátiles
+48;4;Consultor de Investigación & Analisis
+49;5;Consultor de Contabilidad
+50;5;Consultor Contable
+51;5;Pasante Administración y Finanzas
+52;7;Consultor UIF
+53;7;Responsable de la Unidad de Gestion de Riesgos
+54;9;Consultor de TI
+55;9;Gerente de TI
+56;12;Comite de Auditoria
+57;13;Especialista en Seguridad Ofensiva
+58;14;Representante Legal
+59;13;Pentester

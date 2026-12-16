@@ -18,9 +18,12 @@ return new class extends Migration
         Schema::create('cargos', function (Blueprint $table) {
             $table->id('id_cargo');
             $table->foreignId('area_id')->nullable()->constrained('areas', 'id_area')->restrictOnDelete();
-            $table->string('cargo', 150)->unique();
+            $table->string('cargo', 150);
             $table->text('descripcion')->nullable();
             $table->timestamps();
+
+            // El mismo nombre puede existir en áreas distintas («Consultor» en Marketing y en Inversiones).
+            $table->unique(['area_id', 'cargo']);
         });
     }
 

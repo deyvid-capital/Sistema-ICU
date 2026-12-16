@@ -68,6 +68,33 @@ class UserAreaCargoCrudSelectTest extends TestCase
         $this->assertSame(1, Area::query()->whereRaw('lower(area) = ?', ['contabilidad'])->count());
     }
 
+    public function test_el_mismo_cargo_puede_existir_en_otra_area(): void
+    {
+        $marketing = Area::factory()->create();
+        $inversiones = Area::factory()->create();
+        Cargo::factory()->create(['area_id' => $marketing->id_area, 'cargo' => 'Consultor']);
+
+        Livewire::test(CreateUser::class)
+            ->fillForm(['id_area' => (string) $inversiones->id_area])
+            ->callAction(TestAction::make('createOption')->schemaComponent('id_cargo'), data: ['cargo' => 'Consultor'])
+            ->assertHasNoActionErrors();
+
+        $this->assertSame(2, Cargo::query()->where('cargo', 'Consultor')->count());
+    }
+
+    public function test_no_repite_un_cargo_dentro_de_la_misma_area(): void
+    {
+        $area = Area::factory()->create();
+        Cargo::factory()->create(['area_id' => $area->id_area, 'cargo' => 'Consultor']);
+
+        Livewire::test(CreateUser::class)
+            ->fillForm(['id_area' => (string) $area->id_area])
+            ->callAction(TestAction::make('createOption')->schemaComponent('id_cargo'), data: ['cargo' => 'CONSULTOR'])
+            ->assertHasActionErrors(['cargo']);
+
+        $this->assertSame(1, Cargo::query()->whereRaw('lower(cargo) = ?', ['consultor'])->count());
+    }
+
     public function test_editar_un_area_cambia_su_nombre(): void
     {
         $area = Area::factory()->create(['area' => 'Sistemas']);

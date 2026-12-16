@@ -11,6 +11,9 @@ use Illuminate\Database\Eloquent\Model;
  * espacios a los lados («VM-01» y « vm-01 » son el mismo). El índice único de
  * la base solo rechaza el nombre idéntico; la comparación sin mayúsculas es
  * de esta regla.
+ *
+ * `$dentroDe` limita la comparación (por ejemplo `['area_id' => 3]`: el cargo
+ * solo no puede repetirse dentro de su área).
  */
 class NombreUnicoSinMayusculas implements ValidationRule
 {
@@ -22,6 +25,7 @@ class NombreUnicoSinMayusculas implements ValidationRule
         public string $columna,
         public string $mensaje,
         public mixed $ignorarId = null,
+        public array $dentroDe = [],
     ) {}
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
@@ -33,6 +37,7 @@ class NombreUnicoSinMayusculas implements ValidationRule
         $existe = $this->modelo::query()
             ->whereRaw("lower({$this->columna}) = ?", [mb_strtolower(trim((string) $value))])
             ->when(filled($this->ignorarId), fn ($query) => $query->whereKeyNot($this->ignorarId))
+            ->where($this->dentroDe)
             ->exists();
 
         if ($existe) {

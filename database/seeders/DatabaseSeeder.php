@@ -16,7 +16,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call(CatalogoPersonalSeeder::class);
+        // Migración por pasos desde database/data-originales. Paso 1: personal.
+        $this->call(MigracionPersonalSeeder::class);
 
         $adminCargo = Cargo::query()->where('cargo', 'Pasante IT')->first()
             ?? Cargo::query()->first();
@@ -37,9 +38,10 @@ class DatabaseSeeder extends Seeder
         // Roles/permisos y asignación de super_admin al admin (después de crearlo).
         $this->call(RolesPermissionsSeeder::class);
 
-        $this->call(EquiposSeeder::class);
         $this->call(CategoriaSoftwareSeeder::class);
         $this->call(NivelAccesoSeeder::class);
-        $this->call(InventarioAccesosSeeder::class);
+
+        // Pendientes de migrar desde data-originales (se agregan paso a paso):
+        // equipos, accesos, software, asignaciones, entregas y recepciones.
     }
 }
