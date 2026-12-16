@@ -48,7 +48,7 @@ class DatabaseSeeder extends Seeder
         // unidades compartidas, Azure AD y DAZA). Los niveles salen del CSV.
         $this->call(MigracionAccesosSeeder::class);
 
-        // Pendientes de migrar desde data-originales (se agregan paso a paso):
-        // equipos, cargadores, asignaciones, entregas y recepciones.
+        // Paso 4: hardware, equipos, cargadores y entregas/recepciones de equipos.
+        $this->call(MigracionEquiposSeeder::class);
     }
 }

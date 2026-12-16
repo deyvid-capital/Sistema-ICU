@@ -1,0 +1,69 @@
+﻿service_tag;modelo_id;microprocesador_id;disco_duro;ram_id;gpu_id;recibo_equipo_id;proveedor;inicio_garantia;venc_garantia;nombre_equipo;bloqueo_bios;so;licencia_so;etiquetado;usuario_admin;litigation_hold;bitlocker;estado;observaciones
+335311353;1;1;SSD 500 GB;1;1;;;2021-07-21;;BOCSGG01;No;Windows 11 Pro;N4QR6-8QFVH-Y3JC6-98C2T-C9XTQ;;Si;;;asignado;
+4XJS2J4;2;2;SSD 1TB;2;2;;Coacom;2026-05-04;2029-05-04;BOCSLEG02;Si;Windows 11 Pro;YN33G-CMW87-7G9XM-XB8M7-CYVJ6;Si;Si;;;asignado;
+91BW6S3;3;3;SSD 500 GB;3;3;;Coacom;2023-05-02;2026-04-01;BOCSLEG04;Si;Windows 11 Pro;GFTPM-Y9NKP-XM8CQ-FR9HX-M99CT;Si;Si;;;asignado;
+J2XC8G3;4;4;SSD 1 TB;4;3;;Creativo;2021-11-18;2026-11-17;BOCSLEG01;Si;Windows 11 Pro;3TJGF-PNTGC-3G9Q2-WWK9V-CYT6P;Si;Si;;;asignado;
+HWJS2J4;2;2;SSD 1TB;2;2;;Coacom;2026-05-04;2029-05-04;BOCSIA01;Si;Windows 11 Pro;4GNJ6-VMFJ9-XD4GF-WYPTT-XQB6G;Si;Si;;;asignado;
+8Z7B8G3;4;4;SSD 1 TB;4;3;;Creativo;2021-11-18;2026-11-17;BOCSIA09;Si;Windows 11 Pro;BKNVX-9JCFX-T2RKJ-637MY-RC2KC;Si;Si;;;asignado;
+87N1Z93;5;5;SSD 460 GB;5;4;;Coacom;2021-06-14;2024-05-02;BOCSIA07;Si;Windows 11 Pro;W7TGF-N8GXQ-8MV3M-V34PJ-J8CMP;Si;Si;;;asignado;"Hacer revisar la Bateria No dura mucho. | La carcasa del equipo fue reemplada y ahora tiene este Service tag ""6WY7N93"" | Cambio de bateria"
+61BW6S3;3;3;SSD 500 GB;3;3;;Coacom;2023-05-02;2026-04-01;BOCSIA06;Si;Windows 11 Pro;7H8N2-C9M3Y-MMWGD-6867G-GMVJ6;Si;Si;;;asignado;
+FJV33B3;6;6;SSD 500 GB;3;5;;Coacom;2022-03-18;2025-03-16;BOCSIA08;Si;Windows 11 Pro;9NWGW-92M92-JT3QW-PF6Q8-CPQGP;Si;Si;;;asignado;"Cargador Dañado: HA65NM190
+Serial: CN-0WMDHR-CH200-155-01U6-A02"
+F8PNW94;2;2;SSD 1 TB;2;2;;Coacom;2025-08-21;2028-08-22;BOCSIA02;Si;Windows 11 Pro;NT2K8-QRVJM-VWWRD-8443Q-MDXCT;Si;Si;;;asignado;
+62BW6S3;3;3;SSD 500 GB;3;3;;Coacom;2023-05-02;2026-04-01;BOCSIA03;Si;Windows 11 Pro;RN3QP-4W8HW-MDJ4F-K4QQ4-BY6PT;Si;Si;;;asignado;
+44BW6S3;3;3;SSD 500 GB;3;3;;Coacom;2023-05-02;2026-04-01;BOCSIA04;Si;Windows 11 Pro;TVKNR-8WCJF-XVTV8-RPC4G-3V3H2;Si;Si;;;asignado;"Cargador Dañado antiguo: CN-0T3JDJ-CH200-27F-03QH-A00 
+Fecha Nueva Asignacion :2026-11-12"
+9XWPKP2;7;7;SSD 500 GB;6;6;;Coacom;2018-09-12;2021-06-16;BOCSIA05;;Windows 11 Pro;NK36W-6GXM3-VVJGP-PXCCP-GQ722;Si;Si;;;asignado;esta optimo para los pasantes.
+79PNW94;2;2;SSD 1 TB;2;2;;Coacom;2025-08-21;2026-01-27;BOCSIB01;Si;Windows 11 Pro;JNGVV-JPDG7-X4693-GR6QD-49C2T;Si;Si;;;asignado;
+B1BW6S3;3;3;SSD 500 GB;3;3;;Coacom;2023-05-02;2026-04-01;BOCSIB02;Si;Windows 11 Pro;NPK83-7K433-2Q9TP-J6G4D-FM6PT;Si;Si;;;asignado;
+H64M72WH9D;8;8;SSD 256 GB;7;;;Apple;2026-09-25;;;;Windows 11 Pro;;;;;;asignado;
+H8PNW94;2;2;SSD 1 TB;2;2;;Coacom;2025-08-21;2028-08-22;BOCSIB04;Si;Windows 11 Pro;QND2H-M88QW-KWXWK-9FDXV-6XX86;Si;Si;;;asignado;
+D2BW6S3;3;3;SSD 500 GB;3;3;;Coacom;2023-05-02;2026-04-01;BOCSIB03;Si;Windows 11 Pro;476K9-N3KYR-C9J99-X63TV-9BVJ6;Si;Si;;;asignado;
+9DPQ2B3;6;6;SSD 500 GB;3;5;;OutlLine;2021-10-01;2024-09-30;BOCSIB07;Si;Windows 11 Pro;PGQNR-H2PBY-MBJTG-C6232-GQ722;Si;Si;;;asignado;"Cargador dañado : 
+Modelo: DA65NM190S53 
+Serial:CN-0FTTTJ-DES00-14U-C6CB-A01
+Una tecla de Natalia se movia la de alado de el enter "" * "" se mueve medio raro"
+CXJS2J4;2;2;SSD 1TB;2;2;;Coacom;2026-05-04;2029-05-04;BOCSADM07;Si;Windows 11 Pro;;Si;Si;;;asignado;
+HN6Q733;9;9;SSD 1 TB;5;7;;Coacom;2020-06-05;2023-06-04;;;Windows 11 Pro;HQPGN-T32PR-8JFX8-FF8PJ-QDBP2;Si;;;;asignado;Cambio de bateria y hacer que revise disipador. | Cambio de bateria y mantenimiento
+49PNW94;2;2;SSD 1 TB;2;2;;Coacom;2025-08-21;2028-08-22;BOCSADM05;Si;Windows 11 Pro;NM3XD-889GF-CM92X-26HKW-XW3W6;Si;Si;;;asignado;
+8VCSQ73;10;10;SSD 480 GB;5;3;;Coacom;2021-02-17;2024-02-12;BOCSADM06;Si;Windows 11 Pro;4VJ7J-RNPXT-4TM96-C77C4-K4R9C;Si;Si;;;asignado;
+82FFM53;4;4;SSD 1 TB;4;8;;Coacom;2020-10-15;2023-10-14;BOCSADM02;Si;Windows 11 Pro;N3J4G-YX46Y-7HTGW-X6VRW-JFG6P;Si;Si;;;asignado;
+7X7XQ73;10;10;SSD 480 GB;8;3;;Coacom;2021-02-17;2024-02-12;BOCSADM04;Si;Windows 11 Pro;YKVNW-7PGKK-HRTT3-786M2-JB49C;Si;Si;;;asignado;
+5MV33B3;6;6;SSD 500 GB;3;5;;Coacom;2022-03-18;2025-03-16;BOCSADM03;Si;Windows 11 Pro;NKTDF-XY79W-F4PKX-8GKJK-GJF9C;Si;Si;;;asignado;En la esquina superior de la parte de atras esta dañado , en pedazo esta roto de la tapa.
+2MV33B3;6;6;SSD 500 GB;3;5;;Coacom;2022-03-18;2025-03-16;BOCSAUD01;Si;Windows 11 Pro;VN8TW-TCGYW-6C4B9-JYT6C-6JF9C;Si;Si;;;asignado;
+3WJS2J4;2;2;SSD 1TB;2;2;;Coacom;2026-05-04;2029-05-04;BOCSAUD04;Si;Windows 11 Pro;QYFNM-6FBWD-8QCQ3-QYKWW-F3K86;Si;Si;;;asignado;
+72BW6S3;3;3;SSD 500 GB;3;3;;Coacom;2023-05-02;2026-04-01;BOCSAUD03;Si;Windows 11 Pro;V9NCK-PPTYH-6JKRH-2TD8H-CYVJ6;Si;Si;;;asignado;
+GXJS2J4;2;2;SSD 1TB;2;2;;Coacom;2026-05-04;2029-05-04;BOCSUGR04;Si;Windows 11 Pro;CWPKN-3PM8D-PFXBY-VP78K-QV7J6;Si;Si;;;asignado;
+4PV33B3;6;6;SSD 500 GB;3;5;;Coacom;2022-03-18;2025-03-16;BOCSUGR02;Si;Windows 11 Pro;N6PVR-QYXHP-JYXCF-JQKF3-MDTBP;Si;Si;;;asignado;"Cargador Dañado Antiguo: HA65NM190
+Serial: CN-0WNDHR-CH200-155-01UZ-A02
+Fecha= ---
+Cargador 2 Dañado : CN-0M0H25-CH200-035-06WP-A02
+Fecha Nueva Entrega=2026-11-18
+"
+D96VQV2;11;11;SSD 500 GB;5;9;;Coacom;2020-07-02;2023-06-06;BOCSUGR03;Si;Windows 11 Pro;396PN-XPVKF-4M2PB-JCWW4-844C2;Si;Si;;;asignado;el equipo esta con problemas de rendimiento y bateria | Se cambiara el equipo y colocar el presupuesto | Cambio de bateria y mantenimiento
+4LV33B3;6;6;SSD 500 GB;3;5;;Coacom;2022-03-18;2025-03-16;BOCSMKT01;Si;Windows 11 Pro;R3RNK-D688X-GWFGK-BFYMB-PR4C2;;Si;;;asignado;
+F2DF0JK3X3;8;8;SSD 256 GB;7;;;Apple;2026-09-25;;;;Windows 11 Pro;;;;;;asignado;
+51QT3M4;2;2;SSD 500 GB;2;2;;Coacom;2026-12-07;2029-12-07;BOCSGG02;;Windows 11 Pro;VJ6N6-K9KR3-94MB2-4DH9H-GCQW6;Si;;;;asignado;
+6RYDM53;4;4;SSD 1 TB;4;8;;Coacom;2020-11-24;2023-11-24;;Si;Windows 11 Pro;QW8FC-6TNHC-4VJH4-72J98-BWRC2;Si;Si;;;asignado;
+BNV33B3;6;6;SSD 500 GB;3;5;;Coacom;2022-03-18;2025-03-16;;;Windows 11 Pro;XN2D7-D3YRW-FCGYP-H4J83-XHJXC;Si;;;;uso tecnico;Lo tiene Fidel Vera para testeo y pruebas.
+8ZV31X2;12;12;SSD 1 TB;9;9;;Creativo;2019-09-24;2022-09-24;;;Windows 11 Pro;CRNT3-X3C49-FBHFQ-PFR2H-HXH4C;;;;;asignado;
+G9KF593;4;4;SSD 1 TB;4;8;;Coacom;2021-02-17;2024-02-12;BOCSTADM04;Si;Windows 11 Pro;3TJGF-PNTGC-3G9Q2-WWK9V-CYT6P;Si;Si;;;asignado;
+J8PNW94;2;2;SSD 1 TB;2;2;;Coacom;2025-08-21;2028-08-22;BOCSTADM03;;Windows 11 Pro;;Si;;;;asignado;
+39PNW94;2;2;SSD 1 TB;2;2;;Coacom;2025-08-21;2028-08-22;BOCSTADM02;Si;Windows 11 Pro;N3K92-XW4RY-6P29T-32H44-PPQW6;Si;Si;;;asignado;
+67QQ2B3;6;6;SSD 500 GB;10;5;;OutlLine;2021-10-01;2024-09-30;BOCSTADM01;Si;Windows 11 Pro;KNKF9-WKMMG-G4VRM-FJMXM-RC2KC;Si;Si;;;asignado;"Hacer cambio de teclado no se ven las teclas por desgaste de uso y la carcasa tambien. | Cargador Dañado: SM65CL-01 - se le aumento memoria ram una de 26 ""16 Gb (DDR4 - 2667Mhz)"" del equipo - JHF71X2- la memoria orginal de este equipo es de - 16 Gb (DDR4 - 2933Mhz) - | Cambio de Teclado"
+DLKHKP2;7;7;SSD 500 GB;8;6;;Coacom;2018-09-12;2021-06-16;BOCS-ETH01;;Windows 11 Pro;D3N7C-X8XCJ-HHBJY-Q394J-RX8XC;Si;;;;uso tecnico;Hacer arreglar la bateria. | Cambio de bateria
+FB3BMW2;13;13;SSD 500 GB;6;10;;Coacom;2020-05-04;2023-05-05;BOCSLIP;;Windows 11 Pro;3VQPP-YTNDC-Y38JP-J6FHK-WTYP2;Si;;;;uso tecnico;
+C6D4XX8C;14;14;HD 500 GB;11;11;;;2011-01-12;;;;Windows 11 Pro;;;;;;uso tecnico;
+HB3BMW2;13;13;SSD 500 GB;6;10;;Coacom;2020-05-04;2023-05-05;BOCSIA10;;Windows 11 Pro;Q6V4N-FJ338-V3M4G-YY82Q-M7V22;Si;;;;resguardo;ultima asignacion valeria lora
+J8DHKP2;7;7;SSD 500;6;6;;Coacom;2018-09-12;2021-06-16;BOCSTADM05;;Windows 11 Pro;NQ2RM-24M8J-TY8WT-KDCXV-2R4C2;Si;;;;baja temporal;se tiene que revisar la tarjeta madre , tarda en prendes se tiene que apagar y prender hasta que reacciones , tambien la bateria esta mal | se le reemplazo de disco 1TB HD a 500 SSD, del service tag , DB3BMW2 ,asi tambien se le aumento la RAM del mismo ST. | No va
+8NV33B3;6;6;SSD 500 GB;3;5;;Coacom;2022-03-18;2025-03-16;;;Windows 11 Pro;F9Y88-TQNWD-2FXJ3-PDVVV-8HV22;Si;;;;en mantenimiento;"Hacer arreglar el teclado y carcasa por desacate de uso. | Se reemplazó el cargador del equipo debido a que se quemó. El número de serie de la unidad afectada es: ""CN-0WMDHR-CH200-14U-DD5D-A02."" | Cambio de Teclado"
+JB3BMW2;13;13;HD 1 TB;8;10;;Coacom;2020-05-04;2023-05-05;;;Windows 11 Pro;JYPT4-NH6DQ-99RC8-79GWC-76DGP;Si;;;;resguardo;Deposito porque tiene HDD y son antiguas ademas de la bateria no dura mucho.
+7B3BMW2;13;13;HD 1 TB;8;10;;Coacom;2020-05-04;2023-05-05;;;Windows 11 Pro;X3YYB-NBCFF-VPY62-434GH-T3BP2;Si;;;;resguardo;Deposito porque tiene HDD y son antiguas ademas de la bateria no dura mucho.
+FZWPKP2;7;7;SSD 1 TB;6;10;;Coacom;2018-09-12;2021-06-16;BOCSIB05;;Windows 11 Pro;KYXC8-3N6VB-B7233-7HRJ4-BY49C;Si;;;;baja temporal;Hacer Cambiar la Bateria del equipo.no dura mucho y se apaga.
+2F43Z93;5;5;SSD 460 GB;5;4;;Coacom;2021-07-09;2024-05-02;BOCSADM12;;Windows 11 Pro;FF6JG-WNWTP-2VCJK-23W7P-KW3GP;Si;;;;en mantenimiento;Hacer arreglar el sujetador de Etthernet y un diagnostico especifico para detertar algun problema. | Sujetador de la entrada RJ45 daíada | Cambier la carcasa por el RJ 45 y Mantenimieto
+5XDT0Z2;9;9;SSD 1 TB;5;7;;Coacom;2020-02-06;2023-02-05;BOCSLEG03;;Windows 11 Pro;V86P6-NCM2C-9FWT2-KYX66-BP2KC;Si;;;;en mantenimiento;Hacer revisar el disipador calienta mucho. | Revision de disipador (Calienta mucho)
+DB3BMW2;13;13;HD 1TB;6;10;;Coacom;2020-05-04;2023-05-05;;;Windows 11 Pro;KV4WN-7YKR7-FRT4T-F3WJJ-PKCKC;Si;;;;baja temporal;daño en bisadra se le cambio de SSD a HD si se le quito 1 ram de 8gb.
+98DHKP2;7;7;HD 1 TB;8;6;;Coacom;2019-02-18;2021-06-16;;;Windows 11 Pro;JF96N-XQ7HY-3DK3M-84GM4-3DBP2;Si;;;;baja temporal;no funciona el equipo , trata de reaccionar y se apaga (pantalla negra
+JHF71X2;12;12;SSD 500 GB;5;9;;Creativo;2019-09-24;2022-09-27;Cont06;;Windows 11 Pro;2YPNB-QQX4G-VWFCQ-DFXDK-9HJXC;Si;;;;baja temporal;hacer revisar la tarjeta madre muere con uchos procesos. | bateria en mal estado , falla en tarjeta madre se apaga con muchos procesos- la ram de equipo fue cambiada a el service tag de 67QQ2B3 = 2600
+15F41X2;12;12;SSD 1 TB;5;9;;Creativo;2019-09-24;2022-09-24;BOCSIB06;;Windows 11 Pro;7TTCH-NQH4X-9KRT3-WHCQ6-C9XTP;Si;;;;en mantenimiento;"Equipo de natalia hacer revisar hace corte y no enciende ademas que la bateria no dura mucho. | Cargador Dañado: modelo: LA130PM190 serial CN-063P9N-LOC00-94D-37E7-A01
+El equipo no se pudo volver a encender. | Revision de l equipo y cambio de Bateria"

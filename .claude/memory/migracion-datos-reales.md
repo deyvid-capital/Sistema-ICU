@@ -36,10 +36,26 @@ El usuario migra los datos reales **paso a paso con seeders**, solo desde `datab
 - **Pendiente:** el nivel de DAZA en el CSV es «Usuario», que no está entre las opciones del formulario (Usuario Estándar, Administrador…). Al editar, el campo aparece vacío.
 - Trait común `Concerns\MigraDatosReales`: carpeta data-originales, `booleano`, `catalogoConIds` (upsert con ids del CSV y secuencia), `usuarioDe` y `reportarAvisos`.
 
+**Paso 4, equipos** (`MigracionEquiposSeeder`, 2026-12-16): catálogos de hardware, equipos, cargadores con su equipo, y asignaciones, entregas y recepciones de equipos.
+- Escribe directo, sin `GestorAsignaciones`, porque la historia ya viene completa con números. El contador (`FormularioEquipoNumeroGenerator`) sigue desde el mayor: 043-2026 para entregas y 035-2026 para recepciones.
+- Nuevo estado `EstadoEquipo::UsoTecnico` ('uso tecnico'), pedido del usuario. Como cualquier estado distinto de «sin asignar» o «asignado», bloquea las entregas.
+- `gpu_id` es nullable (migración raíz, `EquipoForm` con `obligatorio: false` y el importador): dos iPad no tienen tarjeta de video.
+- Correcciones en los CSV, a pedido del usuario (copia de los originales en el scratchpad de la sesión):
+  - Estados de equipo con los valores del enum: Para Reparacion → en mantenimiento, para dar de Baja → baja temporal, Deposito/Contingencia → resguardo, Uso Tecnico → uso tecnico. HN6Q733 → asignado, porque tiene asignación activa.
+  - Cargadores: «Activo» → asignado. El usuario puso la marca en la columna `Marca`; `modelo_cargador` va a `modelo`.
+  - Accesorio «audifono» → «audifonos».
+  - J2XC8G3: deyvid lo devuelve el 01/07/2026 (recepción 033-2026) y ese día recibe 67QQ2B3 (entrega 042-2026).
+  - 5MV33B3: johsmard, recepción 031-2026 el 10/11/2026 por cambio de cargo, y nueva entrega el mismo día (queda activa).
+  - DLKHKP2: franz lo devuelve el 03/08/2026 (recepción 034-2026), el mismo día que BNV33B3.
+  - Las 3 tablas quedaron en orden cronológico (lo más antiguo primero) y las asignaciones se renumeraron.
+- Los 20 equipos «asignado» sin asignación se completaron con la tabla del usuario (persona, fecha y número de entrega). Si no había registro, se usó la fecha de compra (= inicio de garantía) y un número libre del año, en orden cronológico. También se agregaron las dos recepciones de usuarios anteriores: Carla (echavez) con 62BW6S3, 008-2025 el 16/04/2025, y Jose Mario (jose) con 8ZV31X2, 002-2024 el 05/03/2024. Fidel recibe 8ZV31X2 ese mismo 05/03/2024, para no superponerse.
+- Resultado: 57 equipos, 54 cargadores, 77 asignaciones (41 activas), 77 entregas y 36 recepciones.
+- BNV33B3 → «uso tecnico», con la observación «Lo tiene Fidel Vera para testeo y pruebas.» (decisión del usuario). El paso 4 migra sin avisos.
+
 **Trampas:**
 - `ReadsCsvData` no quitaba el BOM: `/^\xEF\xBB\xBF/u` con `/u` no coincide con esos bytes. Ahora usa `"\u{FEFF}"`. `carpetaCsv()` se sobrescribe para leer `data-originales`.
 - Los accesos de las personas de baja deben importarse inactivos: la migración no procesa las Bajas.
 
-**Siguientes pasos:** equipos y sus catálogos, cargadores, asignaciones, entregas y recepciones.
+**Siguientes pasos:** celulares (sin CSV todavía).
 
 **How to apply:** cada paso es un seeder `Migracion*Seeder` que lee data-originales, es idempotente, valida con las reglas del sistema y reporta lo que omite. Va encadenado en `DatabaseSeeder`, con un test que corre sobre el CSV real.

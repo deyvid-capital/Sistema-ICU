@@ -153,6 +153,8 @@ class EquipoForm
                                 femenino: true,
                                 ejemplo: 'NVIDIA RTX 4050',
                                 largoMaximo: 100,
+                                // Opcional: hay equipos sin tarjeta de video (iPad).
+                                obligatorio: false,
                             ),
                             TextInput::make('disco_duro')
                                 ->label('Disco duro')
@@ -237,6 +239,7 @@ class EquipoForm
         bool $femenino,
         string $ejemplo,
         int $largoMaximo,
+        bool $obligatorio = true,
     ): CrudSelect {
         $articulo = $femenino ? 'una' : 'un';
         $nuevo = $femenino ? 'Nueva' : 'Nuevo';
@@ -277,7 +280,7 @@ class EquipoForm
             ->canDeleteOption(fn (?Model $record): bool => $record !== null
                 && (int) $record->getAttribute('equipos_count') === 0
                 && Gate::allows('delete', $record))
-            ->required();
+            ->required($obligatorio);
     }
 
     /**

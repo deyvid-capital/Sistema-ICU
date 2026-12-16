@@ -1,0 +1,38 @@
+﻿asignacion_id;numero;fecha;observaciones
+1;002-2024;2024-03-05;
+17;008-2025;2025-04-16;
+15;001-2026;2026-01-26;El equipo se encuentra en optimas condiciones pero con desgastes de uso en la carcasa.
+25;002-2026;2026-02-06;El equipo se recibe con desgaste de uso y se encuentra roto la tapa del sujetador del conector de red RJ45.
+2;003-2026;2026-02-09;El equipo se recibe con desgaste de uso.
+7;004-2026;2026-02-25;El equipo se recibe en optimas condiciones.
+30;005-2026;2026-03-13;El equipo se encuentra en optimas condiciones.
+37;006-2026;2026-03-13;El equipo se encuentra en optimas condiciones.
+27;007-2026;2026-03-24;El equipo se encuentra en buenas condiciones.
+26;008-2026;2026-03-30;El equipo se encuentra en optimas condiciones.
+31;009-2026;2026-05-04;El equipo se encuentra en optimas condiciones pero con desgaste de uso.
+34;010-2026;2026-05-13;El equipo se encuentra en optimas condiciones pero con desgaste de uso.
+14;011-2026;2026-05-15;El equipo se encuentra cen optimas condiciones pero con desgaste de uso.
+44;012-2026;2026-05-15;El equipo esta dañado en la visagra izquierda.
+16;013-2026;2026-05-18;El equipo se encuentra con desgaste de uso en teclado y carcasa. 
+42;014-2026;2026-05-26;Equipo reportado por ataque de Any Desk
+8;015-2026;2026-05-28;Equipo con desgaste de uso en el teclado.
+43;016-2026;2026-05-29;Equipo se encuentra en condiciones optima.
+57;017-2026;2026-06-08;Equipo se encuentra en condiciones optima.
+9;018-2026;2026-06-12;Equipo se encuentra en condiciones optima con desgaste de uso.
+36;019-2026;2026-06-30;Equipo se encuentra en condiciones optima con desgaste de uso.
+58;033-2026;2026-07-01;
+52;020-2026;2026-07-17;Equipo se encuentra en condiciones optima con desgaste de uso.
+62;034-2026;2026-08-03;
+63;021-2026;2026-08-03;Equipo se encuentra en condiciones aceptable despues de la revision.
+40;022-2026;2026-08-05;El equipo fue devuelto presentando daños físicos en la tapa posterior, evidenciándose rajaduras y fisuras en la carcasa. Estas afectaciones pueden haber sido ocasionadas por algún golpe, caída o manipulación inadecuada del equipo. Se deja constancia de que dicho daño compromete la integridad física del equipo y podría generar inconvenientes con los componentes de hardware.
+48;023-2026;2026-08-11;Equipo se encuentra en condiciones optimas.
+45;024-2026;2026-09-15;"El equipo fue entregado presentando fallas de hardware. Durante la revisión técnica, se verificó que el equipo no encendía, impidiendo realizar pruebas adicionales de funcionamiento.
+Asimismo, se evidenció un daño físico en uno de los puertos USB, el cual podría haber sido ocasionado por un golpe, caída o manipulación inadecuada del equipo. Este tipo de daño puede estar relacionado con la falla presentada y comprometer el correcto funcionamiento del dispositivo"
+55;026-2026;2026-09-22;El equipo se recibe con desgaste de uso y se encuentra roto la tapa del sujetador del conector de red RJ45.
+66;025-2026;2026-09-22;El equipo se encuentra en condiciones aceptables pero con desgaste de uso.
+39;027-2026;2026-09-24;El equipo se recibe en conticiones aceptables pero con desgaste de uso.
+61;029-2026;2026-09-30;El equipo se recibe en condiciones aceptables pero con desgaste de uso.
+67;028-2026;2026-09-30;El equipo se recibe en optimas condiciones.
+73;030-2026;2026-10-07;El equipo se recibe en condiciones aceptables pero con desgaste de uso.
+64;031-2026;2026-11-10;El equipo se recibe con desgaste de uso y los daños fisicos evidenciados anteriormente.
+53;032-2026;2026-11-18;El equipo se recibe con desgaste de uso y los daño fisico en la parte derecha inferior de el equipo.

@@ -11,6 +11,7 @@ enum EstadoEquipo: string implements HasColor, HasLabel
     case Asignado = 'asignado';
     case EnMantenimiento = 'en mantenimiento';
     case Resguardo = 'resguardo';
+    case UsoTecnico = 'uso tecnico';
     case BajaTemporal = 'baja temporal';
     case BajaDefinitiva = 'baja definitiva';
     case Desarmado = 'desarmado';
@@ -25,6 +26,7 @@ enum EstadoEquipo: string implements HasColor, HasLabel
             self::Asignado => 'Asignado',
             self::EnMantenimiento => 'En mantenimiento',
             self::Resguardo => 'Resguardo',
+            self::UsoTecnico => 'Uso técnico',
             self::BajaTemporal => 'Baja temporal',
             self::BajaDefinitiva => 'Baja definitiva',
             self::Desarmado => 'Desarmado',
@@ -41,6 +43,7 @@ enum EstadoEquipo: string implements HasColor, HasLabel
             self::Asignado => 'success',
             self::EnMantenimiento => 'info',
             self::Resguardo => 'gray',
+            self::UsoTecnico => 'info',
             self::BajaTemporal => 'warning',
             self::BajaDefinitiva => 'danger',
             self::Desarmado => 'gray',

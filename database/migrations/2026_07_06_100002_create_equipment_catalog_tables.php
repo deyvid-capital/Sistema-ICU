@@ -48,7 +48,8 @@ return new class extends Migration
             $table->foreignId('microprocesador_id')->constrained('microprocesadores')->restrictOnDelete();
             $table->string('disco_duro', 50)->nullable();
             $table->foreignId('ram_id')->constrained('memorias_ram')->restrictOnDelete();
-            $table->foreignId('gpu_id')->constrained('tarjetas_video')->restrictOnDelete();
+            // Opcional: hay equipos sin tarjeta de video (iPad).
+            $table->foreignId('gpu_id')->nullable()->constrained('tarjetas_video')->restrictOnDelete();
             $table->foreignId('recibo_equipo_id')->nullable()->constrained('recibos_equipos')->restrictOnDelete();
             $table->string('proveedor', 100)->nullable();
             $table->date('inicio_garantia')->nullable();

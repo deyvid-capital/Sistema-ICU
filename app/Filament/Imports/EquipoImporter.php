@@ -64,7 +64,7 @@ class EquipoImporter extends Importer
             self::columnaDeCatalogo('modelo', 'Modelo', ModeloLaptop::class, 'nombre', 'modelo_id', 100, 'Latitude 5540'),
             self::columnaDeCatalogo('microprocesador', 'Microprocesador', Microprocesador::class, 'nombre_micro', 'microprocesador_id', 100, 'Intel Core i7-1365U'),
             self::columnaDeCatalogo('ram', 'Memoria RAM', MemoriaRam::class, 'tipo_ram', 'ram_id', 50, '16GB DDR4'),
-            self::columnaDeCatalogo('gpu', 'Tarjeta de video', TarjetaVideo::class, 'nombre_gpu', 'gpu_id', 100, 'NVIDIA RTX 4050'),
+            self::columnaDeCatalogo('gpu', 'Tarjeta de video', TarjetaVideo::class, 'nombre_gpu', 'gpu_id', 100, 'NVIDIA RTX 4050', obligatoria: false),
             ImportColumn::make('disco_duro')
                 ->label('Disco duro')
                 ->rules(['nullable', 'max:50'])
@@ -188,15 +188,22 @@ class EquipoImporter extends Importer
         string $llaveForanea,
         int $largoMaximo,
         string $ejemplo,
+        bool $obligatoria = true,
     ): ImportColumn {
         return ImportColumn::make($nombre)
             ->label($etiqueta)
             ->requiredMapping()
-            ->rules(['required', "max:{$largoMaximo}"])
+            ->rules([$obligatoria ? 'required' : 'nullable', "max:{$largoMaximo}"])
             ->helperText('Si no existe, se crea en el catálogo.')
             ->example($ejemplo)
             ->castStateUsing(self::trimState(...))
-            ->fillRecordUsing(function (Equipo $record, string $state) use ($modelo, $atributo, $llaveForanea): void {
+            ->fillRecordUsing(function (Equipo $record, ?string $state) use ($modelo, $atributo, $llaveForanea): void {
+                if (blank($state)) {
+                    $record->{$llaveForanea} = null;
+
+                    return;
+                }
+
                 $existente = $modelo::query()
                     ->whereRaw('LOWER('.$atributo.') = ?', [mb_strtolower($state)])
                     ->first();
