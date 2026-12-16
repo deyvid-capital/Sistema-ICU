@@ -1,0 +1,30 @@
+﻿id_software;categoria_id;codigo;nombre_software;estado
+1;1;software_vpn;FortiClient VPN;true
+2;1;software_vpn;Check Point SecuRemote;true
+3;1;software_vpn;Cisco Anyconect;true
+4;2;impresora;HP Smart 580;true
+5;2;impresora;Canon 2525;true
+6;2;impresora;Epson WF-M5899;true
+7;2;impresora;ScanJetFlow N7000;true
+8;2;impresora;Hp LaserjetPro m15w;true
+9;2;impresora;Hp LaserjetPro P1102W;true
+10;2;impresora;Epson L805;true
+11;2;impresora;HP M452DW;true
+12;3;software_escaner;NAP52;true
+13;3;software_escaner;Color Network ScanGear;true
+14;3;software_escaner;Epson Scan 2;true
+15;3;software_escaner;HP ScanJet Flow N7000;true
+16;4;antivirus;FortiClient EMS;true
+17;5;microsoft;Teams;true
+18;7;pdf;Adobe Acrobat;true
+19;7;pdf;PDFSamBasic;true
+20;8;navegadores;Edge;true
+21;8;navegadores;Chrome;true
+22;8;navegadores;Firefox;true
+23;8;navegadores;Brave;true
+24;9;soporte_remoto;Anydesk;true
+25;10;compresion;Winrar;true
+26;11;autenticacion_multifactor;Microsoft Autenticator;true
+27;11;autenticacion_multifactor;Fortitoken Producción;true
+28;11;autenticacion_multifactor;Fortitoken Contingencia;true
+29;11;autenticacion_multifactor;Fortitoken;true

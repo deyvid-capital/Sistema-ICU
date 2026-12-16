@@ -1,0 +1,11 @@
+﻿id_categoria;codigo;nombre
+1;software_vpn;Software VPN
+2;impresora;Impresora
+3;software_escaner;Software escáner
+4;antivirus;Antivirus
+5;microsoft;Microsoft
+7;pdf;PDF
+8;navegadores;Navegadores
+9;soporte_remoto;Soporte remoto
+10;compresion;Compresión
+11;autenticacion_multifactor;Autenticación multifactor

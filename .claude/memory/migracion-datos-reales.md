@@ -19,10 +19,17 @@ El usuario migra los datos reales **paso a paso con seeders**, solo desde `datab
 - El usuario corrigió en el CSV los movimientos de deyvid y jsardan.
 - Quedan en `nombres`/`apellidos` posibles errores de tipeo: Fernandon (L41), Ampuero Ledezma contra Amusquivar Monrroy en `name` (L48), Bustamente y Meneces.
 
+**Paso 2, software** (`MigracionSoftwareSeeder`, 2026-12-16): categorías, software y software de usuarios.
+- `categorias_software.csv` ya usa los códigos de `CategoriasSoftware`, corregidos por el usuario con mis instrucciones. Mensajería se quitó y Teams va en `microsoft`. Las categorías se buscan por `codigo` y el id del CSV se traduce al de la base. `CategoriaSoftwareSeeder` corre después y completa vpn, scanner y otro.
+- El usuario juntó los 9 FortiClient por área en uno solo, el antivirus (id 16). Los dos FortiClient se renombraron «FortiClient VPN» (1) y «FortiClient EMS» (16), porque `SoftwareForm` exige nombre único.
+- Se conservan los ids del software. Resultado: 10 categorías, 29 programas y 606 asignaciones a 39 personas.
+- `software_cargos` y `software_excepciones` quedan vacías por ahora (decisión del usuario).
+- nquiroga: el usuario agregó un Alta el 12/10/2026, así que quedan 40 personas de alta y 25 de baja (136 movimientos).
+
 **Trampas:**
 - `ReadsCsvData` no quitaba el BOM: `/^\xEF\xBB\xBF/u` con `/u` no coincide con esos bytes. Ahora usa `"\u{FEFF}"`. `carpetaCsv()` se sobrescribe para leer `data-originales`.
 - Los accesos de las personas de baja deben importarse inactivos: la migración no procesa las Bajas.
 
-**Siguientes pasos:** equipos (ya está `Equipos.csv` y sus catálogos en data-originales), accesos, software, asignaciones, entregas y recepciones.
+**Siguientes pasos:** equipos (ya está `Equipos.csv` y sus catálogos en data-originales), accesos, asignaciones, entregas y recepciones.
 
 **How to apply:** cada paso es un seeder `Migracion*Seeder` que lee data-originales, es idempotente, valida con las reglas del sistema y reporta lo que omite. Va encadenado en `DatabaseSeeder`, con un test que corre sobre el CSV real.

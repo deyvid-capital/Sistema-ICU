@@ -52,8 +52,8 @@ class MigracionPersonalSeederTest extends TestCase
 
         $usuarios = User::query()->with('ultimoMovimiento')->get();
 
-        $this->assertSame(39, $usuarios->filter(fn (User $usuario): bool => $usuario->ultimoMovimiento?->tipo === 'Alta')->count());
-        $this->assertSame(26, $usuarios->filter(fn (User $usuario): bool => $usuario->ultimoMovimiento?->tipo === 'Baja')->count());
+        $this->assertSame(40, $usuarios->filter(fn (User $usuario): bool => $usuario->ultimoMovimiento?->tipo === 'Alta')->count());
+        $this->assertSame(25, $usuarios->filter(fn (User $usuario): bool => $usuario->ultimoMovimiento?->tipo === 'Baja')->count());
         $this->assertSame(0, $usuarios->filter(fn (User $usuario): bool => $usuario->ultimoMovimiento?->tipo === 'Alta'
             && (int) $usuario->ultimoMovimiento->cargo_id !== (int) $usuario->id_cargo)->count());
     }
@@ -74,7 +74,7 @@ class MigracionPersonalSeederTest extends TestCase
         $this->seed(MigracionPersonalSeeder::class);
 
         $this->assertSame(78, User::query()->count());
-        $this->assertSame(135, Movimiento::query()->count());
+        $this->assertSame(136, Movimiento::query()->count());
         $this->assertSame(0, Activity::query()->count());
     }
 }

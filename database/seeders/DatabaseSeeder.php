@@ -38,10 +38,14 @@ class DatabaseSeeder extends Seeder
         // Roles/permisos y asignación de super_admin al admin (después de crearlo).
         $this->call(RolesPermissionsSeeder::class);
 
+        // Paso 2: categorías, software y software de cada usuario.
+        $this->call(MigracionSoftwareSeeder::class);
+
+        // Completa las categorías del enum que el CSV no trae (vpn, scanner, otro).
         $this->call(CategoriaSoftwareSeeder::class);
         $this->call(NivelAccesoSeeder::class);
 
         // Pendientes de migrar desde data-originales (se agregan paso a paso):
-        // equipos, accesos, software, asignaciones, entregas y recepciones.
+        // equipos, accesos, asignaciones, entregas y recepciones.
     }
 }
