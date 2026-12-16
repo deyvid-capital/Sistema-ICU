@@ -1,0 +1,15 @@
+﻿id;maquina_virtual;estado
+1;VM-IB02_Cecilia;true
+2;VM-CONTIB02_Cecilia;true
+3;VM-IB03_Joaquin;true
+4;VM-CONTIB03_Joaquin;true
+5;VM-ADM01_Javier;true
+6;VM-CONTADM01_Javier;true
+7;VM-ADM02_Teresa;true
+8;VM-CONTADM02_Teresa;true
+9;VM-ADM03_Johsmard;true
+10;VM-AUD01_Durby;true
+11;VM-AUD02_Alvaro;true
+12;VM-AUD03_Luz;true
+13;VM-IT02;true
+14;VM-Soporte;true

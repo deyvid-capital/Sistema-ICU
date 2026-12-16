@@ -1,0 +1,28 @@
+﻿id;nombre
+1;Usuario
+2;Usuario Estándar
+3;Miembro
+4;Consultas
+5;Producción
+6;Contingencia
+7;Facturación
+8;Ventanilla Única
+9;Administrador
+10;Administrador Global
+11;Propietario
+12;Soporte HelpDesk
+13;Authentication Administrador
+14;Authentication Policy Administrador
+15;User Administrador
+16;Exchange Administrador
+17;Helpdesk Administrador
+18;Intune Administrador
+19;Power Platform Administrador
+20;SharePoint Administrador
+21;Teams Administrador
+22;Windows 365 Administrador
+23;Global Reader
+24;Groups Administrador
+25;Guest Inviter
+26;Fabric Administrator
+27;Usuario Externo

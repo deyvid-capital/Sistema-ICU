@@ -5,7 +5,7 @@ namespace Database\Seeders;
 use App\Models\CategoriaSoftware;
 use App\Models\SoftwareUsuario;
 use App\Models\User;
-use Database\Seeders\Concerns\ReadsCsvData;
+use Database\Seeders\Concerns\MigraDatosReales;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -23,16 +23,8 @@ use Illuminate\Support\Facades\DB;
  */
 class MigracionSoftwareSeeder extends Seeder
 {
-    use ReadsCsvData;
+    use MigraDatosReales;
     use WithoutModelEvents;
-
-    /** @var list<string> */
-    private array $avisos = [];
-
-    protected function carpetaCsv(): string
-    {
-        return 'data-originales';
-    }
 
     public function run(): void
     {
@@ -44,9 +36,7 @@ class MigracionSoftwareSeeder extends Seeder
             $this->command?->info('Categorías: '.count($categorias)." · Software: {$software} · Software de usuarios: {$asignaciones}");
         });
 
-        foreach ($this->avisos as $aviso) {
-            $this->command?->warn($aviso);
-        }
+        $this->reportarAvisos();
     }
 
     /**
@@ -149,22 +139,5 @@ class MigracionSoftwareSeeder extends Seeder
         }
 
         return $total;
-    }
-
-    private function booleano(?string $valor): bool
-    {
-        return in_array(mb_strtolower($this->cleanCsvValue($valor)), ['true', '1', 'si', 'sí'], true);
-    }
-
-    /**
-     * Tras insertar con ids explícitos, PostgreSQL debe seguir desde el mayor.
-     */
-    private function ajustarSecuencia(string $tabla, string $columna): void
-    {
-        if (DB::getDriverName() !== 'pgsql') {
-            return;
-        }
-
-        DB::statement("SELECT setval(pg_get_serial_sequence('{$tabla}', '{$columna}'), COALESCE((SELECT MAX({$columna}) FROM {$tabla}), 1))");
     }
 }

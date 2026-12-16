@@ -58,7 +58,7 @@ class AccesoDazaForm
                                         'Usuario Estándar' => 'Usuario Estándar',
                                         'Usuario Administrador' => 'Usuario Administrador',
                                         'Usuario de Soporte' => 'Usuario de Soporte',
-                                        'Usuario de Administración' => 'Usuario de Administración',
+                                        'Usuario' => 'Usuario',
                                     ])
                                     ->required(),
                                 static::selectorDeFondo()

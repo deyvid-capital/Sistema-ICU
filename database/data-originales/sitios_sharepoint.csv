@@ -1,0 +1,11 @@
+﻿id;nombre_sitio;url;estado
+1;Intranet;https://url.com;true
+2;Administración y Finanzas;https://url.com;true
+3;Asesoria Legal;https://url.com;true
+4;Auditoria Interna;https://url.com;true
+5;Gestión Integral de Riesgos;https://url.com;true
+6;Inversiones Alternativas;https://url.com;true
+7;Inversiones Bursátiles;https://url.com;true
+8;Marketing;https://url.com;true
+9;Program Management Office;https://url.com;true
+10;Tecnología de la Información;https://url.com;true

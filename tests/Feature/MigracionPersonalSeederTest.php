@@ -29,7 +29,7 @@ class MigracionPersonalSeederTest extends TestCase
         $this->assertSame(11, Cargo::query()->find(56)?->area_id);
         $this->assertNull(Cargo::query()->find(36)?->area_id);
         $this->assertSame(3, Cargo::query()->where('cargo', 'Consultor')->count());
-        $this->assertSame(78, User::query()->count());
+        $this->assertSame(79, User::query()->count());
         $this->assertSame(0, User::query()->where('id_area', 12)->count());
 
         Area::factory()->create();
@@ -73,7 +73,7 @@ class MigracionPersonalSeederTest extends TestCase
         $this->seed(MigracionPersonalSeeder::class);
         $this->seed(MigracionPersonalSeeder::class);
 
-        $this->assertSame(78, User::query()->count());
+        $this->assertSame(79, User::query()->count());
         $this->assertSame(136, Movimiento::query()->count());
         $this->assertSame(0, Activity::query()->count());
     }

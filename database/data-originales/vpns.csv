@@ -1,0 +1,6 @@
+﻿id;nombre_vpn;estado
+1;Capital + Safi (Producción);true
+2;Capital + Safi (Contingencia);true
+3;Supernet;true
+4;Edv Producción;true
+5;Edv Contingencia;true

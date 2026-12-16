@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Models\Virtual;
 use App\Rules\NombreUnicoSinMayusculas;
 use App\Rules\NotTrashed;
+use Closure;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -23,7 +24,6 @@ use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rules\Unique;
 
 class AccesoVirtualForm
 {
@@ -34,7 +34,7 @@ class AccesoVirtualForm
         return $schema
             ->components([
                 Section::make('Datos del acceso virtual')
-                    ->description('Asigna una máquina virtual al colaborador. El recurso VPN es opcional.')
+                    ->description('Asigna una máquina virtual, un recurso VPN o los dos.')
                     ->icon(Heroicon::OutlinedAtSymbol)
                     ->columnSpanFull()
                     ->schema([
@@ -51,44 +51,19 @@ class AccesoVirtualForm
                                     ->hiddenOn(AccesosVirtualRelationManager::class),
                                 static::fortitokenFormPlaceholder(),
                                 static::selectorDeMaquinaVirtual()
-                                    ->required()
+                                    ->requiredWithout('vpn_id')
+                                    ->validationMessages(['required_without' => 'Elige una máquina virtual, un recurso VPN o los dos.'])
                                     ->live()
-                                    ->unique(
-                                        ignoreRecord: true,
-                                        modifyRuleUsing: function (Unique $rule, Get $get, ?AccesoVirtual $record): Unique {
-                                            $usuarioId = $get('usuario_id') ?? $record?->usuario_id;
-
-                                            $rule = $rule->where('usuario_id', $usuarioId);
-
-                                            $vpnId = $get('vpn_id');
-
-                                            if (blank($vpnId)) {
-                                                return $rule->whereNull('vpn_id')->ignore($record);
-                                            }
-
-                                            return $rule->where('vpn_id', $vpnId)->ignore($record);
-                                        },
-                                    ),
+                                    ->rule(fn (Get $get, ?AccesoVirtual $record): Closure => static::reglaSinRepetir($get, $record)),
                                 static::selectorDeRecursoVpn()
                                     ->nullable()
+                                    ->requiredWithout('virtual_id')
+                                    ->validationMessages(['required_without' => 'Elige una máquina virtual, un recurso VPN o los dos.'])
                                     ->live()
-                                    ->unique(
-                                        ignoreRecord: true,
-                                        modifyRuleUsing: function (Unique $rule, Get $get, ?AccesoVirtual $record): Unique {
-                                            $usuarioId = $get('usuario_id') ?? $record?->usuario_id;
-
-                                            $rule = $rule
-                                                ->where('usuario_id', $usuarioId)
-                                                ->where('virtual_id', $get('virtual_id'));
-
-                                            $vpnId = $get('vpn_id');
-
-                                            if (blank($vpnId)) {
-                                                return $rule->whereNull('vpn_id')->ignore($record);
-                                            }
-
-                                            return $rule->where('vpn_id', $vpnId)->ignore($record);
-                                        },
+                                    // Con máquina virtual, la repetición ya la revisa ese campo.
+                                    ->rule(
+                                        fn (Get $get, ?AccesoVirtual $record): Closure => static::reglaSinRepetir($get, $record),
+                                        fn (Get $get): bool => blank($get('virtual_id')),
                                     ),
                                 Toggle::make('estado')
                                     ->label('Activo')
@@ -97,6 +72,29 @@ class AccesoVirtualForm
                             ]),
                     ]),
             ]);
+    }
+
+    /**
+     * La misma persona no puede tener dos veces la misma combinación de máquina
+     * virtual y VPN (cualquiera de las dos puede ir vacía).
+     */
+    protected static function reglaSinRepetir(Get $get, ?AccesoVirtual $record): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail) use ($get, $record): void {
+            $virtualId = $get('virtual_id');
+            $vpnId = $get('vpn_id');
+
+            $existe = AccesoVirtual::query()
+                ->where('usuario_id', $get('usuario_id') ?? $record?->usuario_id)
+                ->when(filled($virtualId), fn (Builder $query) => $query->where('virtual_id', $virtualId), fn (Builder $query) => $query->whereNull('virtual_id'))
+                ->when(filled($vpnId), fn (Builder $query) => $query->where('vpn_id', $vpnId), fn (Builder $query) => $query->whereNull('vpn_id'))
+                ->when($record !== null, fn (Builder $query) => $query->whereKeyNot($record->getKey()))
+                ->exists();
+
+            if ($existe) {
+                $fail('Este usuario ya tiene esta combinación de máquina virtual y VPN.');
+            }
+        };
     }
 
     /**

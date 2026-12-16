@@ -51,7 +51,8 @@ class AccesoVirtualsTable
                     ->searchable()
                     ->sortable()
                     ->badge()
-                    ->color('info'),
+                    ->color('info')
+                    ->placeholder('—'),
                 TextColumn::make('recursoVpn.nombre_vpn')
                     ->label('Recurso VPN')
                     ->searchable()

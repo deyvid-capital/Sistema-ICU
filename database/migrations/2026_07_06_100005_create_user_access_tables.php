@@ -153,7 +153,8 @@ return new class extends Migration
         Schema::create('accesos_virtuales', function (Blueprint $table) {
             $table->id();
             $table->foreignUuid('usuario_id')->constrained('users')->restrictOnDelete();
-            $table->foreignId('virtual_id')->constrained('virtuales')->restrictOnDelete();
+            // Opcional: hay accesos solo por VPN. El formulario exige al menos uno de los dos.
+            $table->foreignId('virtual_id')->nullable()->constrained('virtuales')->restrictOnDelete();
             $table->foreignId('vpn_id')->nullable()->constrained('recursos_vpn')->restrictOnDelete();
             $table->boolean('estado')->default(true);
             $table->timestamps();

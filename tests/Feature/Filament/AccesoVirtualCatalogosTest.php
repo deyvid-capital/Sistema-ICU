@@ -132,4 +132,41 @@ class AccesoVirtualCatalogosTest extends TestCase
 
         $this->assertDatabaseHas(AccesoVirtual::class, ['usuario_id' => $usuario->getKey(), 'virtual_id' => $virtual->getKey()]);
     }
+
+    public function test_se_puede_asignar_solo_una_vpn_sin_maquina_virtual(): void
+    {
+        $usuario = User::factory()->create();
+        $vpn = RecursoVpn::factory()->create();
+
+        Livewire::test(CreateAccesoVirtual::class)
+            ->fillForm(['usuario_id' => $usuario->getKey(), 'vpn_id' => (string) $vpn->getKey(), 'estado' => true])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $this->assertDatabaseHas(AccesoVirtual::class, ['usuario_id' => $usuario->getKey(), 'virtual_id' => null, 'vpn_id' => $vpn->getKey()]);
+    }
+
+    public function test_exige_maquina_virtual_o_vpn(): void
+    {
+        Livewire::test(CreateAccesoVirtual::class)
+            ->fillForm(['usuario_id' => User::factory()->create()->getKey(), 'estado' => true])
+            ->call('create')
+            ->assertHasFormErrors(['virtual_id' => 'required_without', 'vpn_id' => 'required_without']);
+
+        $this->assertSame(0, AccesoVirtual::query()->count());
+    }
+
+    public function test_no_repite_la_misma_vpn_sin_maquina_virtual(): void
+    {
+        $usuario = User::factory()->create();
+        $vpn = RecursoVpn::factory()->create();
+        AccesoVirtual::query()->create(['usuario_id' => $usuario->getKey(), 'virtual_id' => null, 'vpn_id' => $vpn->getKey(), 'estado' => true]);
+
+        Livewire::test(CreateAccesoVirtual::class)
+            ->fillForm(['usuario_id' => $usuario->getKey(), 'vpn_id' => (string) $vpn->getKey(), 'estado' => true])
+            ->call('create')
+            ->assertHasFormErrors(['vpn_id']);
+
+        $this->assertSame(1, AccesoVirtual::query()->count());
+    }
 }

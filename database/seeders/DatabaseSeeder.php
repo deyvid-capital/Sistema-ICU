@@ -43,9 +43,12 @@ class DatabaseSeeder extends Seeder
 
         // Completa las categorías del enum que el CSV no trae (vpn, scanner, otro).
         $this->call(CategoriaSoftwareSeeder::class);
-        $this->call(NivelAccesoSeeder::class);
+
+        // Paso 3: accesos (sistemas con sus niveles, SharePoint, Wi-Fi, virtuales/VPN,
+        // unidades compartidas, Azure AD y DAZA). Los niveles salen del CSV.
+        $this->call(MigracionAccesosSeeder::class);
 
         // Pendientes de migrar desde data-originales (se agregan paso a paso):
-        // equipos, accesos, asignaciones, entregas y recepciones.
+        // equipos, cargadores, asignaciones, entregas y recepciones.
     }
 }

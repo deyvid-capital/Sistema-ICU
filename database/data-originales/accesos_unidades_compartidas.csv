@@ -1,0 +1,18 @@
+﻿id;email_usuario;unidad_compartida;estado
+1;bismarck@capitalsafi.com;Daza Producción (P);true
+2;campuero@capitalsafi.com;Daza Producción (P);true
+3;campuero@capitalsafi.com;Daza Contingencia (Q);true
+4;campuero@capitalsafi.com;Daza Test (T);true
+5;jsardan@capitalsafi.com;Daza Producción (P);true
+6;jsardan@capitalsafi.com;Daza Contingencia (Q);true
+7;jsardan@capitalsafi.com;Daza Test (T);true
+8;javier@capitalsafi.com;Daza Producción (P);true
+9;javier@capitalsafi.com;Daza Contingencia (Q);true
+10;javier@capitalsafi.com;Daza Test (T);true
+11;tcondori@capitalsafi.com;Daza Producción (P);true
+12;tcondori@capitalsafi.com;Daza Contingencia (Q);true
+13;tcondori@capitalsafi.com;Daza Test (T);true
+14;johsmard@capitalsafi.com;Daza Producción (P);true
+15;durby@capitalsafi.com;Daza Producción (P);true
+16;alvaro@capitalsafi.com;Daza Producción (P);true
+17;luz@capitalsafi.com;Daza Producción (P);true

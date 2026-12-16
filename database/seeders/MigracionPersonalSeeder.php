@@ -5,7 +5,7 @@ namespace Database\Seeders;
 use App\Models\Movimiento;
 use App\Models\User;
 use Carbon\CarbonImmutable;
-use Database\Seeders\Concerns\ReadsCsvData;
+use Database\Seeders\Concerns\MigraDatosReales;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Collection;
@@ -28,7 +28,7 @@ use Illuminate\Support\Facades\DB;
  */
 class MigracionPersonalSeeder extends Seeder
 {
-    use ReadsCsvData;
+    use MigraDatosReales;
     use WithoutModelEvents;
 
     /**
@@ -37,14 +37,6 @@ class MigracionPersonalSeeder extends Seeder
      * @var array<int, int>
      */
     public const AREAS_UNIFICADAS = [12 => 11];
-
-    /** @var list<string> */
-    private array $avisos = [];
-
-    protected function carpetaCsv(): string
-    {
-        return 'data-originales';
-    }
 
     public function run(): void
     {
@@ -57,9 +49,7 @@ class MigracionPersonalSeeder extends Seeder
             $this->command?->info("Áreas: {$areas} · Cargos: {$cargos} · Usuarios: {$usuarios} · Movimientos: {$movimientos}");
         });
 
-        foreach ($this->avisos as $aviso) {
-            $this->command?->warn($aviso);
-        }
+        $this->reportarAvisos();
     }
 
     private function migrarAreas(): int
@@ -229,17 +219,5 @@ class MigracionPersonalSeeder extends Seeder
     private function sinEspaciosDobles(?string $valor): string
     {
         return trim((string) preg_replace('/\s+/u', ' ', $this->cleanCsvValue($valor)));
-    }
-
-    /**
-     * Tras insertar con ids explícitos, PostgreSQL debe seguir desde el mayor.
-     */
-    private function ajustarSecuencia(string $tabla, string $columna): void
-    {
-        if (DB::getDriverName() !== 'pgsql') {
-            return;
-        }
-
-        DB::statement("SELECT setval(pg_get_serial_sequence('{$tabla}', '{$columna}'), COALESCE((SELECT MAX({$columna}) FROM {$tabla}), 1))");
     }
 }

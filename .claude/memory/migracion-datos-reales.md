@@ -26,10 +26,20 @@ El usuario migra los datos reales **paso a paso con seeders**, solo desde `datab
 - `software_cargos` y `software_excepciones` quedan vacías por ahora (decisión del usuario).
 - nquiroga: el usuario agregó un Alta el 12/10/2026, así que quedan 40 personas de alta y 25 de baja (136 movimientos).
 
+**Paso 3, accesos** (`MigracionAccesosSeeder`, 2026-12-16): sistemas con niveles, SharePoint, Wi-Fi, virtuales/VPN, unidades compartidas, Azure AD y DAZA (`acceso_daza.csv`, agregado por el usuario).
+- `accesos_sistemas.csv` trae una fila por nivel. Las filas de la misma persona y el mismo sistema se juntan en un acceso, y `acceso_sistema_nivel.csv` asigna los niveles. Resultado: 184 accesos y 192 niveles; vladimir tiene 10 roles en el Tenant.
+- Los niveles salen de `niveles_acceso.csv`, buscados por nombre. `NivelAccesoSeeder` salió de `DatabaseSeeder` (la clase sigue).
+- **VPN sin máquina virtual** (decisión del usuario): `virtual_id` es nullable en la migración raíz y el formulario exige al menos una de las dos (`requiredWithout`). Una regla propia (`reglaSinRepetir`) impide repetir la combinación persona + VM + VPN. Hay 29 accesos solo VPN.
+- Corregí en los CSV, a pedido del usuario: Wi-Fi «Usuarios estandar» → «Usuario Estándar», Azure «Local/Nube» → «Local / Nube» y el nivel «Usuario Estandar» → «Usuario Estándar».
+- Agregué a `Usuarios.csv` «Pagina Web» (web@capitalsafi.com, Marketing, sin cargo con «-», sin carnet ni teléfono), pedido del usuario. Ahora son 79 usuarios.
+- 12 cuentas de Azure sin iniciales: se importan vacías y el usuario las completa después. Los FortiTokens los carga el usuario a mano.
+- **Pendiente:** el nivel de DAZA en el CSV es «Usuario», que no está entre las opciones del formulario (Usuario Estándar, Administrador…). Al editar, el campo aparece vacío.
+- Trait común `Concerns\MigraDatosReales`: carpeta data-originales, `booleano`, `catalogoConIds` (upsert con ids del CSV y secuencia), `usuarioDe` y `reportarAvisos`.
+
 **Trampas:**
 - `ReadsCsvData` no quitaba el BOM: `/^\xEF\xBB\xBF/u` con `/u` no coincide con esos bytes. Ahora usa `"\u{FEFF}"`. `carpetaCsv()` se sobrescribe para leer `data-originales`.
 - Los accesos de las personas de baja deben importarse inactivos: la migración no procesa las Bajas.
 
-**Siguientes pasos:** equipos (ya está `Equipos.csv` y sus catálogos en data-originales), accesos, asignaciones, entregas y recepciones.
+**Siguientes pasos:** equipos y sus catálogos, cargadores, asignaciones, entregas y recepciones.
 
 **How to apply:** cada paso es un seeder `Migracion*Seeder` que lee data-originales, es idempotente, valida con las reglas del sistema y reporta lo que omite. Va encadenado en `DatabaseSeeder`, con un test que corre sobre el CSV real.
