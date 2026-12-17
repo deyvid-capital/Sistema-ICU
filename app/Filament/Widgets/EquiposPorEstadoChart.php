@@ -41,6 +41,7 @@ class EquiposPorEstadoChart extends ChartWidget
         'asignado' => '#22c55e',
         'en mantenimiento' => '#a855f7',
         'resguardo' => '#64748b',
+        'uso tecnico' => '#14b8a6',
         'baja temporal' => '#f59e0b',
         'baja definitiva' => '#ef4444',
         'desarmado' => '#78716c',

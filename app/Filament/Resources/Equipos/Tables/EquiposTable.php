@@ -48,11 +48,15 @@ class EquiposTable
             ->columns([
                 TextColumn::make('service_tag')
                     ->label('Service Tag')
-                    ->description(fn (Equipo $record): string => $record->asignacionUsuarioActual?->usuario?->nombres ?? '—')
                     ->searchable()
                     ->sortable()
                     ->weight('medium')
                     ->icon(Heroicon::OutlinedComputerDesktop),
+                TextColumn::make('asignacionUsuarioActual.usuario.nombres')
+                    ->label('Usuario Asignado')
+                    ->placeholder('—')
+                    ->searchable()
+                    ->sortable(),
                 TextColumn::make('nombre_equipo')
                     ->label('Nombre')
                     ->searchable()

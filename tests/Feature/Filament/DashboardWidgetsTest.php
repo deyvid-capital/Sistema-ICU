@@ -148,6 +148,22 @@ class DashboardWidgetsTest extends TestCase
         $this->assertSame([2, 1], $datos['datasets'][0]['data']);
     }
 
+    public function test_el_chart_de_estados_pinta_cada_estado_incluido_uso_tecnico(): void
+    {
+        foreach (EstadoEquipo::cases() as $estado) {
+            Equipo::factory()->create(['estado' => $estado]);
+        }
+
+        $datos = $this->datosDe(Livewire::test(EquiposPorEstadoChart::class)->instance());
+
+        $this->assertSame(
+            array_map(fn (EstadoEquipo $estado): string => $estado->getLabel(), EstadoEquipo::cases()),
+            $datos['labels'],
+        );
+        $this->assertCount(count(EstadoEquipo::cases()), $datos['datasets'][0]['backgroundColor']);
+        $this->assertContains('#14b8a6', $datos['datasets'][0]['backgroundColor']);
+    }
+
     public function test_el_chart_de_altas_y_bajas_cuenta_por_mes(): void
     {
         $usuario = User::factory()->create();

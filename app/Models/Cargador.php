@@ -59,4 +59,39 @@ class Cargador extends Model
     {
         return $this->asignacion();
     }
+
+    /**
+     * Asignación vigente del cargador: el equipo y, si ese equipo tiene usuario, su nombre.
+     * Sin asignación, ambos valores quedan en null. Con equipo y sin usuario, la descripción es «Sin usuario».
+     *
+     * @return array{equipo: string|null, usuario: string|null}
+     */
+    public function resumenAsignacionEquipo(): array
+    {
+        return once(function (): array {
+            $equipo = $this->asignacion?->equipo;
+
+            if ($equipo === null) {
+                return [
+                    'equipo' => null,
+                    'usuario' => null,
+                ];
+            }
+
+            $nombreEquipo = trim((string) $equipo->nombre_equipo);
+            $usuario = $equipo->asignacionActiva?->usuario;
+            $nombreUsuario = trim((string) ($usuario?->name ?? ''));
+
+            if ($nombreUsuario === '' && $usuario !== null) {
+                $nombreUsuario = trim("{$usuario->nombres} {$usuario->apellidos}");
+            }
+
+            return [
+                'equipo' => $nombreEquipo === ''
+                    ? $equipo->service_tag
+                    : "{$equipo->service_tag} — {$nombreEquipo}",
+                'usuario' => $nombreUsuario !== '' ? $nombreUsuario : 'Sin usuario',
+            ];
+        });
+    }
 }

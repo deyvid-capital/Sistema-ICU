@@ -50,6 +50,12 @@ class AsignacionCargadorsTable
                     ->searchable(query: fn (Builder $query, string $search): Builder => static::buscar($query, $search))
                     ->sortable()
                     ->placeholder('—'),
+                TextColumn::make('cargador.marca')
+                    ->label('Marca')
+                    ->description(fn (AsignacionCargador $record): string => 'Modelo: '.$record->cargador->modelo)
+                    ->placeholder('—')
+                    ->searchable(['marca', 'modelo'])
+                    ->sortable(),
                 TextColumn::make('usuario')
                     ->label('Usuario')
                     ->state(fn (AsignacionCargador $record): string => static::nombreUsuario($record))

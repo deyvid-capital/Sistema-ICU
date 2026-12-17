@@ -20,12 +20,16 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class CargadorsTable
 {
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with([
+                'asignacion.equipo.asignacionActiva.usuario',
+            ]))
             ->recordUrl(fn (Cargador $record): string => $record->trashed()
                 ? CargadorResource::getUrl('view', ['record' => $record])
                 : CargadorResource::getUrl('edit', ['record' => $record]))
@@ -41,6 +45,20 @@ class CargadorsTable
                     ->icon(Heroicon::OutlinedBolt),
                 TextColumn::make('marca')->label('Marca')->searchable()->placeholder('—'),
                 TextColumn::make('modelo')->label('Modelo')->searchable()->placeholder('—'),
+                TextColumn::make('asignacion_equipo')
+                    ->label('Asignación')
+                    ->icon(Heroicon::OutlinedComputerDesktop)
+                    ->state(fn (Cargador $record): ?string => $record->resumenAsignacionEquipo()['equipo'])
+                    ->description(fn (Cargador $record): ?string => $record->resumenAsignacionEquipo()['usuario'])
+                    ->placeholder('—')
+                    ->searchable(query: fn (Builder $query, string $search): Builder => $query
+                        ->whereHas('asignacion.equipo', fn (Builder $equipo): Builder => $equipo
+                            ->where('service_tag', 'ilike', "%{$search}%")
+                            ->orWhere('nombre_equipo', 'ilike', "%{$search}%"))
+                        ->orWhereHas('asignacion.equipo.asignacionActiva.usuario', fn (Builder $usuario): Builder => $usuario
+                            ->where('name', 'ilike', "%{$search}%")
+                            ->orWhere('nombres', 'ilike', "%{$search}%")
+                            ->orWhere('apellidos', 'ilike', "%{$search}%"))),
                 TextColumn::make('estado')
                     ->label('Estado')
                     ->badge()
