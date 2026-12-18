@@ -1,0 +1,18 @@
+# Bitácora de cambios
+
+Lo más nuevo arriba. Una línea por cambio: fecha · quién · qué · tarea.
+
+## 2026-11-22
+- Claude Code · T7: app conectada en la rama `breezy-capitalsafi` (preset + opciones del ICU, listener de auditoría, piezas de administración, guía con `RequireTwoFactorSetup:admin`, 16 archivos retirados). Plugin: 2FA en paneles sin Breezy, traducciones que no cargaban en la app por el preset, `updatedUsingRecoveryCode()`. App 794/795 (único fallo ajeno y aleatorio: `CargadorFactory` usa el estado `danado`, que no existe en `EstadoCargador`); paquete 46/46.
+- Claude Code · T4, T5 y código de T6 (por revisar): «Mi perfil» configurable, piezas de administración, CSS del asistente y preset `capitalSafi()`. `twoFactor()` y las opciones nuevas conservan lo que no se pasa. Tareas sencillas para Cursor en AVANCE («Pendiente para Cursor»).
+- Claude Code · T2 (reentrega) y T3 aprobadas (REV-T2, REV-T3). El revisor corrige: error 500 con `required` sin asistente (ahora redirige a «Mi perfil») y respaldo del logo si Apariencia no tiene logo. PHPUnit 26/26, PHPStan y Pint limpios. Un solo commit para T2+T3 (entregadas juntas en los mismos archivos).
+- Cursor (Auto) · T3 por revisar: 2FA obligatorio (`HasRequiredTwoFactor`, `RequireTwoFactorSetup`, `SetupTwoFactorPage`, `AuthenticatorApp`), contrato `TwoFactorAuthenticatable`, rate limit en perfil, textos `:app`. PHPUnit 25/25, PHPStan 0, Pint OK. T2 REV fixes 1–5 y 7 reentregados.
+- Claude Code · Revisión de T2 (REV-T2-2026-11-22): con cambios. Alta: `disableTwoFactor()` público permite quitar el 2FA sin contraseña vía Livewire (comprobado con test). Test de `canDisable` en rojo (falta un `use`), 13 errores de PHPStan. T6/T8 de la revisión pasan a T3.
+- Cursor (Auto) · T2 por revisar: `twoFactor()` (recoveryCodes, canDisable, challengePage), eventos 2FA, scopes, desafío/perfil sin recovery, textos es cortos. PHPUnit 16/16.
+- Claude Code · T1 aprobada (reentrega de REV-T1): 8/8 correcciones verificadas; se añade la comprobación del tipo de columna en el test de UUID. PHPUnit 10/10 (51 aserciones), Pint y PHPStan limpios. Commit de T1 separado de T2 (que llegó en el mismo árbol sin commit).
+- Cursor (Auto) · T1 correcciones REV-T1 (1–8): Pint, tests OBS-001/morph stubs, MorphType allowlist, sin `: string` en getName, README tag, CHANGELOG, sin UPGRADING. Vuelve a por revisar.
+- Claude Code · Revisión de T1 (REV-T1-2026-11-22): con cambios. PHPUnit 8/8 y PHPStan limpios en Sail; arreglo de OBS-001 confirmado en `/livewire/update`. Pendiente: Pint (orden de imports en 14 archivos), tests que no prueban la subclase ni los stubs, validar `morph_type`, quitar `: string` de `getName()`, README/CHANGELOG/UPGRADING.
+- Cursor (Auto) · T1 por revisar: identidad `capitalsafi/filament-breezy` / `CapitalSafi\Breezy` / `BreezyPlugin`; PHPUnit; `morph_type`; fix Livewire OBS-001; sin `art/` ni `.github/`; OBS-003 descartada (webauthn en require). PHPUnit pendiente: Docker apagado.
+- Claude Code · T0 hecha: línea base de la app `tests/Feature/Auth` + `tests/Feature/Filament` = 304/304 (1485 aserciones). T1 queda libre.
+- Claude Code · T0: Vladimir acepta D1–D9; `origin` = `deyvid-capital/filament-breezy`; rama `main` desde `3.x` del original. Commits base solo de documentación (`.agente/`, `.avance/`). PLAN-001 pasa a aprobado.
+- Claude Code · Clon de `jeffgreco13/filament-breezy` (`3.x`, `fca79a6` = `v3.2.8` + 16 commits de CI/dependencias JS) en `packages/capitalsafi/filament-breezy/`; remoto renombrado a `upstream`. Se crean `.agente/` (especificación, inventario de lo que el ICU personalizó, PLAN-001, skills) y `.avance/` (tablero, revisión y observaciones OBS-001…005). Sin cambios de código ni commits.

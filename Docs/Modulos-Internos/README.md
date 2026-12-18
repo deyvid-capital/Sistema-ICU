@@ -98,7 +98,7 @@ después de cada uno:
 | 0 | Suite completa de base | 2026-12-18: 1.208 pruebas en verde | [x] |
 | 1 | Guía de usuario | [01-Guia-de-Usuario.md](01-Guia-de-Usuario.md) | [x] 2026-12-18, suite 1.208 en verde |
 | 2 | Apariencia | [02-Apariencia.md](02-Apariencia.md) | [x] 2026-12-18, suite 1.280 en verde (72 del módulo) |
-| 3 | Perfil y seguridad | [03-Perfil-y-Seguridad.md](03-Perfil-y-Seguridad.md) | [ ] |
+| 3 | Perfil y seguridad | [03-Perfil-y-Seguridad.md](03-Perfil-y-Seguridad.md) | [x] 2026-12-18, suite 1.326 en verde (46 del módulo) |
 | 4 | Roles y permisos | [04-Roles-y-Permisos.md](04-Roles-y-Permisos.md) | [ ] |
 | 5 | Cierre | Ver abajo | [ ] |
 

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "aaa5a827ea89a20d034033005164579e",
+    "content-hash": "bdf7a55d9e100cf12f5e831a8812e4e2",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -413,111 +413,6 @@
                 }
             ],
             "time": "2026-09-12T10:28:18+00:00"
-        },
-        {
-            "name": "capitalsafi/filament-breezy",
-            "version": "dev-main",
-            "dist": {
-                "type": "path",
-                "url": "packages/capitalsafi/filament-breezy",
-                "reference": "5eee2f7898628cbba937273223b79163f31e35c8"
-            },
-            "require": {
-                "bacon/bacon-qr-code": "^3.0",
-                "filament/filament": "^5.0",
-                "illuminate/contracts": "^13.0",
-                "mobiledetect/mobiledetectlib": "^4.8",
-                "php": "^8.4",
-                "pragmarx/google2fa": "^7.0|^8.0|^9.0",
-                "spatie/laravel-package-tools": "^1.93.0",
-                "web-auth/webauthn-lib": "^5.0|5.3.x-dev as 5.3.0"
-            },
-            "replace": {
-                "jeffgreco13/filament-breezy": "self.version"
-            },
-            "require-dev": {
-                "larastan/larastan": "^3.0",
-                "laravel/pint": "^1.0",
-                "laravel/sanctum": "^4.0",
-                "orchestra/testbench": "^11.0",
-                "phpstan/phpstan-deprecation-rules": "^2.0",
-                "phpstan/phpstan-phpunit": "^2.0",
-                "phpunit/phpunit": "^12.0"
-            },
-            "type": "library",
-            "extra": {
-                "laravel": {
-                    "providers": [
-                        "CapitalSafi\\Breezy\\BreezyServiceProvider"
-                    ],
-                    "aliases": {
-                        "FilamentBreezy": "CapitalSafi\\Breezy\\Facades\\FilamentBreezy"
-                    }
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "CapitalSafi\\Breezy\\": "src/"
-                }
-            },
-            "autoload-dev": {
-                "psr-4": {
-                    "CapitalSafi\\Breezy\\Tests\\": "tests/"
-                }
-            },
-            "scripts": {
-                "post-autoload-dump": [
-                    "@composer run prepare"
-                ],
-                "clear": [
-                    "@php vendor/bin/testbench package:purge-skeleton --ansi"
-                ],
-                "prepare": [
-                    "@php vendor/bin/testbench package:discover --ansi"
-                ],
-                "analyse": [
-                    "vendor/bin/phpstan analyse"
-                ],
-                "test": [
-                    "vendor/bin/phpunit"
-                ],
-                "format": [
-                    "vendor/bin/pint"
-                ]
-            },
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Capital SAFI S.A.",
-                    "role": "Maintainer"
-                },
-                {
-                    "name": "Jeff Greco",
-                    "email": "jeff@jeffpgreco.com",
-                    "role": "Original author"
-                },
-                {
-                    "name": "Jacobtims",
-                    "email": "jacobtimmer04@gmail.com",
-                    "role": "Original author"
-                }
-            ],
-            "description": "Perfil, 2FA y sesiones para paneles Filament de Capital SAFI. Fork de jeffgreco13/filament-breezy (MIT).",
-            "homepage": "https://github.com/deyvid-capital/filament-breezy",
-            "keywords": [
-                "2fa",
-                "capitalsafi",
-                "filament",
-                "filament-breezy",
-                "laravel",
-                "mfa"
-            ],
-            "transport-options": {
-                "symlink": true,
-                "relative": true
-            }
         },
         {
             "name": "capitalsafi/filament-shield",
@@ -15851,7 +15746,6 @@
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
-        "capitalsafi/filament-breezy": 20,
         "capitalsafi/filament-shield": 20
     },
     "prefer-stable": true,

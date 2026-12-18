@@ -2,7 +2,7 @@
 @import '../../../../packages/Guia-de-Usuario/resources/css/documentacion.css';
 @import './components/crud-select.css';
 
-@source '../../../../packages/capitalsafi/filament-breezy/resources/**/*';
+@source '../../../../packages/Perfil-y-Seguridad/resources/**/*';
 @source '../../../../vendor/rmsramos/activitylog/resources/**/*';
 
 @source '../../../../app/Filament/**/*';

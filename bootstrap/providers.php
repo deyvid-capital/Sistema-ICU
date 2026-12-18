@@ -3,6 +3,7 @@
 use App\Providers\AppServiceProvider;
 use App\Providers\Filament\AdminPanelProvider;
 use CapitalSafi\Apariencia\AparienciaServiceProvider;
+use CapitalSafi\Breezy\BreezyServiceProvider;
 use SistemaIcu\Documentacion\DocumentacionPanelProvider;
 use SistemaIcu\Documentacion\DocumentacionServiceProvider;
 
@@ -12,6 +13,7 @@ use SistemaIcu\Documentacion\DocumentacionServiceProvider;
  */
 return [
     AparienciaServiceProvider::class,
+    BreezyServiceProvider::class,
     DocumentacionServiceProvider::class,
     DocumentacionPanelProvider::class,
     AppServiceProvider::class,

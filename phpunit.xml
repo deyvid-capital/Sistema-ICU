@@ -17,6 +17,9 @@
         <testsuite name="Apariencia">
             <directory>packages/Apariencia/tests/Feature</directory>
         </testsuite>
+        <testsuite name="PerfilSeguridad">
+            <directory>packages/Perfil-y-Seguridad/tests/Feature</directory>
+        </testsuite>
     </testsuites>
     <source>
         <include>

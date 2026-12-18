@@ -51,6 +51,9 @@ Se borra: `vendor/` (241 MB), `composer.json`, `composer.lock`, `package.json`,
 
 - [ ] Login con 2FA, códigos de recuperación y cierre de sesiones (passkeys solo si se encienden).
 - [ ] Mi perfil y el asistente de configuración del 2FA se ven bien.
-- [ ] Pruebas de `tests/Feature/Auth` y `BreezyProfileSecurityTest`.
-- [ ] `git diff composer.lock`: solo cambia el paquete quitado.
-- [ ] Suite completa en verde.
+- [x] Pruebas de `tests/Feature/Auth` y `BreezyProfileSecurityTest` (en la suite completa).
+- [x] Pruebas propias: 46 en la suite `PerfilSeguridad`, con Testbench; `TestCase` con idioma fijo en inglés.
+- [x] `composer.lock`: solo se quita `capitalsafi/filament-breezy`.
+- [x] Assets publicados idénticos; `pnpm run build` sin errores. Sanctum no hace falta (tokens apagados en el preset).
+- [x] Suite completa en verde (1.326).
+- [x] Código copiado sin historial con `git archive` + `tests/` (excluida por `export-ignore`); 130 archivos, idénticos al repo original salvo el `TestCase`.
