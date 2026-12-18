@@ -69,8 +69,11 @@ rector, `phpunit.xml.dist`, testbench, `bin/`, `build/`, `package-lock.json`).
    al `.gitignore` raíz como `packages/*/.avance/`. Las carpetas `.agente/` de Apariencia,
    Breezy y Shield (specs y skills) se versionan con el módulo, como `.agents/` de la guía.
 5. **Pruebas:** cada módulo tiene su suite en `phpunit.xml` (`Documentacion`, `Apariencia`,
-   `PerfilSeguridad`, `RolesPermisos`) que corre con `Tests\TestCase` de la app, sin
-   Testbench. Las pruebas Pest (209 en Shield) se convierten a PHPUnit o se descartan si ya
+   `PerfilSeguridad`, `RolesPermisos`). La guía corre con `Tests\TestCase` de la app. Las
+   pruebas propias de Apariencia, Breezy y Shield **siguen con Orchestra Testbench**, tal
+   cual estaban (decisión del usuario, 2026-12-18): `orchestra/testbench` pasa al
+   `require-dev` raíz (no va a producción) y cada una sigue probando el módulo aislado con
+   su panel de prueba; la integración la prueban las de `tests/`. Las pruebas Pest (209 en Shield) se convierten a PHPUnit o se descartan si ya
    están cubiertas por pruebas del sistema; se decide con el usuario en ese módulo.
 
 ## Historial de git
@@ -94,7 +97,7 @@ después de cada uno:
 |---|---|---|---|
 | 0 | Suite completa de base | 2026-12-18: 1.208 pruebas en verde | [x] |
 | 1 | Guía de usuario | [01-Guia-de-Usuario.md](01-Guia-de-Usuario.md) | [x] 2026-12-18, suite 1.208 en verde |
-| 2 | Apariencia | [02-Apariencia.md](02-Apariencia.md) | [ ] |
+| 2 | Apariencia | [02-Apariencia.md](02-Apariencia.md) | [x] 2026-12-18, suite 1.280 en verde (72 del módulo) |
 | 3 | Perfil y seguridad | [03-Perfil-y-Seguridad.md](03-Perfil-y-Seguridad.md) | [ ] |
 | 4 | Roles y permisos | [04-Roles-y-Permisos.md](04-Roles-y-Permisos.md) | [ ] |
 | 5 | Cierre | Ver abajo | [ ] |

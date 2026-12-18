@@ -38,14 +38,16 @@ Se borra: `vendor/` (147 MB), `composer.json`, `composer.lock`, `phpunit.xml.dis
   pública tampoco. Tras mover: `vendor/bin/sail artisan filament:assets`.
 - **Migraciones de ajustes** (`database/settings`): se cargan desde el provider. Comprobar que
   `migrate:status` no las muestra como pendientes.
-- **Pruebas propias** (`tests/`): hoy usan testbench. Se adaptan para correr con la app (o se
-  pasan a `tests/Feature/Apariencia`). Las pruebas que solo tenían sentido aisladas se
-  quitan con permiso del usuario.
+- **Pruebas propias** (`tests/`, 61): siguen con Orchestra Testbench, sin cambios, en la
+  suite `Apariencia` de `phpunit.xml` (decisión del usuario). Antes corrían con Testbench 10
+  (Laravel 12); ahora con `orchestra/testbench` ^11 del `require-dev` raíz (Laravel 13).
+  `CapitalSafi\Apariencia\Tests\` va en el `autoload-dev` raíz.
 
 ## Verificación
 
 - [ ] Pantalla de apariencia: cambiar tema y marca, y ver el cambio en el panel.
 - [ ] `ImportarMarcaAparienciaCommand` funciona.
-- [ ] `filament:assets` y `pnpm run build` sin errores; estilos iguales.
-- [ ] `git diff composer.lock`: solo cambia el paquete quitado.
-- [ ] Suite completa en verde.
+- [x] `filament:assets` sin errores; publica en la misma ruta (`public/css/capitalsafi/filament-apariencia/`).
+- [x] `composer.lock`: se quita `capitalsafi/filament-apariencia` y entran solo los 5 paquetes de `orchestra/testbench` (dev). Ninguna otra versión cambia.
+- [x] Suite completa en verde (1.280, con las 72 del módulo).
+- [x] Trampa: en la suite conjunta, `APP_LOCALE=es` del `.env` del sistema se filtraba a Testbench; su `TestCase` fija `app.locale = en`.

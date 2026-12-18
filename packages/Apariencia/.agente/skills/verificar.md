@@ -6,12 +6,11 @@ En el host no hay Node ni PHP utilizables.
 ## 1. Tests del paquete (≈10 s)
 
 ```sh
-vendor/bin/sail exec -u sail laravel.test bash -lc \
-  'cd /var/www/html/packages/capitalsafi/filament-apariencia && vendor/bin/phpunit'
+vendor/bin/sail artisan test --compact --testsuite=Apariencia
 ```
 
-Un solo test: añadir `--filter=nombre_del_test`. Formato: `vendor/bin/pint`
-(misma carpeta).
+Un solo test: añadir `--filter=nombre_del_test`. Formato:
+`vendor/bin/sail bin pint packages/Apariencia --format agent`.
 
 ## 2. Aplicar cambios del paquete en la app
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Módulo interno (2026-12-18):** pasa a `packages/Apariencia/` del Sistema ICU con su
+  historial; sin `composer.json` ni repositorio propios. Pruebas en la suite `Apariencia`.
 - `canUsePersonalAppearance(?Closure)`: limita quién usa «Mi apariencia». Sin permiso, el enlace
   desaparece, la página responde 403 y se ignora la apariencia propia que haya guardado.
 

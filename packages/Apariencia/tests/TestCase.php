@@ -57,6 +57,11 @@ abstract class TestCase extends Orchestra
     protected function defineEnvironment($app): void
     {
         $app['config']->set('app.key', 'base64:'.base64_encode(str_repeat('s', 32)));
+
+        // Idioma fijo: en la suite del sistema, el .env de la app (APP_LOCALE=es)
+        // ya está cargado en el proceso cuando corren estas pruebas.
+        $app['config']->set('app.locale', 'en');
+        $app['config']->set('app.fallback_locale', 'en');
         $app['config']->set('database.default', 'testing');
         $app['config']->set('database.connections.testing', [
             'driver' => 'sqlite', 'database' => ':memory:', 'prefix' => '',

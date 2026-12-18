@@ -12,8 +12,8 @@ existiendo, pero como opción avanzada.
 
 ## Dónde vive
 
-- Paquete: `packages/capitalsafi/filament-apariencia/` (repo git propio; remoto
-  `upstream` = original). La app lo instala por Composer (repositorio `path`).
+- Módulo interno: `packages/Apariencia/` dentro del repo del Sistema ICU (desde
+  2026-12-18; antes paquete con repo propio en `packages/capitalsafi/filament-apariencia/`).
 - App: `/proyectos/Sistema-ICU` (Laravel 13, Filament 5.11, PostgreSQL, usuarios
   con **UUID**, Sail). Rama de trabajo de la app: `prueba/filamizer`.
 - Registro en la app: `app/Providers/Filament/AdminPanelProvider.php`
