@@ -52,7 +52,7 @@ Cada fase se puede entregar y probar por separado. Las pruebas siguen la convenc
 - [x] `vendor/bin/sail bin pint --dirty --format agent`.
 - [ ] Suite completa en verde.
 - [ ] Prueba con una persona del área (ver [documento 5](05-experiencia-de-usuario.md#revisión)).
-- [x] Sección en la Guía de usuario (paquete `documentacion-sistema-icu`, capítulo C12, commit `895227f` del paquete).
+- [x] Sección en la Guía de usuario (hoy módulo `packages/Guia-de-Usuario`, capítulo C12, commit `895227f` del paquete).
 
 ## Fase 6: PDF (2026-12-18)
 

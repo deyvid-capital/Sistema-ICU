@@ -100,7 +100,7 @@ después de cada uno:
 | 2 | Apariencia | [02-Apariencia.md](02-Apariencia.md) | [x] 2026-12-18, suite 1.280 en verde (72 del módulo) |
 | 3 | Perfil y seguridad | [03-Perfil-y-Seguridad.md](03-Perfil-y-Seguridad.md) | [x] 2026-12-18, suite 1.326 en verde (46 del módulo) |
 | 4 | Roles y permisos | [04-Roles-y-Permisos.md](04-Roles-y-Permisos.md) | [x] 2026-12-18, suite 1.498 en verde (172 del módulo) |
-| 5 | Cierre | Ver abajo | [ ] |
+| 5 | Cierre | Ver abajo | [~] hecho lo del agente; faltan los pasos del usuario |
 
 ## Pasos comunes a cada módulo
 
@@ -126,13 +126,29 @@ después de cada uno:
 
 ## Cierre (paso 5)
 
-- Quitar `/packages/` del `.gitignore` (se hace en el paso 1, al entrar el primer módulo,
-  ignorando todavía `packages/capitalsafi/`; aquí se quita ese resto).
-- Borrar `packages/capitalsafi/` ya vacía.
-- Quitar del `composer.json` raíz la sección `repositories` si quedó vacía.
-- Prueba `ModulosSinDependenciaDeAppTest`.
-- Actualizar la memoria y las skills que citan `packages/capitalsafi/…`.
-- El usuario archiva en GitHub los cuatro repos viejos (no se borran).
+- [x] `/packages/` ya no está en el `.gitignore`; solo queda `/packages/capitalsafi/`.
+- [ ] Borrar `packages/capitalsafi/` (clones viejos con `.git` y `vendor`, unos 660 MB) y
+  quitar `/packages/capitalsafi/` del `.gitignore`. **Lo decide el usuario.**
+- [x] Sección `repositories` quitada del `composer.json` raíz.
+- [x] Prueba `tests/Unit/ModulosSinDependenciaDeAppTest.php` (`f8da94c`).
+- [x] Memoria actualizada (`.claude/memory`, nota `modulos-internos.md`, `686a99b`). Las
+  skills de `.claude/` y `.cursor/` no citaban rutas viejas; las de cada módulo se
+  corrigieron al moverlo.
+- [ ] Revisar en el navegador `/guia`, Apariencia, Mi perfil y Roles.
+- [ ] El usuario archiva en GitHub los cuatro repos viejos (no se borran).
+- [ ] Borrar `AYUDA-TEMPORAL.md` y `ayuda/` cuando el usuario lo confirme.
+
+### En la otra compu
+
+```bash
+git pull
+rm -rf packages/capitalsafi            # clones viejos; ya no se usan
+vendor/bin/sail composer install
+vendor/bin/sail artisan optimize:clear
+vendor/bin/sail artisan filament:assets
+vendor/bin/sail pnpm run build
+vendor/bin/sail artisan queue:restart
+```
 - Instrucciones para el otro equipo: `git pull`, borrar `packages/capitalsafi/`,
   `composer install`, `optimize:clear`, `pnpm run build`.
 

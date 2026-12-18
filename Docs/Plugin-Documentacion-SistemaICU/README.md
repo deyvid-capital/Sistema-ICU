@@ -1,5 +1,9 @@
 # Plugin `documentacion-sistema-icu`: plan
 
+> **Superado el 2026-12-18:** la guía dejó de ser un paquete aparte y es el módulo interno
+> `packages/Guia-de-Usuario/`, versionado en el repo del sistema. Ver
+> `Docs/Modulos-Internos/README.md`. Lo que sigue queda como historia.
+
 **Estado (2026-11-13):** fases 0 a 3 hechas. La guía ya vive en el paquete
 `packages/documentacion-sistema-icu/` y el sistema la usa desde ahí. Lo que falta está en
 `packages/documentacion-sistema-icu/TAREAS.md`.
