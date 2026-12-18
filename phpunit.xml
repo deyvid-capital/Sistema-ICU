@@ -12,7 +12,7 @@
             <directory>tests/Feature</directory>
         </testsuite>
         <testsuite name="Documentacion">
-            <directory>vendor/deyvid-capital/documentacion-sistema-icu/tests</directory>
+            <directory>packages/Guia-de-Usuario/tests</directory>
         </testsuite>
     </testsuites>
     <source>

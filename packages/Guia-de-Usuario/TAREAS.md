@@ -133,7 +133,9 @@ cuando ya haya práctica con las recetas.
 
 ## T5. Versiones y producción
 
-- [ ] **Quién:** el usuario, con ayuda de un agente.
+- [x] **Ya no hace falta (2026-12-18):** la guía pasó a ser un módulo interno del Sistema ICU
+  (`packages/Guia-de-Usuario`) y viaja con su repositorio. Ver `Docs/Modulos-Internos/`.
+- **Quién:** el usuario, con ayuda de un agente.
 - **Qué:** subir el repositorio; etiquetar `v1.0.0`; cambiar el `composer.json` del
   Sistema ICU de `path` a repositorio privado con versión fija; token de solo lectura en
   el servidor; anotar en el `CHANGELOG.md` qué versión del sistema documenta cada versión

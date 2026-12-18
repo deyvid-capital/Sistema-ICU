@@ -1,8 +1,8 @@
 # Instrucciones para agentes
 
-Este paquete es la guía de usuario del Sistema ICU. Vive en
-`packages/documentacion-sistema-icu/` dentro del proyecto del sistema y tiene su propio
-repositorio git. Lee [README.md](README.md) para la estructura y [TAREAS.md](TAREAS.md)
+Este módulo es la guía de usuario del Sistema ICU. Vive en `packages/Guia-de-Usuario/`,
+dentro del repositorio del sistema (desde 2026-12-18 ya no tiene repositorio propio; ver
+`Docs/Modulos-Internos/`). Lee [README.md](README.md) para la estructura y [TAREAS.md](TAREAS.md)
 para saber qué hay que hacer y quién hace qué.
 
 ## Antes de tocar nada
@@ -31,10 +31,11 @@ para saber qué hay que hacer y quién hace qué.
   valores fijos. La disposición y los componentes de la pantalla son libres.
 - **No agregar dependencias** (`composer.json`, `package.json`) sin aprobación del usuario.
 - **No borrar tests** sin aprobación. Todo fallo es una regresión: la suite está en verde.
-- **Un commit por tarea completada, en este repositorio**, con los tests del paquete en
-  verde. Mensaje en español: primera línea corta, debajo la lista de lo principal y la
-  tarea de `TAREAS.md`. **Nunca push** (lo hace el usuario), nunca commits en el
-  repositorio del Sistema ICU y nunca reescribir historia (`--amend`, `rebase`, `reset`).
+- **Un commit por tarea completada, en el repositorio del Sistema ICU**, solo con archivos
+  de este módulo (y de su conexión con el sistema si la tarea lo pide), con los tests del
+  módulo en verde. Mensaje en español: primera línea corta, debajo la lista de lo principal
+  y la tarea de `TAREAS.md`. **Nunca push** (lo hace el usuario) y nunca reescribir
+  historia (`--amend`, `rebase`, `reset`).
 - **`.avance/` es local** (avance y revisión): está ignorada y no se sube.
 - Código y comentarios en español. PHP con llaves siempre, tipos explícitos y PHPDoc.
 - Todo se corre desde la raíz del Sistema ICU con Sail y pnpm (nunca npm).

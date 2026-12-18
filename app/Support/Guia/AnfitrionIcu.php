@@ -15,7 +15,7 @@ use Illuminate\Foundation\Auth\User;
 use SistemaIcu\Documentacion\Contracts\Anfitrion;
 
 /**
- * Conecta la guía de usuario (paquete documentacion-sistema-icu) con el
+ * Conecta la guía de usuario (módulo interno packages/Guia-de-Usuario) con el
  * Sistema ICU: le da la misma apariencia (plugin en solo lectura) y 2FA que el panel admin,
  * el disco confidencial para sus PDF y los avisos por la campana.
  *

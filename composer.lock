@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "51788e5c0d0757440790bf002d53043a",
+    "content-hash": "8e4473c469365d4ae8bb482ec34593cf",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -420,7 +420,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/capitalsafi/filament-apariencia",
-                "reference": "d9f2dfe56329ee03234e7c2a09d09415d643e287"
+                "reference": "c39a13f69fa89816be138047edb2386ea18f8980"
             },
             "require": {
                 "filament/filament": "^5.0",
@@ -504,7 +504,7 @@
             "dist": {
                 "type": "path",
                 "url": "packages/capitalsafi/filament-breezy",
-                "reference": "69e9ad420c94b7d9c4b31455158a2ad642822380"
+                "reference": "5eee2f7898628cbba937273223b79163f31e35c8"
             },
             "require": {
                 "bacon/bacon-qr-code": "^3.0",
@@ -1326,43 +1326,6 @@
                 "source": "https://github.com/DASPRiD/Enum/tree/1.0.7"
             },
             "time": "2025-09-16T12:23:56+00:00"
-        },
-        {
-            "name": "deyvid-capital/documentacion-sistema-icu",
-            "version": "dev-main",
-            "dist": {
-                "type": "path",
-                "url": "packages/capitalsafi/documentacion-sistema-icu",
-                "reference": "895227f74d0a62dfb23da729c217ae5b36f944f7"
-            },
-            "require": {
-                "filament/filament": "~5.0",
-                "illuminate/support": "^13.0",
-                "php": "^8.3",
-                "spatie/browsershot": "^5.4"
-            },
-            "type": "library",
-            "extra": {
-                "laravel": {
-                    "providers": [
-                        "SistemaIcu\\Documentacion\\DocumentacionServiceProvider",
-                        "SistemaIcu\\Documentacion\\DocumentacionPanelProvider"
-                    ]
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "SistemaIcu\\Documentacion\\": "src/"
-                }
-            },
-            "license": [
-                "proprietary"
-            ],
-            "description": "Guía de usuario del Sistema ICU: panel de Filament en /guia, contenido en Markdown, capturas automáticas y PDF según permisos.",
-            "transport-options": {
-                "symlink": true,
-                "relative": true
-            }
         },
         {
             "name": "dflydev/dot-access-data",
@@ -15616,8 +15579,7 @@
     "stability-flags": {
         "capitalsafi/filament-apariencia": 20,
         "capitalsafi/filament-breezy": 20,
-        "capitalsafi/filament-shield": 20,
-        "deyvid-capital/documentacion-sistema-icu": 20
+        "capitalsafi/filament-shield": 20
     },
     "prefer-stable": true,
     "prefer-lowest": false,
@@ -15625,5 +15587,5 @@
         "php": "^8.3"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

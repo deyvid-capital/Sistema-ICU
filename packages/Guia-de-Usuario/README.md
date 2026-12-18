@@ -23,7 +23,9 @@ capturas, el PDF y los tests.
 
 ## Cómo se conecta con el Sistema ICU
 
-1. `composer.json` del sistema requiere `deyvid-capital/documentacion-sistema-icu`.
+1. `composer.json` del sistema carga el namespace `SistemaIcu\Documentacion\` desde
+   `packages/Guia-de-Usuario/src/` y `bootstrap/providers.php` registra
+   `DocumentacionServiceProvider` y `DocumentacionPanelProvider`.
 2. `config/documentacion-icu.php` indica la clase anfitriona, el modelo de usuario y los
    datos de demostración.
 3. `App\Support\Guia\AnfitrionIcu` implementa `Contracts\Anfitrion`: tema y colores del
@@ -36,9 +38,8 @@ El paquete no usa ninguna clase `App\...`.
 
 ## Desarrollo
 
-El paquete se trabaja dentro del sistema, en `packages/capitalsafi/documentacion-sistema-icu/`,
-con su propio repositorio git. Composer lo enlaza desde ahí. En un equipo nuevo, clonar este
-repositorio en esa carpeta **antes** de `composer install` del sistema.
+El módulo se trabaja dentro del repositorio del sistema, en `packages/Guia-de-Usuario/`.
+No tiene repositorio, `composer.json` ni `vendor` propios.
 
 Todos los comandos se corren **desde la raíz del Sistema ICU**, con Sail:
 
@@ -51,7 +52,7 @@ Todos los comandos se corren **desde la raíz del Sistema ICU**, con Sail:
 vendor/bin/sail artisan test --compact --testsuite=Documentacion
 
 # Formato del código
-vendor/bin/sail bin pint packages/capitalsafi/documentacion-sistema-icu/src packages/capitalsafi/documentacion-sistema-icu/tests --format agent
+vendor/bin/sail bin pint packages/Guia-de-Usuario/src packages/Guia-de-Usuario/tests --format agent
 
 # Capturas (solo en desarrollo; usa la base ficticia guia_demo)
 vendor/bin/sail artisan guia:capturar            # todos los capítulos

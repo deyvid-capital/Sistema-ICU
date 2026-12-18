@@ -2,6 +2,9 @@
 
 ## Sin publicar
 
+- **Módulo interno (2026-12-18):** la guía deja de ser un paquete Composer con repositorio
+  propio y pasa a `packages/Guia-de-Usuario/` del Sistema ICU, con su historial. Sin
+  `composer.json` propio: el sistema carga el namespace y registra los providers.
 - Base importada desde el Sistema ICU: panel `/guia`, lector de contenido con permisos,
   capturas automáticas con datos ficticios, PDF según permisos, capítulos *Primeros pasos*
   y *Equipos*.

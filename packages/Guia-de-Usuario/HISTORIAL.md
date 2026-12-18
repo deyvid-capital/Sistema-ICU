@@ -8,8 +8,8 @@ cambios por versión, [CHANGELOG.md](CHANGELOG.md).
 
 | Lugar | Qué hay |
 |---|---|
-| Repositorio `deyvid-capital/documentacion-sistema-icu-` | Este paquete: pantallas, contenido, capturas, PDF y tests |
-| `packages/capitalsafi/documentacion-sistema-icu/` dentro del Sistema ICU | Copia de trabajo del paquete, con su propio git. Composer la enlaza en `vendor/deyvid-capital/` |
+| `packages/Guia-de-Usuario/` del Sistema ICU (desde 2026-12-18) | Este módulo: pantallas, contenido, capturas, PDF y tests. Su historial se trajo al repo del sistema |
+| Repositorio `deyvid-capital/documentacion-sistema-icu-` (hasta 2026-12-18, archivado) | El paquete cuando tenía repositorio propio; Composer lo enlazaba en `vendor/deyvid-capital/` |
 | Repositorio del Sistema ICU (`deyvid-capital/Sistema-ICU`) | La conexión: `config/documentacion-icu.php`, `App\Support\Guia\AnfitrionIcu`, `GuiaDemoSeeder`, estilos, suite `Documentacion`; plan en `Docs/Plugin-Documentacion-SistemaICU/` |
 | `.avance/` de este paquete (solo local, no se sube) | Avance de cada tarea y la carpeta `revision/` con observaciones, decisiones y capturas de evidencia |
 | `.agents/skills/` | Las cuatro skills para agentes (`doc-icu-arquitectura`, `-interfaz`, `-contenido`, `-capturas`) |

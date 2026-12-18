@@ -10,12 +10,11 @@ paquete. Esta skill resume las reglas que no se negocian.
 
 ## Qué es
 
-Un paquete Composer privado (`deyvid-capital/documentacion-sistema-icu`, namespace
-`SistemaIcu\Documentacion`) con la guía de usuario del Sistema ICU: un panel de Filament en
+Un módulo interno del Sistema ICU (namespace `SistemaIcu\Documentacion`) con la guía de usuario del Sistema ICU: un panel de Filament en
 `/guia`, el contenido en Markdown, las capturas y el PDF. Es solo para este sistema.
 
-Vive en `packages/documentacion-sistema-icu/` dentro del proyecto del sistema, con su
-propio repositorio git; Composer lo enlaza en `vendor/deyvid-capital/`. Todos los comandos
+Vive en `packages/Guia-de-Usuario/`, dentro del repositorio del sistema; el `composer.json`
+raíz carga su namespace desde `src/`. Todos los comandos
 se corren desde la raíz del Sistema ICU.
 
 Stack del anfitrión: PHP 8.5, Laravel 13, Filament 5, Livewire 4, Tailwind 4, PostgreSQL,
@@ -105,8 +104,8 @@ Estas garantías ya tienen tests; al mudar, los tests se mudan con ellas y deben
 `DocumentacionServiceProvider` registra la configuración, el singleton `Guia` (con la
 carpeta `docs/` del paquete), el contrato `Anfitrion`, las vistas, los comandos y la
 limpieza semanal de PDF. `DocumentacionPanelProvider` define el panel `guia`; al final
-llama a `Anfitrion::personalizarPanel()`. Los dos se descubren solos por `composer.json`
-(`extra.laravel.providers`).
+llama a `Anfitrion::personalizarPanel()`. Los dos se registran en
+`bootstrap/providers.php` del sistema.
 
 Rutas dentro del paquete: `DocumentacionServiceProvider::raiz('docs')`. Nunca
 `base_path()` ni `resource_path()` para archivos propios.

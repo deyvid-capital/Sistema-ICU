@@ -4,8 +4,8 @@ use App\Models\User;
 use App\Support\Guia\AnfitrionIcu;
 
 /*
-| Guía de usuario (paquete deyvid-capital/documentacion-sistema-icu).
-| El contenido, las pantallas y el PDF viven en el paquete; aquí solo se
+| Guía de usuario (módulo interno packages/Guia-de-Usuario).
+| El contenido, las pantallas y el PDF viven en el módulo; aquí solo se
 | indica cómo se conecta con este sistema.
 */
 return [
