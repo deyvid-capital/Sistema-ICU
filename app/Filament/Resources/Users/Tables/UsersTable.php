@@ -289,7 +289,7 @@ class UsersTable
                     ->icon(Heroicon::EllipsisVertical)
                     ->label('')
                     ->color('primary')
-                    ->button()
+                    ->hiddenLabel()
                     ->tooltip('Acciones'),
             ])
             ->toolbarActions([
