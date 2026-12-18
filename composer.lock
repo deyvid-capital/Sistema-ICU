@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "bdf7a55d9e100cf12f5e831a8812e4e2",
+    "content-hash": "0cfa124d6a8208760fb97ad7d9856897",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -413,117 +413,6 @@
                 }
             ],
             "time": "2026-09-12T10:28:18+00:00"
-        },
-        {
-            "name": "capitalsafi/filament-shield",
-            "version": "dev-main",
-            "dist": {
-                "type": "path",
-                "url": "packages/capitalsafi/filament-shield",
-                "reference": "e342fb79331688d25fad8c8619705f78834c4003"
-            },
-            "require": {
-                "bezhansalleh/filament-plugin-essentials": "^1.0",
-                "filament/filament": "^4.0|^5.0",
-                "illuminate/contracts": "^11.28|^12.0|^13.0",
-                "illuminate/support": "^11.28|^12.0|^13.0",
-                "php": "^8.4",
-                "spatie/laravel-package-tools": "^1.0",
-                "spatie/laravel-permission": "^6.0|^7.0|^8.0"
-            },
-            "require-dev": {
-                "larastan/larastan": "^3.0",
-                "laravel/pint": "^1.26",
-                "nunomaduro/collision": "^8.8",
-                "orchestra/testbench": "^9.0|^10.0|^11.0",
-                "pestphp/pest": "^3.8|^4.0",
-                "pestphp/pest-plugin-laravel": "^3.2|^4.0",
-                "pestphp/pest-plugin-livewire": "^3.0|^4.0",
-                "pestphp/pest-plugin-type-coverage": "^3.6|^4.0",
-                "phpstan/extension-installer": "^1.4",
-                "phpstan/phpstan": "^2.1",
-                "phpstan/phpstan-deprecation-rules": "^2.0",
-                "phpstan/phpstan-phpunit": "^2.0",
-                "phpunit/phpunit": "^11.0|^12.0",
-                "rector/jack": "^0.4.0",
-                "rector/rector": "^2.2",
-                "spatie/laravel-ray": "^1.43"
-            },
-            "type": "library",
-            "extra": {
-                "laravel": {
-                    "providers": [
-                        "CapitalSafi\\Shield\\FilamentShieldServiceProvider"
-                    ],
-                    "aliases": {
-                        "FilamentShield": "CapitalSafi\\Shield\\Facades\\FilamentShield"
-                    }
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "CapitalSafi\\Shield\\": "src",
-                    "CapitalSafi\\Shield\\Database\\Factories\\": "database/factories"
-                }
-            },
-            "autoload-dev": {
-                "psr-4": {
-                    "CapitalSafi\\Shield\\Tests\\": "tests"
-                }
-            },
-            "scripts": {
-                "cs": [
-                    "rector",
-                    "pint --parallel"
-                ],
-                "analyse": [
-                    "phpstan analyse"
-                ],
-                "test": [
-                    "pest --no-coverage"
-                ],
-                "type": [
-                    "pest --type-coverage"
-                ],
-                "finalize": [
-                    "@cs",
-                    "@analyse",
-                    "@test",
-                    "@type"
-                ]
-            },
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Capital SAFI S.A.",
-                    "role": "Mantenedor"
-                },
-                {
-                    "name": "Bezhan Salleh",
-                    "email": "bezhan_salleh@yahoo.com",
-                    "role": "Autor del original"
-                }
-            ],
-            "description": "Roles y permisos (spatie/laravel-permission) para paneles Filament de Capital SAFI / Sistema ICU: vista agrupada por ubicación y consultas rápidas. Derivado de bezhansalleh/filament-shield (MIT).",
-            "homepage": "https://github.com/deyvid-capital/filament-shield",
-            "keywords": [
-                "acl",
-                "capital-safi",
-                "filament",
-                "filament-shield",
-                "laravel",
-                "permission",
-                "permissions",
-                "rbac",
-                "roles",
-                "security"
-            ],
-            "transport-options": {
-                "symlink": true,
-                "relative": true
-            }
         },
         {
             "name": "carbonphp/carbon-doctrine-types",
@@ -15745,9 +15634,7 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "capitalsafi/filament-shield": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

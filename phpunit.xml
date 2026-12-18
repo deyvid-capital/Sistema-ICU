@@ -20,6 +20,11 @@
         <testsuite name="PerfilSeguridad">
             <directory>packages/Perfil-y-Seguridad/tests/Feature</directory>
         </testsuite>
+        <testsuite name="RolesPermisos">
+            <directory>packages/Roles-y-Permisos/tests/CapitalSafi</directory>
+            <directory>packages/Roles-y-Permisos/tests/Feature</directory>
+            <directory>packages/Roles-y-Permisos/tests/Plugin</directory>
+        </testsuite>
     </testsuites>
     <source>
         <include>

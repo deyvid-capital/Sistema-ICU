@@ -36,11 +36,17 @@ aisladas), `phpstan*.neon*`, `phpunit.xml.dist`, `pint.json`, `rector.php`, `.gi
 
 ## Puntos de atención
 
-- **Pruebas:** 23 PHPUnit y 209 Pest, todas con Testbench (ver `ayuda/A2-pruebas-filament-shield.md`). `Pest.php` crea clases en `app/` del esqueleto de Testbench. Decidir con el usuario qué se convierte.
+- **Pruebas (hecho 2026-12-18, decisión del usuario: borrar lo que no se usa y conservar lo
+  importante):** línea base en el paquete viejo 219 ok + 13 omitidas. Se quitaron 60 que
+  prueban funciones que el ICU no usa: tenancy (29, `permission.teams = false`),
+  `shield:setup` (4), `shield:seeder` (21) y `enforcePolicies` (6). Las 149 Pest restantes
+  (motor de claves, etiquetas, `shield:generate`, `shield:super-admin`, `resources.manage`,
+  plugin y recurso de roles) se convirtieron a PHPUnit con el mismo número de casos. Suite
+  `RolesPermisos`: 172 (23 propias + 149). Las ayudas de `Pest.php` (`declareAppModel`…)
+  pasaron a métodos del `TestCase`; las migraciones de Spatie se leen del `vendor` raíz.
 
-- **`HasAboutCommand`** usa `Composer\InstalledVersions::getPrettyVersion('capitalsafi/filament-shield')`.
-  Sin el paquete instalado, `artisan about` fallaría. Se cambia por un texto fijo
-  («módulo interno») o se quita esa línea.
+- **`HasAboutCommand`**: ya no usa `InstalledVersions`; la versión dice «módulo interno»
+  (hecho).
 - **Stubs:** los comandos de Shield buscan `stubs/` relativo al módulo; comprobar
   `shield:generate` en una prueba.
 - **La configuración** `config/filament-shield.php` del sistema no cambia.
@@ -50,8 +56,8 @@ aisladas), `phpstan*.neon*`, `phpunit.xml.dist`, `pint.json`, `rector.php`, `.gi
 ## Verificación
 
 - [ ] Roles y permisos: la pantalla abre, los grupos se ven igual y guardar un rol funciona.
-- [ ] Un usuario sin permiso recibe 403 donde corresponde (pruebas de políticas).
-- [ ] `vendor/bin/sail artisan about` sin errores.
-- [ ] `UserPermissionMemoizationTest` y las pruebas de permisos en verde.
-- [ ] `git diff composer.lock`: solo cambia el paquete quitado.
-- [ ] Suite completa en verde.
+- [x] Un usuario sin permiso recibe 403 donde corresponde (pruebas de políticas, en la suite completa).
+- [x] `vendor/bin/sail artisan about` sin errores.
+- [x] `UserPermissionMemoizationTest`, `RolePermissionsFormTest` y `SeguridadPageTest` en verde (tras arreglar el orden de las traducciones).
+- [x] `composer.lock`: solo se quita `capitalsafi/filament-shield`. Pasan al raíz `spatie/laravel-permission` y `bezhansalleh/filament-plugin-essentials`; la sección `repositories` desaparece.
+- [x] Suite completa en verde (1.498).

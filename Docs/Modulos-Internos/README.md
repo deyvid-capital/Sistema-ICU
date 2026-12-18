@@ -99,7 +99,7 @@ después de cada uno:
 | 1 | Guía de usuario | [01-Guia-de-Usuario.md](01-Guia-de-Usuario.md) | [x] 2026-12-18, suite 1.208 en verde |
 | 2 | Apariencia | [02-Apariencia.md](02-Apariencia.md) | [x] 2026-12-18, suite 1.280 en verde (72 del módulo) |
 | 3 | Perfil y seguridad | [03-Perfil-y-Seguridad.md](03-Perfil-y-Seguridad.md) | [x] 2026-12-18, suite 1.326 en verde (46 del módulo) |
-| 4 | Roles y permisos | [04-Roles-y-Permisos.md](04-Roles-y-Permisos.md) | [ ] |
+| 4 | Roles y permisos | [04-Roles-y-Permisos.md](04-Roles-y-Permisos.md) | [x] 2026-12-18, suite 1.498 en verde (172 del módulo) |
 | 5 | Cierre | Ver abajo | [ ] |
 
 ## Pasos comunes a cada módulo
@@ -135,6 +135,25 @@ después de cada uno:
 - El usuario archiva en GitHub los cuatro repos viejos (no se borran).
 - Instrucciones para el otro equipo: `git pull`, borrar `packages/capitalsafi/`,
   `composer install`, `optimize:clear`, `pnpm run build`.
+
+## Trampas encontradas al mover
+
+- **Orden de carga de los providers.** Como paquetes, Laravel los descubría en orden
+  alfabético y `capitalsafi/*` arrancaba **antes** que `filament/*`. Desde
+  `bootstrap/providers.php` siempre van **después** de todos los paquetes de `vendor`. Shield
+  falló por eso: el panel admin pide `filament-shield::filament-shield.nav.role.icon` al
+  construirse, antes del boot de Shield, y el traductor guardaba el grupo vacío para `es`
+  (13 pruebas de roles fallaban con «Svg … not found»). Arreglo: Shield registra sus
+  traducciones ya en `packageRegistered()`. Si otro módulo muestra claves sin traducir,
+  aplicar lo mismo.
+- **`.env` del sistema dentro de Testbench.** En la suite conjunta, `APP_LOCALE=es` ya está
+  cargado cuando corren las pruebas de los módulos; sus `TestCase` fijan `app.locale = en`.
+- **`base_path()` en Testbench** apunta a la app esqueleto, no al sistema: las rutas al
+  `vendor` raíz se escriben con `dirname(__DIR__, 3)`.
+- **`git archive` respeta `export-ignore`:** en Breezy y Shield omitía `tests/` y otras
+  carpetas; se copiaron aparte.
+- **Commits:** el usuario puede tener cambios en el índice; los commits de módulos se hacen
+  con rutas explícitas (`git commit -- <rutas>`).
 
 ## Riesgos
 
