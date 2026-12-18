@@ -11,5 +11,5 @@ permiso:
   - View:InformeSoftwareLicencias
   - View:InformeEquipos
   - View:InformeCelulares
-resumen: Informes de solo lectura de todo el sistema, con gráficos y descarga en CSV o Excel.
+resumen: Informes de solo lectura de todo el sistema, con gráficos y descarga en CSV, PDF o Excel.
 ---

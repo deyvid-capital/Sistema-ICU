@@ -23,3 +23,5 @@
   opcional; la contraseña sale del formulario y se asigna en **Seguridad** (página nueva
   *Asignar o cambiar la contraseña*); el alta y la baja se registran solo en
   **Movimientos**; columna oculta **Rol** en el listado.
+- Centro de Informes: descarga en **PDF** (página *Descargar un informe* con su sección,
+  capturas nuevas y la Matriz de perfiles con el botón PDF).
