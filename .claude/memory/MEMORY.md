@@ -1,20 +1,20 @@
 - [Use pnpm not npm](use-pnpm-not-npm.md) — always use pnpm for Node commands, never npm
 - [Pendientes: validación de catálogos](pendientes-validacion-catalogos.md) — lista viva de pendientes sobre catálogos inactivos y cascada de desactivación; consultar cuando el usuario pregunte "¿qué pendientes hay?"
 - [Control de acceso y seguridad de usuarios](control-acceso-seguridad-usuarios.md) — cómo está montado login/2FA/sesiones/notificaciones/roles para el super-admin
-- [Suite completa verde](suite-completa-verde.md) — 1079 tests verdes al 2026-12-03, todo fallo es regresión; memory_limit=1G y nunca dos corridas a la vez
+- [Suite completa verde](suite-completa-verde.md) — 1498 tests verdes al 2026-12-18, todo fallo es regresión; memory_limit=1G y nunca dos corridas a la vez
 - [Trampas de tests y listeners](trampas-tests-y-listeners.md) — listeners duplicados por autodescubrimiento y skipAuthorization global de Filament
 - [Permisos rápidos en User](permisos-memorizados-en-user.md) — HasFastPermissionChecks del fork Shield (2 consultas por request); reglas anti-escalada al modificarlo
 - [Firma digital: avance](firma-digital-avance.md) — fases 1-7 hechas (7 sin commit), decisiones, almacenamiento público/confidencial y pendientes
 - [Dashboard y widgets](dashboard-widgets.md) — 8 widgets del dashboard; super_admin no salta Shield: re-correr RolesPermissionsSeeder tras crear widgets
 - [Matriz de perfiles (Excel)](matriz-perfiles-excel.md) — reglas por cargo: internet con siglas del área, software usuario+cargo sin excepciones, descarga síncrona
-- [Guía de usuario: avance](guia-usuario-avance.md) — paquete aparte en packages/capitalsafi/documentacion-sistema-icu; otro IDE hace las tareas y yo reviso en .avance/revision; estado y pendientes
+- [Guía de usuario: avance](guia-usuario-avance.md) — módulo interno packages/Guia-de-Usuario; otro IDE hace las tareas y yo reviso en .avance/revision; estado y pendientes
 - [Cambios del sistema 2026-11-13](cambios-sistema-2026-11-13.md) — permisos de cargadores, celulares sin doble asignación y «Reasignar todo» al reingresar; decisiones y límites
 - [Memoria y skills en el repo](memoria-y-skills-en-el-repo.md) — dos equipos: copiar la memoria a .claude/memory y versionar skills de .claude y .cursor; el push lo hace el usuario
 - [Software por cargo y categorías](software-por-cargo-y-categorias.md) — 2026-11-25: software_areas→software_cargos, categoría a tabla propia, acciones por categoría/cargo
 - [Usuarios externos y formulario](usuarios-externos-y-formulario.md) — 2026-11-26: soporte técnico vs usuarios externos, recordatorio a admins, formulario PDF numerado con firma
 - [Commits sin Co-Authored-By](commits-sin-co-authored-by.md) — regla del usuario: nunca agregar «Co-Authored-By: Claude» ni atribución en commits o PRs
-- [Plugin de apariencia](plugin-apariencia.md) — capitalsafi/filament-apariencia en packages/capitalsafi; temas SAFI, decisiones, roles y trampas; detalle en .agente/.avance del paquete
-- [Plugin Breezy](plugin-breezy.md) — fork capitalsafi/filament-breezy en packages/capitalsafi; app conectada y fusionada a main (2026-11-23); los 3 paquetes siguen como path (packages/ clonado en ambas compus); más adelante rama develop; T4–T7 por revisar, tareas fáciles para Cursor en .avance
+- [Plugin de apariencia](plugin-apariencia.md) — módulo interno packages/Apariencia; temas SAFI, decisiones, roles y trampas; detalle en .agente/.avance del paquete
+- [Plugin Breezy](plugin-breezy.md) — fork de Breezy, hoy módulo interno packages/Perfil-y-Seguridad; T4–T7 por revisar, tareas fáciles para Cursor en .avance
 - [Bitácora 2026-11-25/26](cambios-sistema-2026-11-25-26.md) — commits de software por cargo, usuarios externos, formulario PDF, DAZA, Azure AD, CrudSelect y fin de Inventario; V2 descartada; pendientes de la guía
 - [Limpieza de resources](inventario-eliminado-crudselect.md) — Inventario, Software por cargo, Cargos, Azure AD y unidades compartidas fuera de sus resources; permisos en custom_permissions; siguientes candidatos
 - [No commitear sin autorización](no-commit-sin-autorizacion.md) — desde 2026-11-29: dejar cambios sin commit hasta que el usuario lo pida
@@ -24,10 +24,13 @@
 - [Bitácora 2026-11-27/12-01](cambios-sistema-2026-11-27-12-01.md) — limpieza de resources, celulares uuid, Microsoft 365, área/cargo y fondo DAZA con CrudSelect; commits
 - [Centro de Informes](centro-de-informes.md) — 2026-12-01: módulo de informes solo lectura (riesgos/auditoría); plan y checklist en Docs/Centro-de-Informes; decisiones del usuario
 - [Bitácora 2026-12-02](cambios-sistema-2026-12-02.md) — Centro de Informes y C12; recibos; selects legibles; aviso de fin de excepciones; Azure AD y unidades compartidas solo desde el usuario
-- [Plugin Shield](plugin-shield.md) — fork capitalsafi/filament-shield (2026-12-02): permisos agrupados por ubicación, grupos en custom_permissions, consultas rápidas; en origin y app conectada (ad7c2ab); T0–T4 por revisar
+- [Plugin Shield](plugin-shield.md) — fork de Shield, hoy módulo interno packages/Roles-y-Permisos: permisos agrupados por ubicación, grupos en custom_permissions, consultas rápidas; en origin y app conectada (ad7c2ab); T0–T4 por revisar
 - [Navegación por grupos (enum)](navegacion-grupos-enum.md) — 2026-12-03: grupos nativos en GrupoNavegacion, sin 7 clusters ni componente sidebar (c23800c); trampas de iconos y URLs
 - [Bitácora 2026-12-03](cambios-sistema-2026-12-03.md) — menú lateral con grupos nativos, fuera los 7 clusters, URLs sin prefijo; pendientes de URLs en skills
 - [Entregas y recepciones](entregas-y-recepciones.md) — 2026-12-09: sin Asignaciones; la entrega abre y la recepción cierra vía GestorAsignaciones; recepciones automáticas con origen; trampas
 - [Bitácora 2026-12-09/10](cambios-sistema-2026-12-09.md) — sello de firma con fondo blanco, rediseño Entrega → Recepción, test de la guía arreglado, T6 para regenerar la guía (la revisa Claude), reiniciar worker tras cambios de modelo
 - [Bitácora 2026-12-13](cambios-sistema-2026-12-13.md) — grupo Personal, movimientos solo en Movimientos, correo opcional (migración raíz), contraseña en Seguridad, columna Rol, guía y MCP filament-plugins
+- [Bitácora 2026-12-14](cambios-sistema-2026-12-14.md) — Seguridad con un permiso por sección, menú de usuario con permisos propios, títulos del registro de actividad, capítulo Administración de la guía
+- [Migración de datos reales](migracion-datos-reales.md) — desde 2026-12-15: migración por pasos desde database/data-originales; decisiones, estado de cada paso y trampas
 - [Bitácora 2026-12-18](cambios-sistema-2026-12-18.md) — Descargar PDF en el Centro de Informes (síncrono, hoja y letra automáticas, hasta 2.000 filas), guía C12 y docs
+- [Módulos internos](modulos-internos.md) — 2026-12-18: los 4 plugins pasaron de packages/capitalsafi a packages/<Módulo> en el repo; un composer, providers en bootstrap, trampas y pendientes

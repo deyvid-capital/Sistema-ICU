@@ -1,18 +1,17 @@
 ---
 name: plugin-apariencia
-description: "Plugin de apariencia (capitalsafi/filament-apariencia) en packages/capitalsafi/: temas SAFI, instalación path/vcs, API StudioBrand, roles y trampas"
+description: "Plugin de apariencia (capitalsafi/filament-apariencia) módulo interno packages/Apariencia: temas SAFI, API StudioBrand, roles y trampas"
 metadata:
   type: project
 ---
 
-El panel usa el plugin propio **`capitalsafi/filament-apariencia`** (MIT; atribución al autor original), en `packages/capitalsafi/filament-apariencia/` con git propio. Remoto: `https://github.com/deyvid-capital/filament-apariencia.git`. En Sistema ICU se instala por repositorio `path` (symlink, `@dev`) bajo `packages/capitalsafi/`. En producción: `vcs` + tag (`^1.0`). Namespace: `CapitalSafi\Apariencia\`.
+El panel usa el plugin propio **`capitalsafi/filament-apariencia`** (MIT; atribución al autor original), en `packages/capitalsafi/filament-apariencia/` con git propio. Remoto: `https://github.com/deyvid-capital/filament-apariencia.git`. En Sistema ICU se instala por repositorio `path` (symlink, `@dev`) bajo `packages/capitalsafi/`. En producción: `vcs` + tag (`^1.0`). Namespace: `CapitalSafi\Apariencia\`. **Desde 2026-12-18 es módulo interno** (ver [[modulos-internos]]): lo de path/vcs/git propio de abajo es historia.
 
 Estado (README + CHANGELOG, 2026-11): hay tag **`v1.1.0`**. En la app ya se retiraron «Tema y colores» y «Marca e identidad»; el control lo toma el plugin. Rutas: `/admin/apariencia` (global, con `canCustomize`) y `/admin/mi-apariencia` (personal). Detalle de planes/revisiones en `.agente/` y `.avance/` del paquete.
 
 ## Instalación (resumen del README)
 
-- Path (dev): `packages/capitalsafi/filament-apariencia` + `@dev` + `symlink: true`.
-- VCS (prod): GitHub + versión por tags.
+- Código en `packages/Apariencia/` (autoload del composer.json raíz; provider en `bootstrap/providers.php`).
 - Tras instalar: `php artisan apariencia:install --migrate` y `storage:link`.
 - Requisitos: Filament 5, `spatie/laravel-settings` (tabla `settings`), disco público.
 
@@ -38,10 +37,10 @@ Opciones: `settingsPage` (default true), `settingsNavigation` (false), `personal
 ## Trampas
 
 - Tras cambiar CSS del paquete: `sail artisan filament:assets` (copia a `public/css/capitalsafi/`; no editar esa copia).
-- Tests del paquete: `composer test` dentro del paquete, o `sail exec -w /var/www/html/packages/capitalsafi/filament-apariencia laravel.test vendor/bin/phpunit`.
+- Tests del paquete: `sail artisan test --compact --testsuite=Apariencia` (Testbench).
 - Config publicada (`apariencia-config`) se congela: al actualizar, comparar claves nuevas.
 - Cambios de apariencia van en el **paquete**, no en `theme.css` ni en un `TemaService` de la app.
 
 **Why:** apariencia separada del núcleo ICU para versionar y desplegar con Composer.
 
-**How to apply:** leer primero el README del paquete; tocar código en `packages/capitalsafi/filament-apariencia/`. Relacionado: [[guia-usuario-avance]], [[use-pnpm-not-npm]].
+**How to apply:** leer primero el README del paquete; tocar código en `packages/Apariencia/`. Relacionado: [[guia-usuario-avance]], [[use-pnpm-not-npm]].

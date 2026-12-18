@@ -16,5 +16,5 @@ El 2026-12-03 el usuario eligió la opción B: los 7 clusters (Usuarios, Softwar
 - El usuario lo aprobó y pidió el commit (`c23800c`). La versión anterior, descartada, sigue en el stash «respaldo: sidebar con componente propio + clusters (antes de grupos nativos)».
 - El icono del grupo es un closure: solo aparece con sidebar plegable; en modo clásico Filament lanza excepción si grupo e ítems tienen icono. Los resources conservan su icono (Shield lo usa en el formulario de roles, [[plugin-shield]]).
 - Shield ubica permisos por grupo: «Menú lateral › Asignación» (antes «Equipos › Asignación»).
-- Pendiente: skills de documentacion-sistema-icu y filament-apariencia usan URLs viejas `/admin/equipos/equipos`.
+- Pendiente: skills de packages/Guia-de-Usuario y packages/Apariencia usan URLs viejas `/admin/equipos/equipos`.
 - 2026-12-13: el grupo «Usuarios» pasó a «Personal» (caso `GrupoNavegacion::Personal`), ver [[cambios-sistema-2026-12-13]].

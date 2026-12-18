@@ -19,7 +19,7 @@ Continúa [[cambios-sistema-2026-12-13]]. Trabajo en el equipo de casa (usuario 
   - `BrowsershotPdfFactory::fromView()` acepta un tercer parámetro opcional `Closure(Browsershot)` para cambiar papel, orientación, márgenes y pie. Los formularios no cambian.
   - **Sin cola, por decisión del usuario:** es síncrono y solo espera quien descarga. Límite `ExportadorInformePdf::MAXIMO_DE_FILAS = 2000`; con más filas aparece el aviso «Demasiadas filas para un PDF». Si algún informe tarda más de unos 10 s, pasarlo a un Job como los formularios PDF.
 - **Pruebas:** `tests/Feature/Informes/DescargaPdfInformesTest.php` y `tests/Unit/Pdf/DisenoInformePdfTest.php`. Los informes (64), los PDF (36) y la suite Documentacion (44) están en verde. La suite completa no se corrió.
-- **Guía:** commit `de5e827` del paquete, sin push. Incluye la página «Descargar un informe» con su sección PDF, la Matriz con el botón PDF, las capturas nuevas `descargar-03`/`04` y el capítulo 12 regenerado.
+- **Guía:** commit `de5e827` del paquete (ya subido; desde ese mismo día el historial está en el repo del sistema). Incluye la página «Descargar un informe» con su sección PDF, la Matriz con el botón PDF, las capturas nuevas `descargar-03`/`04` y el capítulo 12 regenerado.
 - **Docs:** `Docs/Centro-de-Informes` dejó de tratar el PDF como «fase futura». La fase 6 está marcada como hecha.
 - Revisar un PDF sin `pdftoppm`: hacer una captura del HTML con Browsershot, `windowSize` al ancho útil, y leer el PNG.
 

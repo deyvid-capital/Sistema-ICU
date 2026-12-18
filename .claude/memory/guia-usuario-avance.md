@@ -1,6 +1,6 @@
 ---
 name: guia-usuario-avance
-description: "Guía de usuario (/guia): desde 2026-11-13 es el paquete aparte documentacion-sistema-icu en packages/; decisiones del usuario, dónde está cada cosa y qué falta"
+description: "Guía de usuario (/guia): módulo interno packages/Guia-de-Usuario (paquete aparte de 2026-11-13 a 2026-12-18); decisiones del usuario, dónde está cada cosa y qué falta"
 metadata:
   node_type: memory
   type: project
@@ -8,7 +8,9 @@ metadata:
   modified: 2026-11-13T18:14:54.737Z
 ---
 
-La guía de usuario del Sistema ICU es un **paquete Composer aparte**: `deyvid-capital/documentacion-sistema-icu`, namespace `SistemaIcu\Documentacion`, en `packages/capitalsafi/documentacion-sistema-icu/` (git propio; antes en `packages/documentacion-sistema-icu/`; `/packages/` está en el .gitignore del sistema). Remoto: `https://github.com/deyvid-capital/documentacion-sistema-icu-.git` (con guion final). El entorno del agente no tiene credenciales de GitHub: el push lo hace el usuario.
+**Desde 2026-12-18 la guía es el módulo interno `packages/Guia-de-Usuario`, versionado en el repo del sistema** (ver [[modulos-internos]]); `.avance/` del módulo sigue ignorada y los commits van al repo del sistema. Lo que sigue sobre paquete aparte, git propio y clonar es historia.
+
+Hasta entonces era un **paquete Composer aparte**: `deyvid-capital/documentacion-sistema-icu`, namespace `SistemaIcu\Documentacion`, en `packages/capitalsafi/documentacion-sistema-icu/` (git propio; antes en `packages/documentacion-sistema-icu/`; `/packages/` está en el .gitignore del sistema). Remoto: `https://github.com/deyvid-capital/documentacion-sistema-icu-.git` (con guion final). El entorno del agente no tiene credenciales de GitHub: el push lo hace el usuario.
 
 Decisiones del usuario (2026-11-13):
 - Separar la guía del sistema para "no mezclar las cosas"; contenido organizado como la documentación de Filament; cada versión del sistema lleva su versión del paquete.
@@ -36,13 +38,13 @@ Estado al 2026-11-13 (fin del día):
 Cómo trabajar:
 - Único contacto con el sistema: `Contracts\Anfitrion` (implementado por `AnfitrionIcu`) y `config/documentacion-icu.php`. Ningún `use App\` en `src/` ni `resources/` del paquete.
 - Tests del paquete corren con la app del sistema: `vendor/bin/sail artisan test --compact --testsuite=Documentacion`. No correrlos mientras la suite completa está en marcha: comparten la base de pruebas.
-- Pint sobre el paquete: pasar las rutas (`packages/documentacion-sistema-icu/src …`); `--dirty` no lo ve porque la carpeta está ignorada.
+- Pint: `--dirty` ya ve `packages/Guia-de-Usuario/`.
 - Capturas: `vendor/bin/sail artisan guia:capturar [capitulo] [--sin-preparar]`. Tras tocar estilos: `sail pnpm run build`. Tras tocar el job: `sail artisan queue:restart`.
 - Revisar un PDF sin navegador: generarlo con tinker y rasterizarlo con `gs` dentro del contenedor.
 
 **Why:** el usuario pidió separar la guía en un plugin propio y repartir el trabajo entre agentes.
 
-**How to apply:** el trabajo de la guía se hace en el paquete, siguiendo su `AGENTS.md` y `TAREAS.md`. Antes de producción hay que cambiar el `composer.json` del sistema de `path` a repositorio privado con versión fija (T5). Plan y decisiones: `Docs/Plugin-Documentacion-SistemaICU/README.md`.
+**How to apply:** el trabajo de la guía se hace en el paquete, siguiendo su `AGENTS.md` y `TAREAS.md`. T5 (versiones/producción) quedó cerrada al volverse módulo interno. Plan y decisiones: `Docs/Plugin-Documentacion-SistemaICU/README.md`.
 - 2026-12-13: capítulo Usuarios → «Personal», página de contraseña y buscador oculto con el menú plegado (`af12736`, `4352e8f`, `c4454f6`). Ver [[cambios-sistema-2026-12-13]].
 
 Relacionado: [[suite-completa-verde]], [[dashboard-widgets]]
