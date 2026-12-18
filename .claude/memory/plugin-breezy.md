@@ -11,6 +11,8 @@ Estado (2026-11-22): T0–T3 hechas y revisadas; T4, T5, T6 (código) y T7 hecha
 
 **Desde 2026-12-18 es el módulo interno `packages/Perfil-y-Seguridad`** (ver [[modulos-internos]]): lo de `path`/`vcs`/clonar en cada compu de arriba es historia.
 
+Idiomas: solo `es` (por defecto, el sistema usa `es` como locale y fallback) y `en`; los otros 29 se borraron el 2026-12-18 por pedido del usuario.
+
 Decisiones D1–D9 (aceptadas): `capitalsafi/filament-breezy`, `CapitalSafi\Breezy\BreezyPlugin`, preset `BreezyPlugin::capitalSafi()`; se conservan el ID `filament-breezy` (la firma digital usa `filament('filament-breezy')->verify()`) y las tablas `breezy_sessions`/`passkeys`; tests PHPUnit; passkeys y Sanctum apagados; sin merges del original, solo cherry-pick.
 
 Lo que se porta (15 archivos de la app, detalle en INVENTARIO-ICU): asistente `/configurar-2fa`, middleware `requiere_2fa`, desafío sin códigos de recuperación, «Mi perfil» (nombres/apellidos/carnet/teléfono, recifrado del .p12 al cambiar contraseña, solo ciertos roles desactivan 2FA), `UserSessions`, pestañas 2FA/Sesiones de `ManageUserSeguridad`. Lo del ICU entra por closures (`required`, `canDisable`, `afterChange`, `saveUsing`) y eventos (auditoría), nunca `use App\`.

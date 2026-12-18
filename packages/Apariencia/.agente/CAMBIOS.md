@@ -21,6 +21,7 @@ Lo más nuevo arriba. Una línea por cambio: fecha · quién · qué · tarea.
 - Claude Code · T6.1 y T7 aprobadas (REV-T6.1, REV-T7). **PLAN-001 cerrado.** Pendientes: tag, tests de logo_plate, OBS-005/002/003/006.
 - Claude Code · Reentrega de T4 y T5 aprobada. T6 hecha (REV-T6): sin observaciones altas; nueva T6.1 (CSS de badges y textos de relleno) y OBS-005 (logo en oscuro).
 - Claude Code · Revisión de T3 (aprobada), T4 y T5 (con cambios): REV-T3, REV-T4, REV-T5. Fallo alto: las opciones de ToggleButtons se ven todas seleccionadas.
+- Claude Code · 2026-12-18: se quita «Suave» y el selector de estilo; queda solo Clásico (pedido del usuario). Panel en español otra vez (traducciones registradas en `packageRegistered`).
 - Auto · T3: solo Clásico/Suave; sin vidrio/neón/minimal/aurora/árabe; `user_skins` → `allow_personal`; lienzo sidebar=fondo; OBS-004 resuelta.
 - Auto · T1: obs. bajas del REV-T1 (footer 2FA + respaldos `--studio-*`) aplicadas en el commit.
 - Claude Code · Revisión de T1 y T2: aprobadas (REV-T1, REV-T2). T3 desbloqueada. OBS-004 abierta.

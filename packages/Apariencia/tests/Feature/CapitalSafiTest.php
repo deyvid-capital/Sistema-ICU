@@ -89,6 +89,36 @@ class CapitalSafiTest extends TestCase
         $this->assertSame('classic', StudioTheme::sidebarStyle());
     }
 
+    public function test_soft_skin_was_removed_and_falls_back_to_classic(): void
+    {
+        $this->setStudio(['skin' => 'soft', 'dark_skin' => 'soft']);
+
+        $this->assertSame('classic', StudioTheme::skin());
+        $this->assertSame('classic', StudioTheme::skin(dark: true));
+        $this->assertSame([], StudioPreferences::cleanOverrides(['skin' => 'soft', 'dark_skin' => 'soft']));
+    }
+
+    public function test_settings_migration_stores_classic_skin(): void
+    {
+        $this->setStudio(['skin' => 'soft', 'dark_skin' => 'soft']);
+
+        (require dirname(__DIR__, 2).'/database/settings/2026_12_18_000000_keep_only_classic_studio_skin.php')->up();
+
+        $settings = app(StudioSettings::class)->refresh();
+        $this->assertSame('classic', $settings->skin);
+        $this->assertSame('classic', $settings->dark_skin);
+    }
+
+    public function test_editors_do_not_offer_a_skin_choice(): void
+    {
+        $this->actingAs($this->manager(), 'studio');
+
+        $this->get(ManageAppearance::getUrl())->assertOk()->assertDontSee('fi-studio-skin-options', false);
+        $this->get(MyAppearance::getUrl())->assertOk()->assertDontSee('fi-studio-skin-options', false);
+
+        Livewire::test(ManageAppearance::class)->assertFormFieldExists('studio.sidebar_style')->assertFormFieldDoesNotExist('studio.skin')->assertFormFieldDoesNotExist('studio.dark_skin');
+    }
+
     public function test_allow_personal_toggle_controls_my_appearance(): void
     {
         $this->createUsersTable();

@@ -4,6 +4,11 @@
 
 - **Módulo interno (2026-12-18):** pasa a `packages/Apariencia/` del Sistema ICU con su
   historial; sin `composer.json` ni repositorio propios. Pruebas en la suite `Apariencia`.
+- **Solo estilo Clásico (2026-12-18):** se quita el estilo «Suave» y el selector «Estilo» de
+  «Tema» y «Texto y diseño». La migración `2026_12_18_000000_keep_only_classic_studio_skin`
+  deja `classic` guardado; cualquier otro valor cae a `classic`.
+- **Panel en español:** `es.json` se registra en `packageRegistered()`; como módulo interno el
+  provider arranca después de los de vendor y el idioma quedaba en caché sin él.
 - `canUsePersonalAppearance(?Closure)`: limita quién usa «Mi apariencia». Sin permiso, el enlace
   desaparece, la página responde 403 y se ignora la apariencia propia que haya guardado.
 

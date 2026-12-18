@@ -23,7 +23,7 @@
                         </span>
                         <span class="fi-studio-profile-palette-groups">
                             @foreach (['' => __('Light'), 'dark_' => __('Dark')] as $prefix => $label)
-                                <span class="fi-studio-profile-palette" title="{{ __(config('apariencia.skins.'.($data[$prefix.'skin'] ?? $data['skin'] ?? 'classic'), 'Classic')) }}">
+                                <span class="fi-studio-profile-palette" title="{{ $label }}">
                                     <span class="fi-studio-profile-meta">{{ $label }}</span>
                                     <span class="fi-studio-profile-swatches" aria-hidden="true">
                                         @foreach ([$data[$prefix.'primary'] ?? null, $data[$prefix.'background'] ?? null] as $color)

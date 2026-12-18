@@ -25,7 +25,7 @@ Opciones: `settingsPage` (default true), `settingsNavigation` (false), `personal
 
 ## Qué hace (producto)
 
-- 6 temas SAFI (claro+oscuro de un clic); estilos **Clásico** / **Suave**; fondos sólido o imagen.
+- 6 temas SAFI (claro+oscuro de un clic); estilo **Clásico** fijo (el usuario pidió quitar «Suave» y el selector «Estilo», 2026-12-18; migración `2026_12_18_000000_keep_only_classic_studio_skin`); fondos sólido o imagen.
 - Editor en pestañas: Tema · Colores · Texto y diseño · Marca · Perfiles.
 - Lato local embebida (default); Google Fonts opcionales (CSP: fonts.googleapis.com / gstatic).
 - Marca: logos WebP ≤1024, alto 1–6 rem/em o 16–96 px, placa detrás del logo, favicon PNG/WebP ≥180 (genera 32 + apple-touch 180; **sin SVG/ICO**).
@@ -35,6 +35,8 @@ Opciones: `settingsPage` (default true), `settingsNavigation` (false), `personal
 - Datos: `settings` grupo `studio`; tablas `studio_user_preferences`, `studio_profiles` (nombres conservados a propósito).
 
 ## Trampas
+
+- El panel debe salir en español: `es.json` se registra en `packageRegistered()` (como módulo interno el provider arranca tarde y el grupo JSON de `es` quedaba en caché sin él). Lo vigila `tests/Feature/Modulos/TraduccionesDeModulosTest.php`.
 
 - Tras cambiar CSS del paquete: `sail artisan filament:assets` (copia a `public/css/capitalsafi/`; no editar esa copia).
 - Tests del paquete: `sail artisan test --compact --testsuite=Apariencia` (Testbench).

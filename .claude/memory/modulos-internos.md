@@ -23,12 +23,13 @@ Trampas:
 - Los providers de `bootstrap/providers.php` cargan después de todos los de vendor; Shield necesitó `loadTranslationsFrom` en `packageRegistered()` (si no, el ícono del panel salía de una traducción cacheada vacía en `es`).
 - `APP_LOCALE=es` del `.env` se filtra a Testbench en la suite combinada: los TestCase de los módulos fuerzan `en`.
 - En Testbench `base_path()` es el esqueleto: rutas a vendor con `dirname(__DIR__, 3)`.
+- Apariencia tuvo la misma trampa con su `es.json` (panel en inglés): ahora se registra en `packageRegistered()`. `tests/Feature/Modulos/TraduccionesDeModulosTest.php` comprueba los textos en español de los 3 módulos.
 - Shield: los tests Pest se pasaron a PHPUnit; se borraron los de tenancy, EnforcePolicies y comandos seeder/setup (aprobado por el usuario).
 - Pint `--dirty` ya ve los módulos (dejaron de estar ignorados).
 
 Commits: 22aa4c2, dbe9787, 40b100f, 557206d, 58c419c, a77835a, f8da94c + cierre. Plan y detalle: `Docs/Modulos-Internos/`.
 
-Pendiente: el usuario borra `packages/capitalsafi/` (clones viejos) y archiva los 4 repos de GitHub; borrar `Docs/Modulos-Internos/AYUDA-TEMPORAL.md` y `ayuda/` cuando lo confirme; revisión en navegador de /guia, Apariencia, Mi perfil y Roles. En la otra compu: `git pull`, borrar `packages/capitalsafi/`, `composer install`, `optimize:clear`, `filament:assets`, `pnpm run build`, reiniciar worker.
+Hecho después (mismo día): borrados `packages/capitalsafi/` y los archivos de ayuda; Perfil y seguridad solo con `es`/`en`; Apariencia sin estilo «Suave». Pendiente: el usuario archiva los 4 repos de GitHub; revisión en navegador de /guia, Apariencia, Mi perfil y Roles. En la otra compu: `git pull`, borrar `packages/capitalsafi/`, `composer install`, `optimize:clear`, `filament:assets`, `pnpm run build`, reiniciar worker.
 
 **Why:** centralizar las funcionalidades para mantenerlas mejor: un repo, un commit por cambio, sin clonar paquetes en cada equipo.
 

@@ -27,7 +27,6 @@
 /storage/*.key
 /storage/pail
 /vendor
-/packages/capitalsafi/
 packages/*/.avance/
 packages/*/vendor/
 packages/*/node_modules/

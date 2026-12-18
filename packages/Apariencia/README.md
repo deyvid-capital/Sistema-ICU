@@ -2,7 +2,7 @@
 
 Plugin de Filament 5 para personalizar la apariencia del panel **en tiempo de
 ejecución**, sin compilar un tema: temas Capital SAFI, colores, fuentes, barra
-superior, favicon, colores del sidebar, modo claro/oscuro, estilos Clásico/Suave,
+superior, favicon, colores del sidebar, modo claro/oscuro, estilo Clásico fijo,
 fondos (sólido o imagen), perfiles guardados y apariencia personal por usuario.
 
 Paquete interno de Capital SAFI para Sistema ICU (MIT; atribución al autor
@@ -32,7 +32,7 @@ original en [`LICENSE`](LICENSE)).
 - **Favicon** subible con respaldo al del panel.
 - Sidebar al color del fondo; **íconos** e **ítem activo** configurables.
 - Imágenes **borradas** al reemplazar, quitar o restablecer si nadie las usa.
-- **6 temas Capital SAFI** (claro+oscuro) y estilos **Clásico** / **Suave**.
+- **6 temas Capital SAFI** (claro+oscuro) con estilo **Clásico** fijo (el «Suave» se quitó el 2026-12-18).
 - Editor por **pestañas** desde el menú de usuario («Apariencia del panel»).
 
 ## Requisitos
@@ -125,7 +125,7 @@ vivo antes de guardar.
   Neutro SAFI. Editar un color a mano deja el tema en «Personalizado».
 - Color principal, estados, texto, tarjetas, campos, bordes, acentos del sidebar
   y escala de grises (50–950), por modo.
-- Dos estilos: **Clásico** y **Suave**.
+- Un solo estilo: **Clásico** (sin selector).
 - Fondos: **color sólido** o **imagen**.
 - Editor por pestañas: Tema · Colores · Texto y diseño · Marca · Perfiles.
   «Copiar al tema oscuro/claro» duplica el estilo de un modo al otro.

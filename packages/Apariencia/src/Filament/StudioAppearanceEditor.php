@@ -39,8 +39,6 @@ use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
  */
 class StudioAppearanceEditor
 {
-    public const SOLID_SKINS = ['classic', 'soft'];
-
     /**
      * @return array<Component>
      */
@@ -111,21 +109,6 @@ class StudioAppearanceEditor
                             ->in(array_keys(config('apariencia.default_theme_modes', [])))
                             ->dehydratedWhenHidden()
                             ->required(),
-                        ...($forUser ? [
-                            ...static::themePair('skin', fn (string $key) => ToggleButtons::make($key)
-                                ->label(__('Skin'))
-                                ->options(fn () => static::skinOptions($forUser, $key))
-                                ->icons([
-                                    'classic' => 'heroicon-o-squares-2x2',
-                                    'soft' => 'heroicon-o-cloud',
-                                ])
-                                ->in(fn () => array_keys(static::skinOptions($forUser, $key)))
-                                ->extraAttributes(['class' => 'fi-studio-skin-options'])
-                                ->inline()
-                                ->live()
-                                ->dehydratedWhenHidden()
-                                ->required()),
-                        ] : []),
                     ]))),
             ]);
     }
@@ -312,19 +295,6 @@ class StudioAppearanceEditor
                                 ->in(array_keys(config('apariencia.radii', [])))
                                 ->dehydratedWhenHidden()
                                 ->required(),
-                            ...static::themePair('skin', fn (string $key) => ToggleButtons::make($key)
-                                ->label(__('Skin'))
-                                ->options(fn () => static::skinOptions($forUser, $key))
-                                ->icons([
-                                    'classic' => 'heroicon-o-squares-2x2',
-                                    'soft' => 'heroicon-o-cloud',
-                                ])
-                                ->in(fn () => array_keys(static::skinOptions($forUser, $key)))
-                                ->extraAttributes(['class' => 'fi-studio-skin-options'])
-                                ->inline()
-                                ->live()
-                                ->dehydratedWhenHidden()
-                                ->required()),
                             ToggleButtons::make('sidebar_style')
                                 ->label(__('Sidebar Style'))
                                 ->helperText(__('"Collapsible to icons" takes effect after saving.'))
@@ -450,19 +420,6 @@ class StudioAppearanceEditor
                             ->columnSpanFull(),
                     ]),
             ]);
-    }
-
-    protected static function skinOptions(bool $forUser, string $key = 'skin'): array
-    {
-        $options = static::translatedOptions('skins');
-
-        if (! $forUser) {
-            return $options;
-        }
-
-        $global = StudioPreferences::make()->globalValue($key) ?? StudioTheme::default($key);
-
-        return array_intersect_key($options, array_flip([...StudioPreferences::allowedSkins(), $global]));
     }
 
     protected static function resetAppearanceAction(bool $forUser): Action

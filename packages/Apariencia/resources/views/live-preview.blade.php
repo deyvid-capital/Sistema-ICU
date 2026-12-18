@@ -114,8 +114,7 @@
                 root.setProperty('--studio-font-family', [...fonts.map((font) => `'${font}'`), 'ui-sans-serif', 'system-ui', 'sans-serif'].join(', '))
             }
 
-            // Skins. A collapsible sidebar is a server-side panel option, so it only changes after saving.
-            if (state[prefix + 'skin']) html.dataset.studioSkin = state[prefix + 'skin']
+            // A collapsible sidebar is a server-side panel option, so it only changes after saving.
             if (state.sidebar_style && state.sidebar_style !== 'collapsible') html.dataset.studioSidebar = state.sidebar_style
 
             // An image backdrop can only be previewed once an image has been saved.

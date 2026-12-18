@@ -114,7 +114,7 @@ después de cada uno:
    - Quitar el paquete de `require` y su repositorio `path`.
 4. Registrar los providers en `bootstrap/providers.php`. Los alias globales de fachadas
    (`FilamentBreezy`, `FilamentShield`) **no se registran**: nadie los usa sin `use`
-   (ver `ayuda/A3-fachadas.md`) y `config/app.php` no tiene clave `aliases`.
+   (se buscó en todo el código) y `config/app.php` no tiene clave `aliases`.
 5. Actualizar las rutas que apuntaban a `vendor/<paquete>` o `packages/capitalsafi/…`
    (`theme.css`, `phpunit.xml`, comandos).
 6. `composer remove <paquete>` / `composer update` solo de lo necesario, sin actualizar nada
@@ -127,8 +127,7 @@ después de cada uno:
 ## Cierre (paso 5)
 
 - [x] `/packages/` ya no está en el `.gitignore`; solo queda `/packages/capitalsafi/`.
-- [ ] Borrar `packages/capitalsafi/` (clones viejos con `.git` y `vendor`, unos 660 MB) y
-  quitar `/packages/capitalsafi/` del `.gitignore`. **Lo decide el usuario.**
+- [x] Borrado `packages/capitalsafi/` (clones viejos) y quitado del `.gitignore` (2026-12-18).
 - [x] Sección `repositories` quitada del `composer.json` raíz.
 - [x] Prueba `tests/Unit/ModulosSinDependenciaDeAppTest.php` (`f8da94c`).
 - [x] Memoria actualizada (`.claude/memory`, nota `modulos-internos.md`, `686a99b`). Las
@@ -136,7 +135,7 @@ después de cada uno:
   corrigieron al moverlo.
 - [ ] Revisar en el navegador `/guia`, Apariencia, Mi perfil y Roles.
 - [ ] El usuario archiva en GitHub los cuatro repos viejos (no se borran).
-- [ ] Borrar `AYUDA-TEMPORAL.md` y `ayuda/` cuando el usuario lo confirme.
+- [x] Borrados `AYUDA-TEMPORAL.md` y `ayuda/` (2026-12-18).
 
 ### En la otra compu
 

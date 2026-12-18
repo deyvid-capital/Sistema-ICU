@@ -23,7 +23,6 @@
         hex(value, fallback) {
             return /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(value ?? '') ? value : fallback
         },
-        skin(mode) { return this.pick(mode, 'skin') ?? 'classic' },
         primary(mode) { return this.hex(this.pick(mode, 'primary'), mode === 'dark' ? '#0081C1' : '#003973') },
         background(mode) { return this.hex(this.pick(mode, 'background'), mode === 'dark' ? '#0B1620' : '#F4F7FA') },
         surface(mode) { return this.hex(this.pick(mode, 'surface'), mode === 'dark' ? '#122130' : '#FFFFFF') },
@@ -38,13 +37,11 @@
             }
         },
         panelStyle(mode) {
-            const style = { backgroundColor: this.surface(mode), color: this.text(mode) }
-            if (this.skin(mode) === 'soft') {
-                style.boxShadow = `0 12px 26px -14px rgb(0 0 0 / ${mode === 'dark' ? 0.7 : 0.25})`
-            } else {
-                style.boxShadow = `0 0 0 1px ${this.border(mode)}, 0 1px 2px rgb(0 0 0 / 0.06)`
+            return {
+                backgroundColor: this.surface(mode),
+                color: this.text(mode),
+                boxShadow: `0 0 0 1px ${this.border(mode)}, 0 1px 2px rgb(0 0 0 / 0.06)`,
             }
-            return style
         },
         buttonStyle(mode) { return { backgroundColor: this.primary(mode) } },
         activeStyle(mode) {

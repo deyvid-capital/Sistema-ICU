@@ -52,7 +52,7 @@ que Livewire no choque con el alias del vendor) o tienen datos del ICU escritos 
 | `src/Agent.php` | Detección de navegador/plataforma para sesiones. |
 | `database/migrations/*.stub` | `breezy_sessions`, `passkeys`. |
 | `resources/views/` | Vistas de páginas y componentes. |
-| `resources/lang/` | Traducciones (31 idiomas; `es` incluido pero incompleto para el ICU). |
+| `resources/lang/` | Traducciones: solo `es` (por defecto) y `en`; los demás idiomas del original se borraron el 2026-12-18. |
 | `tests/` | Pest + Testbench (se convierten a PHPUnit en T1). |
 
 ## API objetivo (cómo se debe usar al terminar)
@@ -138,7 +138,7 @@ El plugin no conoce la app. Lo que hoy está escrito a mano pasa a ser configura
 6. **Límite de intentos** en todo formulario que verifique un código (5 por minuto).
 7. **Toda opción nueva** = método fluido + valor en el preset + traducción `es` + test
    (ver `skills/agregar-opcion.md`).
-8. **Español por defecto**; el resto de idiomas del original se conserva.
+8. **Español por defecto**; solo se conservan `es` y `en` (decisión del usuario, 2026-12-18).
 9. Contraste **WCAG AA** en claro y oscuro para toda vista nueva.
 10. No se agregan dependencias nuevas sin aprobación de Vladimir.
 

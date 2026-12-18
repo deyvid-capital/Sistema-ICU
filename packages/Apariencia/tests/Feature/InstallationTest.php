@@ -22,7 +22,7 @@ class InstallationTest extends TestCase
         $this->assertFalse($settings->topbar);
         $this->assertNull($settings->favicon);
         $this->assertSame(['safi', 'confianza', 'cielo', 'turquesa', 'naturaleza', 'neutro'], array_keys(config('apariencia.themes')));
-        $this->assertSame(['classic', 'soft'], array_keys(config('apariencia.skins')));
+        $this->assertSame(['classic'], array_keys(config('apariencia.skins')));
         $this->assertSame(['none', 'image'], array_keys(config('apariencia.backdrops')));
         $this->assertTrue($settings->allow_personal);
     }

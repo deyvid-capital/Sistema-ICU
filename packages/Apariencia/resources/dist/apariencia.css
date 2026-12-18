@@ -5,7 +5,7 @@
  * Apariencia skins.
  *
  * Every rule is scoped under an attribute on <html>, set by the plugin:
- *   data-studio-skin     classic | soft
+ *   data-studio-skin     classic (único estilo; «soft» se quitó el 2026-12-18)
  *   data-studio-sidebar  classic | collapsible
  *   data-studio-backdrop none | image
  *
@@ -80,42 +80,6 @@ html[data-studio-backdrop='image'] .fi-body,
     background-position: center;
     background-repeat: no-repeat;
 }
-
-/* ------------------------------------------------------------------ */
-/* Soft                                                                */
-/* ------------------------------------------------------------------ */
-
-html[data-studio-skin='soft'] {
-    --studio-soft-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 14px 34px -16px rgb(0 0 0 / 0.2);
-}
-
-html[data-studio-skin='soft'].dark {
-    --studio-soft-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 14px 34px -16px rgb(0 0 0 / 0.7);
-}
-
-html[data-studio-skin='soft'] :is(
-    .fi-section:not(.fi-section-not-contained):not(.fi-aside),
-    .fi-ta-ctn,
-    .fi-wi-stats-overview-stat,
-    .fi-modal-window,
-    .fi-simple-main,
-    .fi-dropdown-panel
-) {
-    box-shadow: var(--studio-soft-shadow);
-}
-
-html[data-studio-skin='soft'] .fi-topbar {
-    box-shadow: 0 8px 24px -18px rgb(0 0 0 / 0.35);
-}
-
-html[data-studio-skin='soft'] .fi-input-wrp:not(.fi-disabled):not(.fi-invalid):not(:focus-within) {
-    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.06);
-}
-
-html[data-studio-skin='soft'] .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
-    background-color: color-mix(in oklab, var(--primary-500) 14%, transparent);
-}
-
 
 /* ------------------------------------------------------------------ */
 /* Botón primario: tono 700 / hover 800 (OBS-001, contraste AA)        */
@@ -446,7 +410,6 @@ html[data-studio-skin] .fi-studio-editor-controls .fi-input-wrp:not(.fi-disabled
     background: var(--studio-background);
 }
 
-
 .fi-studio-backdrop-presets label[for$='-sunset']::before {
     background: linear-gradient(135deg, #f4a76a, #9976d5);
 }
@@ -650,57 +613,6 @@ html[data-studio-skin] .fi-studio-editor-controls .fi-input-wrp:not(.fi-disabled
     border-top: 1px solid var(--studio-border);
 }
 
-.fi-studio-skin-options label[for] {
-    display: inline-flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    min-width: 4.75rem;
-    padding: 0.5rem;
-}
-
-.fi-studio-skin-options label[for] > .fi-icon {
-    display: none;
-}
-
-.fi-studio-skin-options label[for]::before {
-    content: '';
-    display: block;
-    width: 100%;
-    height: 2.5rem;
-    border-radius: 0.3rem;
-    background: linear-gradient(#e2e8f0, #e2e8f0) 0.4rem 0.4rem / calc(100% - 0.8rem) 0.3rem no-repeat,
-        linear-gradient(#e2e8f0, #e2e8f0) 0.4rem 1rem / 24% 1.1rem no-repeat,
-        linear-gradient(#dbeafe, #dbeafe) right 0.4rem top 1rem / 52% 1.1rem no-repeat, #f8fafc;
-    box-shadow: inset 0 0 0 1px #cbd5e1;
-}
-
-.fi-studio-skin-options label[for$='-glass']::before {
-    background: linear-gradient(#ffffffa8, #ffffffa8) 0.4rem 0.4rem / calc(100% - 0.8rem) 0.3rem no-repeat,
-        linear-gradient(#ffffff8f, #ffffff8f) 0.4rem 1rem / 24% 1.1rem no-repeat,
-        linear-gradient(#ffffff8f, #ffffff8f) right 0.4rem top 1rem / 52% 1.1rem no-repeat,
-        linear-gradient(135deg, #69aabf, #cad5e9, #c3a5bf);
-    box-shadow: inset 0 0 0 1px #ffffffb3;
-}
-
-.fi-studio-skin-options label[for$='-neon']::before {
-    background: linear-gradient(#65e1b7, #65e1b7) 0.4rem 0.4rem / calc(100% - 0.8rem) 0.2rem no-repeat,
-        linear-gradient(#244039, #244039) 0.4rem 1rem / 24% 1.1rem no-repeat,
-        linear-gradient(#295547, #295547) right 0.4rem top 1rem / 52% 1.1rem no-repeat, #132323;
-    box-shadow: inset 0 0 0 1px #65e1b7, inset 0 0 10px #65e1b755;
-}
-
-.fi-studio-skin-options label[for$='-soft']::before {
-    box-shadow: inset 0 0 0 1px #e2e8f0, 0 4px 6px -2px #64748b50;
-    border-radius: 0.6rem;
-}
-
-.fi-studio-skin-options label[for$='-minimal']::before {
-    background: linear-gradient(#cbd5e1, #cbd5e1) 0.4rem 0.7rem / calc(100% - 0.8rem) 1px no-repeat,
-        linear-gradient(#e2e8f0, #e2e8f0) 0.4rem 1.1rem / 1px 1rem no-repeat,
-        linear-gradient(#cbd5e1, #cbd5e1) right 0.4rem top 1.1rem / 52% 1px no-repeat, #fff;
-    border-radius: 0;
-}
-
 .fi-studio-profile-palette-groups {
     display: flex;
     flex-wrap: wrap;
@@ -858,7 +770,6 @@ html[data-studio-skin] .fi-studio-preview-actions .fi-btn.fi-color:hover {
         max-width: 12rem;
     }
 
-    .fi-studio-skin-options label[for],
     .fi-studio-backdrop-options label[for],
     .fi-studio-backdrop-presets label[for] {
         min-width: 4.25rem;

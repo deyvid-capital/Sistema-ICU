@@ -283,13 +283,13 @@ return [
     |--------------------------------------------------------------------------
     |
     | Skins are pre-built styles in resources/dist/apariencia.css, scoped
-    | under html[data-studio-skin]. They switch at runtime without a rebuild.
+    | under html[data-studio-skin]. Only "classic" remains (the "soft" skin
+    | was removed on 2026-12-18); any other stored value falls back to it.
     |
     */
 
     'skins' => [
         'classic' => 'Classic',
-        'soft' => 'Soft',
     ],
 
     'sidebar_styles' => [
