@@ -1,0 +1,253 @@
+/*
+ | Estilos propios de la guía de usuario. Los compila el Tailwind del sistema
+ | anfitrión: su tema los importa y declara @source hacia este paquete.
+ | Clases con prefijo `guia-`; colores siempre desde la paleta del tema.
+ */
+
+/* Capturas dentro del texto, ampliables al hacer clic */
+.guia-contenido {
+    @apply max-w-[42rem];
+}
+
+.guia-contenido img {
+    @apply my-4 w-full max-w-3xl cursor-zoom-in rounded-lg border border-gray-200 shadow-sm dark:border-white/10 dark:brightness-90;
+}
+
+.guia-layout {
+    @apply grid gap-8 xl:grid-cols-[minmax(0,1fr)_14rem];
+}
+
+.guia-articulo {
+    @apply min-w-0;
+}
+
+.guia-kicker {
+    @apply mb-4 flex flex-wrap items-center gap-2 text-sm text-gray-500 dark:text-gray-400;
+}
+
+/* Portada: índice de documentación (no tarjetas sueltas) */
+.guia-portada {
+    @apply mx-auto w-full max-w-3xl;
+}
+
+.guia-portada__intro {
+    @apply mb-8;
+}
+
+.guia-portada__texto {
+    @apply text-base leading-relaxed text-gray-600 dark:text-gray-300;
+}
+
+.guia-portada__vacio {
+    @apply rounded-xl border border-dashed border-gray-300 p-6 dark:border-white/15;
+}
+
+.guia-indice-grupo {
+    @apply mb-10;
+}
+
+.guia-indice-grupo__titulo {
+    @apply mb-4 text-xs font-semibold tracking-wider text-gray-500 uppercase dark:text-gray-400;
+}
+
+.guia-indice-capitulos {
+    @apply space-y-6;
+}
+
+.guia-indice-capitulo__cabecera {
+    @apply mb-2 flex items-start gap-3 rounded-lg outline-none hover:text-primary-600 focus-visible:ring-2 focus-visible:ring-primary-500 dark:hover:text-primary-400;
+}
+
+.guia-indice-capitulo__icono {
+    @apply mt-0.5 h-5 w-5 shrink-0 text-primary-600 dark:text-primary-400;
+}
+
+.guia-indice-capitulo__nombre {
+    @apply block text-lg font-semibold text-gray-950 dark:text-white;
+}
+
+.guia-indice-capitulo__resumen {
+    @apply mt-0.5 block text-sm text-gray-500 dark:text-gray-400;
+}
+
+.guia-indice-paginas {
+    @apply divide-y divide-gray-100 border-t border-gray-100 dark:divide-white/5 dark:border-white/10;
+}
+
+.guia-indice-pagina {
+    @apply flex flex-col gap-0.5 py-3 pl-8 outline-none hover:bg-gray-50 focus-visible:bg-gray-50 dark:hover:bg-white/5 dark:focus-visible:bg-white/5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4;
+}
+
+.guia-indice-pagina__titulo {
+    @apply text-sm font-medium text-primary-700 dark:text-primary-300;
+}
+
+.guia-indice-pagina__resumen {
+    @apply text-sm text-gray-500 dark:text-gray-400;
+}
+
+/* Índice de la página */
+.guia-toc {
+    @apply sticky top-6 hidden self-start xl:block;
+}
+
+.guia-toc__titulo {
+    @apply mb-3 text-xs font-semibold tracking-wide text-gray-500 uppercase dark:text-gray-400;
+}
+
+.guia-toc__lista {
+    @apply space-y-1 border-l border-gray-200 dark:border-white/10;
+}
+
+.guia-toc__item--nivel-3 {
+    @apply pl-3;
+}
+
+.guia-toc__enlace {
+    @apply block border-l-2 border-transparent py-1 pl-3 text-sm text-gray-500 transition hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400;
+}
+
+.guia-toc__enlace--activo {
+    @apply border-primary-500 font-medium text-primary-700 dark:border-primary-400 dark:text-primary-300;
+}
+
+/* Anterior / siguiente */
+.guia-pager {
+    @apply mt-10 grid gap-4 border-t border-gray-200 pt-6 sm:grid-cols-2 dark:border-white/10;
+}
+
+.guia-pager__enlace {
+    @apply flex flex-col gap-1 rounded-xl border border-gray-200 p-4 transition hover:border-primary-500 hover:bg-gray-50 dark:border-white/10 dark:hover:border-primary-400 dark:hover:bg-white/5;
+}
+
+.guia-pager__enlace--siguiente {
+    @apply sm:text-right;
+}
+
+.guia-pager__etiqueta {
+    @apply text-xs tracking-wide text-gray-500 uppercase dark:text-gray-400;
+}
+
+.guia-pager__titulo {
+    @apply font-medium text-gray-950 dark:text-white;
+}
+
+/* Bloques destacados */
+.guia-bloque {
+    @apply my-4 rounded-xl border border-gray-200 border-l-4 p-4 dark:border-white/10;
+}
+
+.guia-bloque__etiqueta {
+    @apply mb-1 text-xs font-semibold tracking-wide uppercase;
+}
+
+.guia-bloque__cuerpo > :last-child {
+    @apply mb-0;
+}
+
+.guia-bloque--nota {
+    @apply border-l-primary-500 bg-primary-50 dark:bg-primary-500/10;
+}
+
+.guia-bloque--nota .guia-bloque__etiqueta {
+    @apply text-primary-700 dark:text-primary-300;
+}
+
+.guia-bloque--consejo {
+    @apply border-l-success-500 bg-success-50 dark:bg-success-500/10;
+}
+
+.guia-bloque--consejo .guia-bloque__etiqueta {
+    @apply text-success-700 dark:text-success-300;
+}
+
+.guia-bloque--aviso {
+    @apply border-l-warning-600 bg-warning-50 dark:bg-warning-500/10;
+}
+
+.guia-bloque--aviso .guia-bloque__etiqueta {
+    @apply text-warning-800 dark:text-warning-300;
+}
+
+.guia-bloque--regla {
+    @apply border-l-danger-500 bg-danger-50 dark:bg-danger-500/10;
+}
+
+.guia-bloque--regla .guia-bloque__etiqueta {
+    @apply text-danger-700 dark:text-danger-300;
+}
+
+/* Buscador del menú */
+.guia-buscador {
+    @apply relative mb-3 px-3;
+}
+
+.guia-buscador__campo {
+    @apply relative;
+}
+
+.guia-buscador__icono {
+    @apply pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-gray-400;
+}
+
+.guia-buscador__input {
+    @apply w-full rounded-lg border border-gray-200 bg-white py-2 pr-3 pl-9 text-sm text-gray-950 outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 dark:border-white/10 dark:bg-gray-900 dark:text-white;
+}
+
+.guia-buscador__resultados {
+    @apply absolute inset-x-3 z-20 mt-1 max-h-72 overflow-y-auto rounded-xl border border-gray-200 bg-white py-1 shadow-lg dark:border-white/10 dark:bg-gray-900;
+}
+
+.guia-buscador__vacio {
+    @apply px-3 py-2 text-sm text-gray-500 dark:text-gray-400;
+}
+
+.guia-buscador__item {
+    @apply flex flex-col gap-0.5 px-3 py-2 hover:bg-gray-50 dark:hover:bg-white/5;
+}
+
+.guia-buscador__item-titulo {
+    @apply text-sm font-medium text-gray-950 dark:text-white;
+}
+
+.guia-buscador__item-meta {
+    @apply text-xs text-gray-500 dark:text-gray-400;
+}
+
+/*
+ | Menú lateral propio (componente `menu`). Reutiliza las clases del menú de
+ | Filament; aquí solo va lo que añade: la fila del capítulo como botón que
+ | pliega sus páginas y su flecha.
+ */
+.guia-menu__capitulo-btn {
+    @apply w-full cursor-pointer text-start;
+}
+
+.guia-menu__flecha {
+    @apply ms-auto shrink-0 text-gray-400 transition-transform duration-200 dark:text-gray-500;
+}
+
+.guia-menu__capitulo--plegado .guia-menu__flecha {
+    @apply -rotate-90;
+}
+
+/*
+ | Menú plegado: el ícono del capítulo abierto se marca como el ítem activo de
+ | Filament, y el desplegable de páginas no se estira a todo el alto.
+ */
+.guia-menu__disparador--activo {
+    @apply bg-gray-100 dark:bg-white/5;
+
+    & .fi-icon {
+        @apply text-primary-600 dark:text-primary-400;
+    }
+}
+
+.guia-menu__desplegable {
+    @apply flex;
+}
+
+/* El menú de Filament queda vacío en este panel: se oculta su lista. */
+.guia-menu ~ .fi-sidebar-nav-groups {
+    @apply hidden;
+}
