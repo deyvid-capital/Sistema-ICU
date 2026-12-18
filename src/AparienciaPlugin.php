@@ -25,6 +25,8 @@ class AparienciaPlugin implements Plugin
 
     protected bool $hasPersonalAppearance = true;
 
+    protected ?Closure $canUsePersonalAppearance = null;
+
     protected bool $hasSettingsNavigation = false;
 
     public static function make(): static
@@ -98,6 +100,22 @@ class AparienciaPlugin implements Plugin
     public function hasPersonalAppearance(): bool
     {
         return $this->hasPersonalAppearance;
+    }
+
+    /**
+     * Quién puede elegir su propia apariencia. Sin este callback, cualquier usuario
+     * autenticado. Quien no puede, ve la apariencia global aunque haya guardado una propia.
+     */
+    public function canUsePersonalAppearance(?Closure $callback): static
+    {
+        $this->canUsePersonalAppearance = $callback;
+
+        return $this;
+    }
+
+    public function userCanUsePersonalAppearance(): bool
+    {
+        return $this->canUsePersonalAppearance ? (bool) app()->call($this->canUsePersonalAppearance) : true;
     }
 
     public function register(Panel $panel): void

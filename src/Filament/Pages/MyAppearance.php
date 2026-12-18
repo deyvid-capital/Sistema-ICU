@@ -36,6 +36,7 @@ class MyAppearance extends SettingsPage
         return Filament::auth()->check()
             && AparienciaPlugin::get() !== null
             && AparienciaPlugin::get()->hasPersonalAppearance()
+            && AparienciaPlugin::get()->userCanUsePersonalAppearance()
             && StudioPreferences::isUserCustomizationEnabled();
     }
 
