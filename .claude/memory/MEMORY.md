@@ -30,5 +30,4 @@
 - [Entregas y recepciones](entregas-y-recepciones.md) — 2026-12-09: sin Asignaciones; la entrega abre y la recepción cierra vía GestorAsignaciones; recepciones automáticas con origen; trampas
 - [Bitácora 2026-12-09/10](cambios-sistema-2026-12-09.md) — sello de firma con fondo blanco, rediseño Entrega → Recepción, test de la guía arreglado, T6 para regenerar la guía (la revisa Claude), reiniciar worker tras cambios de modelo
 - [Bitácora 2026-12-13](cambios-sistema-2026-12-13.md) — grupo Personal, movimientos solo en Movimientos, correo opcional (migración raíz), contraseña en Seguridad, columna Rol, guía y MCP filament-plugins
-- [Bitácora 2026-12-14](cambios-sistema-2026-12-14.md) — menú de usuario con permisos propios, títulos del registro de actividad, capítulo Administración con Configuraciones; títulos en español en todos los módulos, permisos por seeder (sin migración); 12-15: accesos a sistemas con varios niveles (catálogo NivelAcceso)
-- [Migración de datos reales](migracion-datos-reales.md) — desde 2026-12-15: seeders por paso desde database/data-originales; pasos 1–4 (personal, software, accesos, equipos) hechos; decisiones y trampas
+- [Bitácora 2026-12-18](cambios-sistema-2026-12-18.md) — Descargar PDF en el Centro de Informes (síncrono, hoja y letra automáticas, hasta 2.000 filas), guía C12 y docs

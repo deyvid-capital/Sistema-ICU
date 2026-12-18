@@ -54,8 +54,9 @@ Cada fase se puede entregar y probar por separado. Las pruebas siguen la convenc
 - [ ] Prueba con una persona del área (ver [documento 5](05-experiencia-de-usuario.md#revisión)).
 - [x] Sección en la Guía de usuario (paquete `documentacion-sistema-icu`, capítulo C12, commit `895227f` del paquete).
 
-## Fase 6 (futura): PDF
+## Fase 6: PDF (2026-12-18)
 
-- [ ] Vistas PDF por informe con `BrowsershotPdfFactory`.
-- [ ] Informes grandes en cola + aviso en la campana.
-- [ ] Permiso de PDF (decidir).
+- [x] Vista PDF única para todos los informes con `BrowsershotPdfFactory` y diseño automático (`DisenoInformePdf`).
+- [x] Sin cola: descarga síncrona con límite de 2.000 filas (decisión del usuario).
+- [x] Permiso: el mismo `Export:<Página>` del CSV.
+- [x] Pruebas: `DescargaPdfInformesTest` y `DisenoInformePdfTest`; guía C12 actualizada (commit `de5e827` del paquete).

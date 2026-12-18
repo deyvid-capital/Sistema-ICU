@@ -6,6 +6,7 @@ use App\Filament\Clusters\Informes\Concerns\EsPaginaDeInforme;
 use App\Support\Auditoria\AuditorInformes;
 use App\Support\Informes\ColumnaDeInforme;
 use App\Support\Informes\ExportadorInformeCsv;
+use App\Support\Informes\ExportadorInformePdf;
 use Carbon\CarbonImmutable;
 use Closure;
 use Filament\Actions\Action;
@@ -30,9 +31,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * - Sin acciones de escritura: ni editar, ni borrar, ni selección en bloque.
  * - Las columnas se declaran una vez como ColumnaDeInforme y alimentan a la vez
  *   la tabla y el CSV.
- * - «Descargar CSV» exporta exactamente lo filtrado en pantalla, pide
- *   confirmación con el número de filas, solo aparece con el permiso
- *   `Export:<Página>` y queda en el registro de actividad.
+ * - «Descargar CSV» y «Descargar PDF» exportan exactamente lo filtrado en
+ *   pantalla, piden confirmación con el número de filas, solo aparecen con el
+ *   permiso `Export:<Página>` y quedan en el registro de actividad.
  *
  * No se descubre como widget suelto: la monta su página (EsPaginaDeInforme) y
  * hereda su permiso. Como Livewire permite llamar al componente sin pasar por
@@ -67,7 +68,7 @@ abstract class TablaDeInforme extends TableWidget
     abstract public static function getEtiqueta(): string;
 
     /**
-     * Parte variable del nombre del archivo: `informe-<nombre>-<fecha>.csv`.
+     * Parte variable del nombre del archivo: `informe-<nombre>-<fecha>.csv|pdf`.
      */
     abstract protected function nombreDeArchivo(): string;
 
@@ -233,7 +234,7 @@ abstract class TablaDeInforme extends TableWidget
      */
     protected function accionesDeDescarga(): array
     {
-        return [$this->descargarCsvAction()];
+        return [$this->descargarCsvAction(), $this->descargarPdfAction()];
     }
 
     protected function descargarCsvAction(): Action
@@ -270,6 +271,80 @@ abstract class TablaDeInforme extends TableWidget
             $this->columnas(),
             $this->filasParaDescargar(),
         );
+    }
+
+    protected function descargarPdfAction(): Action
+    {
+        return Action::make('descargarPdf')
+            ->label('Descargar PDF')
+            ->icon(Heroicon::OutlinedDocumentArrowDown)
+            ->color('gray')
+            ->visible(fn (): bool => static::puedeDescargar())
+            ->requiresConfirmation()
+            ->modalIcon(Heroicon::OutlinedDocumentArrowDown)
+            ->modalIconColor('primary')
+            ->modalHeading('Descargar PDF')
+            ->modalDescription(fn (): string => $this->descripcionDeDescargaPdf())
+            ->modalSubmitActionLabel('Descargar')
+            ->action(fn (): ?StreamedResponse => $this->descargarPdf());
+    }
+
+    protected function descargarPdf(): ?StreamedResponse
+    {
+        abort_unless(static::puedeDescargar(), 403);
+
+        $filas = $this->contarFilasParaDescargar();
+
+        if ($filas === 0) {
+            $this->avisarSinDatos();
+
+            return null;
+        }
+
+        if ($filas > ExportadorInformePdf::MAXIMO_DE_FILAS) {
+            Notification::make()
+                ->warning()
+                ->title('Demasiadas filas para un PDF')
+                ->body($this->textoDeDemasiadasFilas($filas))
+                ->send();
+
+            return null;
+        }
+
+        $this->auditarDescarga('PDF', $filas);
+
+        /** @var class-string<EsPaginaDeInforme> $pagina */
+        $pagina = static::$pagina;
+
+        return app(ExportadorInformePdf::class)->descargar(
+            $this->nombreDeArchivo(),
+            [
+                'titulo' => $pagina::nombreDelInforme(),
+                'subtitulo' => static::getEtiqueta(),
+                'filtros' => $this->filtrosAplicados(),
+            ],
+            $this->columnas(),
+            $this->filasParaDescargar(),
+        );
+    }
+
+    protected function descripcionDeDescargaPdf(): string
+    {
+        $filas = $this->contarFilasParaDescargar();
+
+        if ($filas > ExportadorInformePdf::MAXIMO_DE_FILAS) {
+            return $this->textoDeDemasiadasFilas($filas);
+        }
+
+        return $this->descripcionDeDescarga().' El tamaño de hoja y la letra se ajustan solos para que entren todas las columnas.';
+    }
+
+    protected function textoDeDemasiadasFilas(int $filas): string
+    {
+        $cantidad = number_format($filas, 0, ',', '.');
+        $maximo = number_format(ExportadorInformePdf::MAXIMO_DE_FILAS, 0, ',', '.');
+
+        return "Hay {$cantidad} filas y el PDF admite hasta {$maximo}. Aplique algún filtro o descargue el CSV.";
     }
 
     protected function avisarSinDatos(): void

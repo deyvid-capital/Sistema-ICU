@@ -2,6 +2,7 @@
 
 namespace App\Services\Pdf;
 
+use Closure;
 use Spatie\Browsershot\Browsershot;
 
 class BrowsershotPdfFactory
@@ -9,15 +10,26 @@ class BrowsershotPdfFactory
     /**
      * Genera un PDF con Chrome headless (equivalente a Imprimir → Guardar como PDF).
      *
+     * Por defecto: carta vertical con los márgenes de los formularios. Quien
+     * necesite otro papel, orientación, márgenes o pie de página los ajusta con
+     * `$configurar`, que recibe la instancia ya preparada.
+     *
      * @param  view-string  $view
      * @param  array<string, mixed>  $data
+     * @param  (Closure(Browsershot): mixed)|null  $configurar
      */
-    public function fromView(string $view, array $data = []): string
+    public function fromView(string $view, array $data = [], ?Closure $configurar = null): string
     {
         $html = view($view, $data)->render();
         $html = $this->embedLocalLogo($html);
 
-        return $this->make($html)->pdf();
+        $browsershot = $this->make($html);
+
+        if ($configurar !== null) {
+            $configurar($browsershot);
+        }
+
+        return $browsershot->pdf();
     }
 
     private function make(string $html): Browsershot

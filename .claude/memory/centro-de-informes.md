@@ -17,7 +17,7 @@ Decisiones del usuario (2026-12-01):
 - Los indicadores son los del doc 03 por ahora; se revisarán después.
 - La acción "Matriz de perfiles" (dashboard, PestanaUsuarios) y "Lista usuarios" (UsersTable/UserExporter) salen de su lugar actual y se mudan al módulo.
 - Las vistas deben ser muy entendibles para gente que no es de TI: "para qué sirve / qué hacer", sin vueltas.
-- CSV ahora; PDF a futuro.
+- CSV ahora; PDF a futuro. → PDF hecho el 2026-12-18 (síncrono, sin cola, mismo permiso Export:); ver [[cambios-sistema-2026-12-18]].
 - UserExporter se elimina y su consulta y columnas pasan a InformePersonal. El indicador "sin dos pasos" cuenta solo usuarios con Alta vigente.
 - 2026-12-02: el usuario quitó a propósito los informes de Firma digital y Seguridad (y algunos indicadores). NO volver a agregarlos ni proponerlos al revisar; los docs ya reflejan el alcance reducido.
 - NO crear roles ni asignar permisos a roles (ni a auditor): solo crear los permisos y que super_admin los reciba. El usuario arma los roles él mismo.

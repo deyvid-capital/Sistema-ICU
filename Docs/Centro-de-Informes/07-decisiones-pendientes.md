@@ -11,14 +11,14 @@
 | 5 | Seguridad | Solo conteos; nunca IPs, navegadores ni correos |
 | 6 | Mudanzas | *Matriz de perfiles* (dashboard) y *Lista usuarios* (tabla de usuarios) pasan al Centro de Informes |
 | 7 | Experiencia | Pantallas con "para qué sirve / qué hacer", lenguaje simple, sin vueltas |
-| 8 | Formato | CSV ahora; PDF en fase futura |
+| 8 | Formato | CSV y PDF (PDF desde 2026-12-18: síncrono, mismo permiso `Export:`, hasta 2.000 filas) |
 | 9 | `UserExporter` | Se elimina; su consulta y columnas se reutilizan en `InformePersonal` |
 | 10 | Indicador 5 (sin dos pasos) | Cuenta **solo usuarios con Alta vigente** |
 | 11 | Roles | **No se crean ni se asignan roles.** Solo se crean los permisos y super_admin los recibe; el administrador arma los roles desde el panel |
 
 ## Pendientes por decidir
 
-- [ ] PDF: ¿permiso propio o el mismo `Export:`?
+- [x] PDF: el mismo `Export:` (2026-12-18).
 - [ ] ¿Se agregan o quitan indicadores después de la primera prueba con el área?
 
 ## Riesgos

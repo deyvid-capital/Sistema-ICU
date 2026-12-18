@@ -13,7 +13,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Vista previa de la matriz de perfiles: una fila por cargo con sus accesos y
- * su software. La descarga es el mismo Excel de siempre (ExportadorMatrizPerfilesXlsx).
+ * su software. La descarga es el mismo Excel de siempre (ExportadorMatrizPerfilesXlsx)
+ * o un PDF con lo que se ve en pantalla.
  */
 class MatrizPerfilesTabla extends TablaDeInforme
 {
@@ -74,6 +75,7 @@ class MatrizPerfilesTabla extends TablaDeInforme
                 ->icon(Heroicon::OutlinedArrowDownTray)
                 ->visible(fn (): bool => static::puedeDescargar())
                 ->action(fn (): StreamedResponse => $this->descargarExcel()),
+            $this->descargarPdfAction(),
         ];
     }
 

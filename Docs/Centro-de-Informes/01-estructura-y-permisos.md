@@ -45,7 +45,7 @@ app/Filament/Clusters/Informes/
 app/Support/Informes/
 ├── ExportadorInformeCsv.php        ← generaliza ExportadorActividadCsv
 ├── IndicadoresDeControl.php        ← cálculo de cada indicador del panel
-└── ColumnaDeInforme.php            ← definición única de columna (tabla + CSV + PDF futuro)
+└── ColumnaDeInforme.php            ← definición única de columna (tabla + CSV + PDF)
 
 app/Support/Auditoria/AuditorInformes.php ← registro «descargó un informe»
 app/Enums/EstadoPersona.php               ← Activo / De baja / Sin movimiento (último movimiento)
